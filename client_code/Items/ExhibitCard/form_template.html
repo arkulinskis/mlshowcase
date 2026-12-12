@@ -1,0 +1,14 @@
+<a href="#collection" class="mx-card">
+  <div class="mx-card-top">
+    <anvil-component type="Label" name="no" prop:role='["mx-no"]' bind:text="self.item['no_text']"></anvil-component>
+    <span class="mx-hall"><i class="ic" anvil:name="hall_icon"></i><anvil-component type="Label" name="hall" prop:role='["mx-hall-name"]' bind:text="self.item['hall_title']"></anvil-component></span>
+    <i class="ic ic-bookmark mx-saved" anvil:name="saved_mark" aria-hidden="true"></i>
+  </div>
+  <anvil-component type="Label" name="title" prop:role='["mx-card-title"]' bind:text="self.item['title']"></anvil-component>
+  <anvil-component type="Label" name="tagline" prop:role='["mx-card-line"]' bind:text="self.item['tagline']"></anvil-component>
+  <div class="mx-card-foot">
+    <anvil-component type="Label" name="runs" prop:role='["mx-tag"]' bind:text="self.item['runs_label']"></anvil-component>
+    <anvil-component type="Label" name="level" prop:role='["mx-tag", "soft"]' bind:text="self.item['level_label']"></anvil-component>
+    <anvil-component type="Label" name="tried" prop:role='["mx-tried"]' prop:text="Tried"></anvil-component>
+  </div>
+</a>

@@ -1,0 +1,47 @@
+<anvil-form layout="ML_Showcase.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap page-bench">
+      <div class="mx-pagehead">
+        <div>
+          <anvil-component type="Label" name="heading" prop:role='["mx-h1"]' prop:text="Your bench"></anvil-component>
+          <anvil-component type="Label" name="intro" prop:role='["mx-lead"]'></anvil-component>
+        </div>
+        <a class="ui-btn primary" href="#auth/signup" anvil:name="signup_link"><i class="ic ic-user"></i>Keep it on every device</a>
+      </div>
+      <div class="mx-benchstats">
+        <div class="mx-stat"><anvil-component type="Label" name="tried_count" prop:role='["mx-stat-n"]'></anvil-component><anvil-component type="Label" name="total_count" prop:role='["mx-stat-sub"]'></anvil-component></div>
+        <div class="mx-stat"><anvil-component type="Label" name="saved_count" prop:role='["mx-stat-n"]'></anvil-component><anvil-component type="Label" name="saved_sub" prop:text="saved" prop:role='["mx-stat-sub"]'></anvil-component></div>
+        <div class="mx-stat"><anvil-component type="Label" name="live_count" prop:role='["mx-stat-n"]'></anvil-component><anvil-component type="Label" name="live_sub" prop:text="run live" prop:role='["mx-stat-sub"]'></anvil-component></div>
+        <div class="mx-meter" aria-hidden="true"><i anvil:name="meter_fill"></i></div>
+      </div>
+
+      <section class="mx-benchsec">
+        <h2>Saved</h2>
+        <anvil-component type="RepeatingPanel" name="saved_panel" prop:item_template="ML_Showcase.Items.ExhibitCard" prop:role='["mx-grid"]'></anvil-component>
+        <div class="ui-empty" anvil:name="saved_empty">
+          <i class="ic ic-bookmark"></i>
+          <h3>Nothing saved yet</h3>
+          <p>Press "Save to my bench" on any exhibit you want to come back to.</p>
+          <a class="ui-btn" href="#collection">Browse the collection</a>
+        </div>
+      </section>
+
+      <div class="mx-benchgrid">
+        <section class="mx-benchsec">
+          <h2>Tried</h2>
+          <div class="mx-triedlist"><anvil-component type="RepeatingPanel" name="tried_panel" prop:item_template="ML_Showcase.Items.TriedRow" prop:role='["contents"]'></anvil-component></div>
+          <p class="muted" anvil:name="tried_empty">Nothing tried yet. Every exhibit has a sample run, so start anywhere.</p>
+        </section>
+        <section class="mx-benchsec">
+          <h2>Try next</h2>
+          <anvil-component type="RepeatingPanel" name="next_panel" prop:item_template="ML_Showcase.Items.ExhibitCard" prop:role='["mx-stack"]'></anvil-component>
+          <div class="ui-card mx-keycard">
+            <h3><i class="ic ic-key"></i> Claude key</h3>
+            <anvil-component type="Label" name="key_line" prop:role='["muted"]'></anvil-component>
+            <anvil-component type="Button" name="key_button" prop:text="Key settings" prop:role='["btn"]'></anvil-component>
+          </div>
+        </section>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

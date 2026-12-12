@@ -1,0 +1,77 @@
+{
+  "halls": [
+    {"id": "sight", "title": "Sight", "line": "The camera understands what it sees: faces, hands, bodies, things."},
+    {"id": "hearing", "title": "Hearing", "line": "Speech becomes text, sounds get names, a hum becomes notes."},
+    {"id": "voice", "title": "Voice", "line": "Text that speaks, in the voice and the mood you choose."},
+    {"id": "pictures", "title": "Pictures", "line": "Photos that cut themselves out, read their own text and sort themselves."},
+    {"id": "language", "title": "Language", "line": "Search by meaning, sort by mood, translate and shorten text."},
+    {"id": "assistants", "title": "Assistants", "line": "A language model turns messy text into replies, rows and plans."},
+    {"id": "builders", "title": "Builders' workshop", "line": "How reliable AI products are made: retrieval, costs, grading, safety."},
+    {"id": "motion", "title": "3D and motion", "line": "Bodies, faces and photos turned into 3D and animation."},
+    {"id": "video", "title": "Video", "line": "Captions, edits and moving pictures made from data."},
+    {"id": "hood", "title": "Under the hood", "line": "What your device can run, and what fits where."}
+  ],
+  "exhibits": [
+    {"id": "face-mesh", "hall": "sight", "title": "Read a face", "engine": "cam", "variant": "face", "runs": "browser", "level": "ready"},
+    {"id": "hand-gestures", "hall": "sight", "title": "Thumbs up means yes", "engine": "cam", "variant": "gesture", "runs": "browser", "level": "ready"},
+    {"id": "pose-coach", "hall": "sight", "title": "A rep counter that watches", "engine": "cam", "variant": "pose", "runs": "browser", "level": "ready"},
+    {"id": "background-swap", "hall": "sight", "title": "Hide the messy room", "engine": "cam", "variant": "segment", "runs": "browser", "level": "ready"},
+    {"id": "object-counter", "hall": "sight", "title": "Count the things in a photo", "engine": "cam", "variant": "objects", "runs": "browser", "level": "ready"},
+    {"id": "air-draw", "hall": "sight", "title": "Draw in the air", "engine": "cam", "variant": "airdraw", "runs": "browser", "level": "ready"},
+    {"id": "face-recognition", "hall": "sight", "title": "Who is this? (behind glass)", "engine": "glass", "variant": "facerec", "runs": "browser", "level": "edge"},
+
+    {"id": "live-captions", "hall": "hearing", "title": "Captions while you talk", "engine": "speech", "variant": "captions", "runs": "browser", "level": "ready"},
+    {"id": "whisper-transcribe", "hall": "hearing", "title": "A private transcript", "engine": "tfjs", "variant": "whisper", "runs": "browser", "level": "download"},
+    {"id": "sound-alerts", "hall": "hearing", "title": "Name that sound", "engine": "audio", "variant": "sounds", "runs": "browser", "level": "ready"},
+    {"id": "hum-to-notes", "hall": "hearing", "title": "Hum it, see the notes", "engine": "audio", "variant": "pitch", "runs": "browser", "level": "ready"},
+    {"id": "voice-memo-tasks", "hall": "hearing", "title": "Voice memo to to-do list", "engine": "llm", "variant": "voicememo", "runs": "cloud", "level": "ready"},
+
+    {"id": "read-aloud", "hall": "voice", "title": "Read anything aloud", "engine": "speech", "variant": "readaloud", "runs": "browser", "level": "ready"},
+    {"id": "voice-casting", "hall": "voice", "title": "Cast a voice", "engine": "samples", "variant": "voices", "runs": "pc", "level": "install"},
+    {"id": "emotion-dial", "hall": "voice", "title": "Say it like you mean it", "engine": "samples", "variant": "emotion", "runs": "pc", "level": "install"},
+    {"id": "voice-conversion", "hall": "voice", "title": "Your performance, another voice", "engine": "samples", "variant": "vc", "runs": "pc", "level": "install"},
+    {"id": "lip-sync", "hall": "voice", "title": "A mouth that matches the words", "engine": "speech", "variant": "lipsync", "runs": "browser", "level": "ready"},
+
+    {"id": "remove-background", "hall": "pictures", "title": "Cut out the subject", "engine": "tfjs", "variant": "rmbg", "runs": "browser", "level": "download"},
+    {"id": "depth-from-photo", "hall": "pictures", "title": "Depth from one photo", "engine": "tfjs", "variant": "depth", "runs": "browser", "level": "download"},
+    {"id": "receipt-reader", "hall": "pictures", "title": "Receipt to expense line", "engine": "ocr", "variant": "receipt", "runs": "browser", "level": "ready"},
+    {"id": "photo-sorter", "hall": "pictures", "title": "Sort photos by what is in them", "engine": "tfjs", "variant": "clip", "runs": "browser", "level": "download"},
+    {"id": "alt-text", "hall": "pictures", "title": "Describe a photo for a screen reader", "engine": "llm", "variant": "alttext", "runs": "cloud", "level": "ready"},
+    {"id": "image-generation", "hall": "pictures", "title": "Pictures from a sentence", "engine": "glass", "variant": "imagegen", "runs": "pc", "level": "install"},
+    {"id": "photo-restyle", "hall": "pictures", "title": "Restyle and sharpen a photo", "engine": "glass", "variant": "restyle", "runs": "pc", "level": "install"},
+
+    {"id": "meaning-search", "hall": "language", "title": "Search by meaning", "engine": "tfjs", "variant": "embed", "runs": "browser", "level": "download"},
+    {"id": "review-triage", "hall": "language", "title": "Sort reviews by mood", "engine": "tfjs", "variant": "sentiment", "runs": "browser", "level": "download"},
+    {"id": "inbox-sorter", "hall": "language", "title": "Sort the inbox without rules", "engine": "tfjs", "variant": "zeroshot", "runs": "browser", "level": "download"},
+    {"id": "language-detect", "hall": "language", "title": "Which language is this?", "engine": "lab", "variant": "langid", "runs": "browser", "level": "ready"},
+    {"id": "translate", "hall": "language", "title": "Translate a message", "engine": "llm", "variant": "translate", "runs": "cloud", "level": "ready"},
+    {"id": "summarise", "hall": "language", "title": "The short version", "engine": "llm", "variant": "summarise", "runs": "cloud", "level": "ready"},
+    {"id": "redact", "hall": "language", "title": "Hide personal details", "engine": "llm", "variant": "redact", "runs": "cloud", "level": "ready"},
+
+    {"id": "reply-drafter", "hall": "assistants", "title": "Three replies, one click", "engine": "llm", "variant": "reply", "runs": "cloud", "level": "ready"},
+    {"id": "invoice-extract", "hall": "assistants", "title": "Invoice to spreadsheet row", "engine": "llm", "variant": "invoice", "runs": "cloud", "level": "ready"},
+    {"id": "meeting-actions", "hall": "assistants", "title": "Meeting notes to actions", "engine": "llm", "variant": "meeting", "runs": "cloud", "level": "ready"},
+    {"id": "form-filler", "hall": "assistants", "title": "Fill the form from a message", "engine": "llm", "variant": "form", "runs": "cloud", "level": "ready"},
+    {"id": "trip-agent", "hall": "assistants", "title": "An assistant that uses tools", "engine": "llm", "variant": "agent", "runs": "cloud", "level": "ready"},
+    {"id": "contract-flags", "hall": "assistants", "title": "Spot the risky clause", "engine": "llm", "variant": "contract", "runs": "cloud", "level": "ready"},
+
+    {"id": "hybrid-search", "hall": "builders", "title": "Search that finds it", "engine": "lab", "variant": "hybrid", "runs": "browser", "level": "ready"},
+    {"id": "chunking", "hall": "builders", "title": "Cut documents the right way", "engine": "lab", "variant": "chunk", "runs": "browser", "level": "ready"},
+    {"id": "rag-citations", "hall": "builders", "title": "Answers with their sources", "engine": "llm", "variant": "rag", "runs": "cloud", "level": "ready"},
+    {"id": "token-costs", "hall": "builders", "title": "What will it cost?", "engine": "lab", "variant": "cost", "runs": "browser", "level": "ready"},
+    {"id": "judge-calibration", "hall": "builders", "title": "Can an AI grade answers?", "engine": "lab", "variant": "judge", "runs": "browser", "level": "ready"},
+    {"id": "injection-guard", "hall": "builders", "title": "The email that gives orders", "engine": "lab", "variant": "inject", "runs": "browser", "level": "ready"},
+
+    {"id": "face-puppet", "hall": "motion", "title": "A cartoon that copies your face", "engine": "cam", "variant": "puppet", "runs": "browser", "level": "ready"},
+    {"id": "pose-3d", "hall": "motion", "title": "Your body as a 3D skeleton", "engine": "cam", "variant": "pose3d", "runs": "browser", "level": "ready"},
+    {"id": "image-to-3d", "hall": "motion", "title": "A 3D model from one photo", "engine": "glass", "variant": "img3d", "runs": "pc", "level": "install"},
+    {"id": "video-mocap", "hall": "motion", "title": "Motion capture from a phone video", "engine": "glass", "variant": "mocap", "runs": "pc", "level": "install"},
+
+    {"id": "video-as-code", "hall": "video", "title": "A video written as data", "engine": "lab", "variant": "timeline", "runs": "browser", "level": "ready"},
+    {"id": "auto-captions", "hall": "video", "title": "Captions timed to the word", "engine": "samples", "variant": "captions", "runs": "pc", "level": "install"},
+    {"id": "image-to-video", "hall": "video", "title": "A photo that moves", "engine": "glass", "variant": "img2video", "runs": "pc", "level": "install"},
+
+    {"id": "browser-check", "hall": "hood", "title": "What can this browser run?", "engine": "lab", "variant": "probe", "runs": "browser", "level": "ready"},
+    {"id": "will-it-fit", "hall": "hood", "title": "Will the model fit my graphics card?", "engine": "lab", "variant": "fit", "runs": "browser", "level": "ready"}
+  ]
+}

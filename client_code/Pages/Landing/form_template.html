@@ -1,0 +1,100 @@
+<anvil-form layout="ML_Showcase.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="page-landing">
+      <!-- Persuade mode. The hero's one authored moment is the specimen case (Components/SpecimenCase, ml-hero.js).
+           Keep .lp-hero and the #auth/signup link inside it: tests and hero shots look for them. -->
+      <section class="lp-hero">
+        <div class="ui-wrap">
+          <div>
+            <h1>Machine learning, out of the lab and <em>onto your desk</em></h1>
+            <p class="lp-lead">52 working exhibits of what AI can take off your hands: reading receipts, captioning a call, cutting out a photo, sorting an inbox, answering from your own documents. Try each one here, then take it home.</p>
+            <div class="lp-cta">
+              <a class="ui-btn primary lg" href="#collection">Open the collection <i class="ic ic-arrow"></i></a>
+              <a class="ui-btn lg" href="#auth/signup" anvil:name="guest_cta">Make a free account</a>
+              <a class="ui-btn lg" href="#bench" anvil:name="member_cta">Your bench</a>
+            </div>
+            <div class="lp-proof">
+              <span><i class="ic ic-check"></i>Most run in your browser</span>
+              <span><i class="ic ic-check"></i>Your camera never leaves your device</span>
+              <span><i class="ic ic-check"></i>An install guide for every one</span>
+            </div>
+          </div>
+          <anvil-component type="ML_Showcase.Components.SpecimenCase" name="specimen"></anvil-component>
+        </div>
+      </section>
+
+      <section class="lp-section" id="halls">
+        <div class="ui-wrap mx-halls-wrap">
+          <div class="mx-halls-head">
+            <h2>Ten halls, one idea in each</h2>
+            <p class="muted">Seeing, hearing, speaking, pictures, language, assistants, building, motion, video and what is under the hood. Each hall holds exhibits that do one ordinary chore with a model.</p>
+            <a class="ui-btn" href="#collection">See every exhibit</a>
+          </div>
+          <div class="mx-hallrows"><anvil-component type="RepeatingPanel" name="halls_panel" prop:item_template="ML_Showcase.Items.HallCard" prop:role='["contents"]'></anvil-component></div>
+        </div>
+      </section>
+
+      <section class="lp-section" id="how">
+        <div class="ui-wrap">
+          <div class="lp-head"><h2>How a visit works</h2><p>Every exhibit is built the same way, so the second one takes seconds.</p></div>
+          <div class="lp-steps">
+            <div class="ui-card lp-step"><h3>Read the label</h3><p class="muted">What it does, the chore it removes, where it runs and how big the download is. No surprises.</p></div>
+            <div class="ui-card lp-step"><h3>Try it here</h3><p class="muted">Each one opens on a real sample run. Then use your camera, your microphone, your photo, or your own Claude key.</p></div>
+            <div class="ui-card lp-step"><h3>Take it home</h3><p class="muted">Install steps and a starter script you can copy or download, plus where to learn how it works.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lp-section">
+        <div class="ui-wrap">
+          <div class="lp-head"><h2>Start with one of these</h2><p>Six favourites from different halls. Each takes under a minute.</p></div>
+          <anvil-component type="RepeatingPanel" name="picks_panel" prop:item_template="ML_Showcase.Items.ExhibitCard" prop:role='["mx-grid", "mx-grid-3"]'></anvil-component>
+        </div>
+      </section>
+
+      <section class="lp-section">
+        <div class="ui-wrap">
+          <div class="lp-head"><h2>Honest labels on every case</h2><p>Machine learning is useful, not magic. Each exhibit says plainly how ready it is.</p></div>
+          <div class="lp-feats">
+            <div class="lp-feature"><i class="ic ic-check"></i><h3>Works today</h3><p>Runs in a normal browser on a normal laptop or phone, right now.</p></div>
+            <div class="lp-feature"><i class="ic ic-download"></i><h3>Downloads a model</h3><p>Works in the browser after a one-off download of 20 to 90 MB, then it is cached.</p></div>
+            <div class="lp-feature"><i class="ic ic-sliders"></i><h3>Borderline</h3><p>Works, but slowly or only in some browsers. The label says which.</p></div>
+            <div class="lp-feature"><i class="ic ic-cpu"></i><h3>Install on a PC</h3><p>Needs a graphics card and gigabytes of model files: step through how it works, then install it.</p></div>
+            <div class="lp-feature"><i class="ic ic-key"></i><h3>Your own key, your own costs</h3><p>Language exhibits run live with your Anthropic key, sent only to Anthropic. Each run costs fractions of a cent to a few cents.</p></div>
+            <div class="lp-feature"><i class="ic ic-shield"></i><h3>Privacy on the label</h3><p>Every exhibit says where your data goes. Most of the time, nowhere.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lp-section">
+        <div class="ui-wrap">
+          <div class="lp-head"><h2>Or take a guided tour</h2><p>Short routes through the halls, each around one idea.</p></div>
+          <anvil-component type="RepeatingPanel" name="tours_panel" prop:item_template="ML_Showcase.Items.TourCard" prop:role='["mx-tours"]'></anvil-component>
+        </div>
+      </section>
+
+      <section class="lp-section">
+        <div class="ui-wrap">
+          <div class="lp-head"><h2>Questions</h2></div>
+          <div class="lp-faq">
+            <details><summary>Is it really running in my browser?</summary><p>Yes, for every exhibit labelled "In your browser". The model is downloaded once from a public library server (jsDelivr, Google or Hugging Face) and runs on your device. You can switch off your connection after the download and it still works.</p></details>
+            <details><summary>Does my camera or microphone get recorded?</summary><p>No. Frames and sound are processed in this tab and thrown away. Nothing is uploaded to us. The one exception is live captions in Chrome and Edge, where the browser itself sends audio to its maker's speech service; that exhibit says so.</p></details>
+            <details><summary>Why would I give you a Claude key?</summary><p>You don't give it to us. It is kept in your browser and sent only to Anthropic, straight from your device, to run the language exhibits on your own words. Without a key you still see a real saved answer for every sample. Use a key with a low spending limit.</p></details>
+            <details><summary>Do I need an account?</summary><p>No. Everything works without one. An account keeps your saved and tried exhibits on every device.</p></details>
+            <details><summary>Can I use the scripts in my own projects?</summary><p>Yes, the starter scripts are yours to use. The models they load have their own licences (most are open, a few are for non-commercial use only); each exhibit names the model so you can check.</p></details>
+            <details><summary>Where does the content come from?</summary><p>From two free guides: a practical guide to voice, video, 3D and browser AI, and the AI Expert course on building with language models. Exhibits link to the matching course module.</p></details>
+          </div>
+        </div>
+      </section>
+
+      <section class="lp-section">
+        <div class="ui-wrap">
+          <div class="lp-band">
+            <div><h2>Pick a case and press Try</h2><p>No sign-up needed. Most exhibits answer in seconds.</p></div>
+            <a class="ui-btn lg" href="#collection" anvil:name="band_link">Open the collection</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </anvil-block>
+</anvil-form>

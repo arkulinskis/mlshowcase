@@ -1,0 +1,110 @@
+<anvil-form layout="ML_Showcase.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap page-exhibit">
+      <a href="#collection" class="mx-back" anvil:name="back_link"><i class="ic ic-back"></i><anvil-component type="Label" name="back_text" prop:text="The collection"></anvil-component></a>
+      <section class="mx-label" anvil:name="label_card">
+        <div class="mx-label-main">
+          <div class="mx-label-top">
+            <anvil-component type="Label" name="no" prop:role='["mx-no", "big"]'></anvil-component>
+            <span class="mx-hall"><i class="ic" anvil:name="hall_icon"></i><anvil-component type="Label" name="hall" prop:role='["mx-hall-name"]'></anvil-component></span>
+          </div>
+          <anvil-component type="Label" name="title" prop:role='["mx-h1"]'></anvil-component>
+          <anvil-component type="Label" name="tagline" prop:role='["mx-lead"]'></anvil-component>
+          <div class="mx-tags">
+            <anvil-component type="Label" name="runs" prop:role='["mx-tag"]'></anvil-component>
+            <anvil-component type="Label" name="level" prop:role='["mx-tag", "soft"]'></anvil-component>
+            <anvil-component type="Label" name="size" prop:role='["mx-tag", "soft"]'></anvil-component>
+            <anvil-component type="Label" name="needs" prop:role='["mx-tag", "soft"]'></anvil-component>
+          </div>
+        </div>
+        <div class="mx-label-side">
+          <anvil-component type="Button" name="save_button" prop:text="Save to my bench" prop:role='["btn", "ic-bookmark"]'></anvil-component>
+          <anvil-component type="Button" name="key_button" prop:text="Add a Claude key" prop:role='["btn", "btn-ghost", "ic-key"]'></anvil-component>
+          <anvil-component type="Label" name="counts" prop:role='["mx-counts"]'></anvil-component>
+        </div>
+      </section>
+
+      <section class="mx-try" aria-label="Try it">
+        <anvil-component type="ML_Showcase.Components.DemoStage" name="stage"></anvil-component>
+      </section>
+
+      <section class="mx-story" anvil:name="story_box">
+        <div>
+          <h2>The chore it takes off your hands</h2>
+          <anvil-component type="Label" name="chore" prop:role='["mx-chore"]'></anvil-component>
+          <dl class="mx-ba">
+            <dt>Before</dt><dd><anvil-component type="Label" name="before"></anvil-component></dd>
+            <dt>After</dt><dd><anvil-component type="Label" name="after"></anvil-component></dd>
+          </dl>
+          <anvil-component type="Label" name="story" prop:role='["mx-prose"]'></anvil-component>
+        </div>
+        <aside class="mx-aside">
+          <h3>Good for</h3>
+          <div class="mx-bullets" role="list"><anvil-component type="RepeatingPanel" name="uses_panel" prop:item_template="ML_Showcase.Items.BulletRow" prop:role='["contents"]'></anvil-component></div>
+          <h3>Tips</h3>
+          <div class="mx-bullets" role="list"><anvil-component type="RepeatingPanel" name="tips_panel" prop:item_template="ML_Showcase.Items.BulletRow" prop:role='["contents"]'></anvil-component></div>
+        </aside>
+      </section>
+
+      <div class="ui-tabs mx-tabs" anvil:name="tabs_box" role="tablist" aria-label="More about this exhibit">
+        <button type="button" role="tab" anvil:name="tab_how" data-tab="how" anvil:on-dom:click="self.tab_click"><i class="ic ic-layers"></i>How it works</button>
+        <button type="button" role="tab" anvil:name="tab_install" data-tab="install" anvil:on-dom:click="self.tab_click"><i class="ic ic-download"></i>Install it</button>
+        <button type="button" role="tab" anvil:name="tab_learn" data-tab="learn" anvil:on-dom:click="self.tab_click"><i class="ic ic-book"></i>Learn more</button>
+        <button type="button" role="tab" anvil:name="tab_privacy" data-tab="privacy" anvil:on-dom:click="self.tab_click"><i class="ic ic-shield"></i>Privacy</button>
+      </div>
+
+      <section class="mx-panel" anvil:name="panel_how" role="tabpanel">
+        <anvil-component type="Label" name="tech" prop:role='["mx-tech"]'></anvil-component>
+        <div class="mx-steps" role="list"><anvil-component type="RepeatingPanel" name="steps_panel" prop:item_template="ML_Showcase.Items.StepRow" prop:role='["contents"]'></anvil-component></div>
+      </section>
+
+      <section class="mx-panel" anvil:name="panel_install" role="tabpanel">
+        <div class="mx-needs">
+          <div><span>Runs on</span><anvil-component type="Label" name="where" prop:role='["strong"]'></anvil-component></div>
+          <div><span>Hardware</span><anvil-component type="Label" name="hardware" prop:role='["strong"]'></anvil-component></div>
+          <div><span>Setting up</span><anvil-component type="Label" name="setup_time" prop:role='["strong"]'></anvil-component></div>
+        </div>
+        <div class="mx-insts" role="list"><anvil-component type="RepeatingPanel" name="install_panel" prop:item_template="ML_Showcase.Items.InstallStep" prop:role='["contents"]'></anvil-component></div>
+        <div class="mx-script" anvil:name="script_box">
+          <div class="mx-script-head">
+            <span><i class="ic ic-code"></i><anvil-component type="Label" name="script_name" prop:role='["strong"]'></anvil-component></span>
+            <span class="ui-row">
+              <anvil-component type="Button" name="copy_script" prop:text="Copy" prop:role='["btn", "btn-sm", "ic-copy"]'></anvil-component>
+              <anvil-component type="Button" name="download_script" prop:text="Download" prop:role='["btn", "btn-sm", "btn-primary", "ic-download"]'></anvil-component>
+            </span>
+          </div>
+          <anvil-component type="Label" name="script_code" prop:role='["mx-code", "tall"]'></anvil-component>
+        </div>
+      </section>
+
+      <section class="mx-panel" anvil:name="panel_learn" role="tabpanel">
+        <div class="mx-learns"><anvil-component type="RepeatingPanel" name="learn_panel" prop:item_template="ML_Showcase.Items.LearnLink" prop:role='["contents"]'></anvil-component></div>
+        <a class="mx-course" anvil:name="course_link" href="#" target="_blank" rel="noopener"><i class="ic ic-book"></i><span><b>Go deeper in the free AI Expert course</b><anvil-component type="Label" name="course_title"></anvil-component></span><i class="ic ic-external"></i></a>
+        <div class="mx-tourlinks" anvil:name="tours_box">
+          <h3>On these tours</h3>
+          <div class="ui-row"><anvil-component type="RepeatingPanel" name="tour_panel" prop:item_template="ML_Showcase.Items.HallChip" prop:role='["contents"]'></anvil-component></div>
+        </div>
+      </section>
+
+      <section class="mx-panel" anvil:name="panel_privacy" role="tabpanel">
+        <anvil-component type="Label" name="privacy" prop:role='["mx-prose"]'></anvil-component>
+      </section>
+
+      <section class="mx-related" anvil:name="related_box">
+        <h2>Next to this one</h2>
+        <anvil-component type="RepeatingPanel" name="related_panel" prop:item_template="ML_Showcase.Items.ExhibitCard" prop:role='["mx-grid"]'></anvil-component>
+      </section>
+      <nav class="mx-pager" aria-label="Previous and next exhibit">
+        <a href="#collection" anvil:name="prev_link" class="mx-pager-prev"><i class="ic ic-back"></i><span><small>Previous</small><anvil-component type="Label" name="prev_title"></anvil-component></span></a>
+        <a href="#collection" anvil:name="next_link" class="mx-pager-next"><span><small>Next</small><anvil-component type="Label" name="next_title"></anvil-component></span><i class="ic ic-arrow"></i></a>
+      </nav>
+
+      <div class="ui-empty" anvil:name="missing_box">
+        <i class="ic ic-search"></i>
+        <h2>That exhibit is not in the collection</h2>
+        <p>It may have moved. The collection has everything.</p>
+        <a class="ui-btn primary" href="#collection">Open the collection</a>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

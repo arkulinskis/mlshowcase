@@ -1,0 +1,32 @@
+<anvil-form layout="ML_Showcase.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap page-tours">
+      <div anvil:name="list_view">
+        <div class="mx-pagehead">
+          <div>
+            <h1 class="mx-h1">Guided tours</h1>
+            <p class="mx-lead">Short routes through the collection, each built around one idea: a normal day, keeping things private, shipping to real users.</p>
+          </div>
+        </div>
+        <anvil-component type="RepeatingPanel" name="tours_panel" prop:item_template="ML_Showcase.Items.TourCard" prop:role='["mx-tours"]'></anvil-component>
+      </div>
+      <div anvil:name="tour_view">
+        <a href="#tours" class="mx-back"><i class="ic ic-back"></i><span>All tours</span></a>
+        <div class="mx-pagehead">
+          <div>
+            <anvil-component type="Label" name="tour_title" prop:role='["mx-h1"]'></anvil-component>
+            <anvil-component type="Label" name="tour_line" prop:role='["mx-lead"]'></anvil-component>
+          </div>
+          <a class="ui-btn primary" href="#collection" anvil:name="start_link"><i class="ic ic-play"></i><anvil-component type="Label" name="start_text" prop:text="Start at stop 1" prop:role='["contents"]'></anvil-component></a>
+        </div>
+        <anvil-component type="Label" name="progress" prop:role='["mx-count"]'></anvil-component>
+        <div class="mx-stops" role="list"><anvil-component type="RepeatingPanel" name="stops_panel" prop:item_template="ML_Showcase.Items.TourStop" prop:role='["contents"]'></anvil-component></div>
+      </div>
+      <div class="ui-empty" anvil:name="missing_box">
+        <i class="ic ic-route"></i>
+        <h2>That tour does not exist</h2>
+        <a class="ui-btn primary" href="#tours">See all tours</a>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

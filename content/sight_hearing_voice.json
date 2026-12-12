@@ -1,0 +1,1829 @@
+{
+  "exhibits": [
+    {
+      "id": "face-mesh",
+      "hall": "sight",
+      "title": "Read a face",
+      "engine": "cam",
+      "variant": "face",
+      "runs": "browser",
+      "level": "ready",
+      "tagline": "Finds 478 points on your face and scores 52 expressions, live, with no upload.",
+      "chore": "Scrolling a recipe with floury hands",
+      "before": "30 s to wash up",
+      "after": "1 s",
+      "story": "Maya is halfway through a bread recipe on her tablet, hands covered in dough. Instead of wiping her fingers on a towel every time she needs the next step, she raises her eyebrows at the camera and the page scrolls down. The same trick helps people who cannot use their hands easily.",
+      "size": "3.8 MB model plus the MediaPipe runtime, loads once",
+      "tech": "MediaPipe Face Landmarker (Google), WebGL or WebAssembly in the browser",
+      "privacy": "Nothing leaves the device: the video is analysed inside your browser tab and never uploaded.",
+      "steps": [
+        {
+          "t": "Camera frame in",
+          "d": "Each webcam frame is handed to the model as a picture, about 30 times a second."
+        },
+        {
+          "t": "Find the face",
+          "d": "A small detector finds where the face is in the frame and crops around it."
+        },
+        {
+          "t": "Place 478 points",
+          "d": "A second network places 478 points in 3D on the face, including the outline of the lips, eyelids and irises."
+        },
+        {
+          "t": "Score 52 expressions",
+          "d": "A third small model turns those points into 52 blendshape scores from 0 to 1, such as smile, blink, jaw open and brow raise."
+        },
+        {
+          "t": "Act on a score",
+          "d": "Your code reads the scores: if the brow-raise score stays above 0.6 for a few frames, the page scrolls."
+        }
+      ],
+      "uses": [
+        "Hands-free page turning for cooks, musicians and people with limited hand movement",
+        "Driving a cartoon avatar's face on a video call",
+        "Reminding you to blink when you stare at a screen too long",
+        "Face filters that stick glasses or make-up to the right spot"
+      ],
+      "tips": [
+        "It tracks a face; it does not know whose face it is. That is a different, legally sensitive task.",
+        "Strong backlight, deep shadows or a face turned far to the side make the points jump about.",
+        "Expression scores differ from person to person, so let users tune the threshold instead of fixing it.",
+        "Glasses and beards mostly work, but heavy face coverings hide the points the model needs."
+      ],
+      "install": {
+        "where": "browser",
+        "hardware": "Any laptop or phone from the last five years with a webcam.",
+        "time": "5 min",
+        "steps": [
+          {
+            "t": "Save the script below as face.html in an empty folder"
+          },
+          {
+            "t": "Serve the folder locally (the camera and microphone need localhost or HTTPS)",
+            "code": "cd path\\to\\folder\npython -m http.server 8000"
+          },
+          {
+            "t": "Open http://localhost:8000/face.html and allow the camera"
+          },
+          {
+            "t": "For your own web app, install the same library from npm instead of the CDN",
+            "code": "npm i @mediapipe/tasks-vision@0.10.14"
+          }
+        ],
+        "script": {
+          "file": "face.html",
+          "lang": "html",
+          "code": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Read a face</title>\n<style>body{font-family:system-ui,sans-serif;background:#111;color:#eee;margin:16px}canvas{max-width:100%;border-radius:8px}pre{font-size:14px}</style>\n</head><body>\n<p>Your video stays on this computer. <button id=\"go\">Start camera</button>\nRaise your eyebrows to scroll the recipe below.</p>\n<video id=\"v\" playsinline muted hidden></video>\n<canvas id=\"c\"></canvas>\n<pre id=\"out\">Loading the 3.8 MB face model...</pre>\n<p style=\"height:1500px\">Recipe text goes here. Step 1: flour on your hands...</p>\n<script type=\"module\">\nimport { FilesetResolver, FaceLandmarker } from \"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs\";\nconst video = document.getElementById(\"v\"), canvas = document.getElementById(\"c\");\nconst ctx = canvas.getContext(\"2d\"), out = document.getElementById(\"out\");\nconst vision = await FilesetResolver.forVisionTasks(\"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm\");\nconst face = await FaceLandmarker.createFromOptions(vision, {\n  baseOptions: { modelAssetPath: \"https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task\", delegate: \"GPU\" },\n  runningMode: \"VIDEO\", numFaces: 1, outputFaceBlendshapes: true\n});\nout.textContent = \"Ready. Press Start camera.\";\ndocument.getElementById(\"go\").onclick = async () => {\n  video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });\n  await video.play();\n  canvas.width = video.videoWidth; canvas.height = video.videoHeight;\n  requestAnimationFrame(loop);\n};\nconst SHOW = [\"browInnerUp\", \"eyeBlinkLeft\", \"eyeBlinkRight\", \"jawOpen\", \"mouthSmileLeft\", \"mouthSmileRight\"];\nlet lastTime = -1, browFrames = 0;\nfunction loop() {\n  if (video.currentTime !== lastTime) {\n    lastTime = video.currentTime;\n    const res = face.detectForVideo(video, performance.now());\n    ctx.drawImage(video, 0, 0);\n    ctx.fillStyle = \"#3cf\";\n    for (const p of res.faceLandmarks[0] || []) ctx.fillRect(p.x * canvas.width - 1, p.y * canvas.height - 1, 2, 2);\n    const shapes = (res.faceBlendshapes[0] && res.faceBlendshapes[0].categories) || [];\n    const score = Object.fromEntries(shapes.map(s => [s.categoryName, s.score]));\n    out.textContent = SHOW.map(n => n.padEnd(16) + \"#\".repeat(Math.round((score[n] || 0) * 30))).join(\"\\n\");\n    browFrames = (score.browInnerUp || 0) > 0.6 ? browFrames + 1 : 0;\n    if (browFrames === 8) window.scrollBy({ top: 300, behavior: \"smooth\" });  // held for about a quarter second\n  }\n  requestAnimationFrame(loop);\n}\n</script></body></html>\n"
+        }
+      },
+      "learn": [
+        {
+          "title": "Face Landmarker for web (Google)",
+          "url": "https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker/web_js",
+          "kind": "docs"
+        },
+        {
+          "title": "MediaPipe on GitHub",
+          "url": "https://github.com/google-ai-edge/mediapipe",
+          "kind": "repo"
+        }
+      ],
+      "related": [
+        "hand-gestures",
+        "face-puppet",
+        "face-recognition"
+      ],
+      "demo": {}
+    },
+    {
+      "id": "hand-gestures",
+      "hall": "sight",
+      "title": "Thumbs up means yes",
+      "engine": "cam",
+      "variant": "gesture",
+      "runs": "browser",
+      "level": "ready",
+      "tagline": "Answer the screen with a thumbs up, a thumbs down or an open palm.",
+      "chore": "Pausing a how-to video halfway up a ladder",
+      "before": "20 s down ladder",
+      "after": "1 s",
+      "story": "Tomás is on a ladder painting the ceiling while a tutorial plays on his laptop below. When the presenter moves too fast, he shows an open palm and the video pauses; a thumbs up starts it again. No climbing down, no paint on the keyboard.",
+      "size": "8.4 MB model plus the MediaPipe runtime, loads once",
+      "tech": "MediaPipe Gesture Recognizer (Google), WebGL or WebAssembly in the browser",
+      "privacy": "Nothing leaves the device: the camera image is processed in your browser tab and never uploaded.",
+      "steps": [
+        {
+          "t": "Find the hand",
+          "d": "A palm detector finds each hand in the webcam frame and crops a box around it."
+        },
+        {
+          "t": "Place 21 points",
+          "d": "A landmark model places 21 points on the hand: the wrist plus four joints on each finger and thumb."
+        },
+        {
+          "t": "Name the gesture",
+          "d": "A small classifier reads the 21 points and picks one of 7 gestures (thumb up or down, victory, open palm, fist, pointing up, I love you) or None."
+        },
+        {
+          "t": "Hold to confirm",
+          "d": "Your code waits until the same gesture is held for about a second, so a passing wave does not trigger anything."
+        }
+      ],
+      "uses": [
+        "Touch-free controls for a kitchen or workshop screen",
+        "Voting yes or no in a classroom quiz without clickers",
+        "Skipping songs on a music player across the room",
+        "Simple sign games for children"
+      ],
+      "tips": [
+        "Only 7 gestures come built in. Others need training your own classifier with MediaPipe Model Maker.",
+        "Hands at the edge of the frame, in gloves or against a busy background are missed more often.",
+        "Add a short hold time or the screen will react to every half-finished movement."
+      ],
+      "install": {
+        "where": "browser",
+        "hardware": "Any laptop or phone from the last five years with a webcam.",
+        "time": "5 min",
+        "steps": [
+          {
+            "t": "Save the script below as gestures.html in an empty folder"
+          },
+          {
+            "t": "Serve the folder locally (the camera and microphone need localhost or HTTPS)",
+            "code": "cd path\\to\\folder\npython -m http.server 8000"
+          },
+          {
+            "t": "Open http://localhost:8000/gestures.html and allow the camera"
+          },
+          {
+            "t": "For your own web app, install the same library from npm instead of the CDN",
+            "code": "npm i @mediapipe/tasks-vision@0.10.14"
+          }
+        ],
+        "script": {
+          "file": "gestures.html",
+          "lang": "html",
+          "code": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Thumbs up means yes</title>\n<style>body{font-family:system-ui,sans-serif;background:#111;color:#eee;margin:16px}canvas{max-width:100%;border-radius:8px}#ans{font-size:40px}</style>\n</head><body>\n<p>Your video stays on this computer. <button id=\"go\">Start camera</button></p>\n<p>Shall we play the next episode? Hold a thumbs up or a thumbs down for one second.</p>\n<div id=\"ans\">Waiting...</div>\n<video id=\"v\" playsinline muted hidden></video>\n<canvas id=\"c\"></canvas>\n<script type=\"module\">\nimport { FilesetResolver, GestureRecognizer } from \"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs\";\nconst video = document.getElementById(\"v\"), canvas = document.getElementById(\"c\");\nconst ctx = canvas.getContext(\"2d\"), ans = document.getElementById(\"ans\");\nconst vision = await FilesetResolver.forVisionTasks(\"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm\");\nconst recognizer = await GestureRecognizer.createFromOptions(vision, {\n  baseOptions: { modelAssetPath: \"https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task\", delegate: \"GPU\" },\n  runningMode: \"VIDEO\", numHands: 1\n});\ndocument.getElementById(\"go\").onclick = async () => {\n  video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });\n  await video.play();\n  canvas.width = video.videoWidth; canvas.height = video.videoHeight;\n  requestAnimationFrame(loop);\n};\nconst MEANING = { Thumb_Up: \"Yes, playing it.\", Thumb_Down: \"No, stopping here.\", Open_Palm: \"Paused.\" };\nlet lastTime = -1, current = \"None\", since = 0, done = false;\nfunction loop() {\n  if (video.currentTime !== lastTime) {\n    lastTime = video.currentTime;\n    const res = recognizer.recognizeForVideo(video, performance.now());\n    ctx.drawImage(video, 0, 0);\n    ctx.fillStyle = \"#fc3\";\n    for (const p of res.landmarks[0] || []) ctx.fillRect(p.x * canvas.width - 3, p.y * canvas.height - 3, 6, 6);\n    const top = res.gestures[0] && res.gestures[0][0];\n    const name = top && top.score > 0.6 ? top.categoryName : \"None\";\n    if (name !== current) { current = name; since = performance.now(); done = false; }\n    ctx.font = \"24px sans-serif\";\n    ctx.fillText(name + (top ? \" \" + Math.round(top.score * 100) + \"%\" : \"\"), 12, 32);\n    if (!done && MEANING[name] && performance.now() - since > 1000) { ans.textContent = MEANING[name]; done = true; }\n  }\n  requestAnimationFrame(loop);\n}\n</script></body></html>\n"
+        }
+      },
+      "learn": [
+        {
+          "title": "Gesture Recognizer for web (Google)",
+          "url": "https://ai.google.dev/edge/mediapipe/solutions/vision/gesture_recognizer/web_js",
+          "kind": "docs"
+        },
+        {
+          "title": "MediaPipe Hands (paper)",
+          "url": "https://arxiv.org/abs/2006.10214",
+          "kind": "paper"
+        },
+        {
+          "title": "MediaPipe on GitHub",
+          "url": "https://github.com/google-ai-edge/mediapipe",
+          "kind": "repo"
+        }
+      ],
+      "related": [
+        "air-draw",
+        "face-mesh",
+        "pose-coach"
+      ],
+      "demo": {}
+    },
+    {
+      "id": "pose-coach",
+      "hall": "sight",
+      "title": "A rep counter that watches",
+      "engine": "cam",
+      "variant": "pose",
+      "runs": "browser",
+      "level": "ready",
+      "tagline": "Counts your squats while you do them, and says when to go deeper.",
+      "chore": "Counting physio reps and checking your form",
+      "before": "5 min, pen+paper",
+      "after": "0 s, it counts",
+      "story": "After a knee operation, Amara has three sets of twelve slow squats to do every day. She always loses count around eight and never knows if she bent far enough. Now the laptop on the shelf counts each rep out loud on screen and tells her when a squat was too shallow.",
+      "size": "5.8 MB model (lite) plus the MediaPipe runtime, loads once",
+      "tech": "MediaPipe Pose Landmarker lite (Google), WebGL or WebAssembly in the browser",
+      "privacy": "Nothing leaves the device: your video is analysed inside the browser tab and never uploaded.",
+      "steps": [
+        {
+          "t": "Find the body",
+          "d": "A detector finds the person in the webcam frame and the region around them."
+        },
+        {
+          "t": "Place 33 points",
+          "d": "The pose model places 33 points on the body (shoulders, hips, knees, ankles and more), each with a visibility score."
+        },
+        {
+          "t": "Measure the knee angle",
+          "d": "Plain geometry: the angle at the knee between the hip and the ankle points. Standing is about 170 degrees; a deep squat is under 100."
+        },
+        {
+          "t": "Count with two thresholds",
+          "d": "Going below 110 degrees marks 'down'; coming back above 160 counts one rep. Two thresholds stop a wobble from counting twice."
+        },
+        {
+          "t": "Give feedback",
+          "d": "The lowest angle of each rep tells you whether that squat was deep enough."
+        }
+      ],
+      "uses": [
+        "Counting push-ups, lunges or jumping jacks",
+        "Checking posture at a desk every few minutes",
+        "Scoring dance or tai chi moves against a teacher's",
+        "Webcam motion capture onto a 3D character"
+      ],
+      "tips": [
+        "Stand side-on with your whole body in view; a knee hidden behind the other leg gives wrong angles.",
+        "It is a counter, not a physiotherapist. Follow your clinician's advice on depth and pain.",
+        "Lite runs fast on most laptops; the full and heavy models are more accurate but slower."
+      ],
+      "install": {
+        "where": "browser",
+        "hardware": "Any laptop or phone from the last five years with a webcam.",
+        "time": "5 min",
+        "steps": [
+          {
+            "t": "Save the script below as reps.html in an empty folder"
+          },
+          {
+            "t": "Serve the folder locally (the camera and microphone need localhost or HTTPS)",
+            "code": "cd path\\to\\folder\npython -m http.server 8000"
+          },
+          {
+            "t": "Open http://localhost:8000/reps.html and allow the camera"
+          },
+          {
+            "t": "For your own web app, install the same library from npm instead of the CDN",
+            "code": "npm i @mediapipe/tasks-vision@0.10.14"
+          }
+        ],
+        "script": {
+          "file": "reps.html",
+          "lang": "html",
+          "code": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>A rep counter that watches</title>\n<style>body{font-family:system-ui,sans-serif;background:#111;color:#eee;margin:16px}canvas{max-width:100%;border-radius:8px}#n{font-size:48px}</style>\n</head><body>\n<p>Stand side-on to the camera, whole body in view. Your video stays on this computer.\n<button id=\"go\">Start camera</button></p>\n<div id=\"n\">0 squats</div><div id=\"tip\"></div>\n<video id=\"v\" playsinline muted hidden></video>\n<canvas id=\"c\"></canvas>\n<script type=\"module\">\nimport { FilesetResolver, PoseLandmarker } from \"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs\";\nconst video = document.getElementById(\"v\"), canvas = document.getElementById(\"c\"), ctx = canvas.getContext(\"2d\");\nconst vision = await FilesetResolver.forVisionTasks(\"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm\");\nconst pose = await PoseLandmarker.createFromOptions(vision, {\n  baseOptions: { modelAssetPath: \"https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task\", delegate: \"GPU\" },\n  runningMode: \"VIDEO\", numPoses: 1\n});\ndocument.getElementById(\"go\").onclick = async () => {\n  video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });\n  await video.play();\n  canvas.width = video.videoWidth; canvas.height = video.videoHeight;\n  requestAnimationFrame(loop);\n};\n// Angle at b (in degrees) between the lines b-a and b-c.\nfunction angle(a, b, c) {\n  const r = Math.atan2(c.y - b.y, c.x - b.x) - Math.atan2(a.y - b.y, a.x - b.x);\n  let d = Math.abs(r * 180 / Math.PI);\n  return d > 180 ? 360 - d : d;\n}\nlet lastTime = -1, reps = 0, down = false, lowest = 180;\nfunction loop() {\n  if (video.currentTime !== lastTime) {\n    lastTime = video.currentTime;\n    const res = pose.detectForVideo(video, performance.now());\n    ctx.drawImage(video, 0, 0);\n    const lm = res.landmarks[0];\n    if (lm) {\n      // Hip, knee, ankle: 23, 25, 27 on the left; 24, 26, 28 on the right. Use the side the camera sees best.\n      const left = lm[25].visibility > lm[26].visibility;\n      const [h, k, a] = left ? [lm[23], lm[25], lm[27]] : [lm[24], lm[26], lm[28]];\n      const knee = angle(h, k, a);\n      ctx.fillStyle = \"#3f9\";\n      for (const p of [h, k, a]) ctx.fillRect(p.x * canvas.width - 5, p.y * canvas.height - 5, 10, 10);\n      ctx.font = \"24px sans-serif\";\n      ctx.fillText(Math.round(knee) + \" degrees\", k.x * canvas.width + 12, k.y * canvas.height);\n      if (knee < 110) { down = true; lowest = Math.min(lowest, knee); }\n      if (down && knee > 160) {\n        reps++; down = false;\n        document.getElementById(\"n\").textContent = reps + \" squats\";\n        document.getElementById(\"tip\").textContent = lowest > 95 ? \"Try to go a little deeper.\" : \"Good depth.\";\n        lowest = 180;\n      }\n    }\n  }\n  requestAnimationFrame(loop);\n}\n</script></body></html>\n"
+        }
+      },
+      "learn": [
+        {
+          "title": "Pose Landmarker for web (Google)",
+          "url": "https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker/web_js",
+          "kind": "docs"
+        },
+        {
+          "title": "BlazePose (paper)",
+          "url": "https://arxiv.org/abs/2006.10204",
+          "kind": "paper"
+        },
+        {
+          "title": "MediaPipe on GitHub",
+          "url": "https://github.com/google-ai-edge/mediapipe",
+          "kind": "repo"
+        }
+      ],
+      "related": [
+        "pose-3d",
+        "hand-gestures",
+        "video-mocap"
+      ],
+      "demo": {}
+    },
+    {
+      "id": "background-swap",
+      "hall": "sight",
+      "title": "Hide the messy room",
+      "engine": "cam",
+      "variant": "segment",
+      "runs": "browser",
+      "level": "ready",
+      "tagline": "Blurs or replaces what is behind you on camera, with no green screen.",
+      "chore": "Tidying the room before a video call",
+      "before": "15 min",
+      "after": "1 s",
+      "story": "Jonas has a job interview by video in ten minutes and the laundry is drying behind his chair. He turns on background blur, checks the edges around his hair, and spends the ten minutes reading his notes instead of moving furniture.",
+      "size": "0.25 MB model plus the MediaPipe runtime, loads once",
+      "tech": "MediaPipe Image Segmenter with the selfie model (Google), in the browser",
+      "privacy": "Nothing leaves the device: the cut-out is made in your browser tab and the video is never uploaded.",
+      "steps": [
+        {
+          "t": "Frame in",
+          "d": "Each webcam frame goes to a tiny segmentation network, small enough to run every frame."
+        },
+        {
+          "t": "Person mask",
+          "d": "For every pixel the model outputs a number from 0 to 1: how sure it is that the pixel belongs to a person."
+        },
+        {
+          "t": "Draw a new background",
+          "d": "The page draws the replacement: a blurred copy of the frame, a colour or a photo."
+        },
+        {
+          "t": "Blend by the mask",
+          "d": "Each output pixel mixes the camera and the background by the mask value, so soft edges like hair fade instead of cutting sharply."
+        }
+      ],
+      "uses": [
+        "Hiding your home on calls without buying a green screen",
+        "Putting a teacher in front of the slides they are talking about",
+        "'Text behind the person' effects for short videos",
+        "Cutting yourself out of a webcam photo for a profile picture"
+      ],
+      "tips": [
+        "Fast movements, wavy hair and objects you hold (a mug, a guitar) are where edges flicker.",
+        "It finds people only. Pets and objects behind you count as background.",
+        "Good, even light on your face makes the mask much cleaner than any setting does."
+      ],
+      "install": {
+        "where": "browser",
+        "hardware": "Any laptop or phone from the last five years with a webcam.",
+        "time": "5 min",
+        "steps": [
+          {
+            "t": "Save the script below as background.html in an empty folder"
+          },
+          {
+            "t": "Serve the folder locally (the camera and microphone need localhost or HTTPS)",
+            "code": "cd path\\to\\folder\npython -m http.server 8000"
+          },
+          {
+            "t": "Open http://localhost:8000/background.html and allow the camera"
+          },
+          {
+            "t": "For your own web app, install the same library from npm instead of the CDN",
+            "code": "npm i @mediapipe/tasks-vision@0.10.14"
+          }
+        ],
+        "script": {
+          "file": "background.html",
+          "lang": "html",
+          "code": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Hide the messy room</title>\n<style>body{font-family:system-ui,sans-serif;background:#111;color:#eee;margin:16px}canvas{max-width:100%;border-radius:8px}</style>\n</head><body>\n<p>Your video stays on this computer. <button id=\"go\">Start camera</button>\nBackground: <select id=\"mode\"><option value=\"blur\">Blur</option><option value=\"colour\">Plain colour</option>\n<option value=\"photo\">My photo</option></select> <input type=\"file\" id=\"pic\" accept=\"image/*\"></p>\n<video id=\"v\" playsinline muted hidden></video>\n<canvas id=\"c\"></canvas>\n<script type=\"module\">\nimport { FilesetResolver, ImageSegmenter } from \"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs\";\nconst video = document.getElementById(\"v\"), canvas = document.getElementById(\"c\");\nconst ctx = canvas.getContext(\"2d\", { willReadFrequently: true });\nconst mode = document.getElementById(\"mode\"), photo = new Image();\ndocument.getElementById(\"pic\").onchange = e => { photo.src = URL.createObjectURL(e.target.files[0]); mode.value = \"photo\"; };\nconst scratch = document.createElement(\"canvas\"), sctx = scratch.getContext(\"2d\", { willReadFrequently: true });\nconst vision = await FilesetResolver.forVisionTasks(\"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm\");\nconst seg = await ImageSegmenter.createFromOptions(vision, {\n  baseOptions: { modelAssetPath: \"https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite\", delegate: \"GPU\" },\n  runningMode: \"VIDEO\", outputConfidenceMasks: true, outputCategoryMask: false\n});\ndocument.getElementById(\"go\").onclick = async () => {\n  video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });\n  await video.play();\n  canvas.width = scratch.width = video.videoWidth; canvas.height = scratch.height = video.videoHeight;\n  requestAnimationFrame(loop);\n};\nfunction drawBackground(w, h) {\n  if (mode.value === \"blur\") { ctx.filter = \"blur(14px)\"; ctx.drawImage(video, 0, 0, w, h); ctx.filter = \"none\"; }\n  else if (mode.value === \"photo\" && photo.complete && photo.naturalWidth) ctx.drawImage(photo, 0, 0, w, h);\n  else { ctx.fillStyle = \"#2a6f97\"; ctx.fillRect(0, 0, w, h); }\n}\nlet lastTime = -1;\nfunction loop() {\n  if (video.currentTime !== lastTime) {\n    lastTime = video.currentTime;\n    seg.segmentForVideo(video, performance.now(), result => {\n      const masks = result.confidenceMasks;\n      const person = masks[masks.length - 1].getAsFloat32Array();  // 0 = background, 1 = person\n      const w = canvas.width, h = canvas.height;\n      sctx.drawImage(video, 0, 0, w, h);\n      const fg = sctx.getImageData(0, 0, w, h).data;\n      drawBackground(w, h);\n      const out = ctx.getImageData(0, 0, w, h);\n      for (let i = 0; i < person.length; i++) {\n        const a = person[i], j = i * 4;\n        for (let k = 0; k < 3; k++) out.data[j + k] = fg[j + k] * a + out.data[j + k] * (1 - a);\n      }\n      ctx.putImageData(out, 0, 0);\n    });\n  }\n  requestAnimationFrame(loop);\n}\n</script></body></html>\n"
+        }
+      },
+      "learn": [
+        {
+          "title": "Image Segmenter for web (Google)",
+          "url": "https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter/web_js",
+          "kind": "docs"
+        },
+        {
+          "title": "MediaPipe on GitHub",
+          "url": "https://github.com/google-ai-edge/mediapipe",
+          "kind": "repo"
+        }
+      ],
+      "related": [
+        "remove-background",
+        "face-mesh",
+        "depth-from-photo"
+      ],
+      "demo": {}
+    },
+    {
+      "id": "object-counter",
+      "hall": "sight",
+      "title": "Count the things in a photo",
+      "engine": "cam",
+      "variant": "objects",
+      "runs": "browser",
+      "level": "ready",
+      "tagline": "Draws boxes around everyday things and counts them by kind.",
+      "chore": "Counting chairs before a community event",
+      "before": "5 min",
+      "after": "5 s",
+      "story": "Before the Thursday talk at the community hall, Leila needs to know whether there are enough chairs for forty people. She holds her phone up from the doorway, the page boxes and counts the chairs it can see, and she walks the room only to check the corners it missed.",
+      "size": "7.3 MB model plus the MediaPipe runtime, loads once",
+      "tech": "MediaPipe Object Detector with EfficientDet-Lite0 (Google), in the browser",
+      "privacy": "Nothing leaves the device: frames are analysed inside your browser tab and never uploaded.",
+      "steps": [
+        {
+          "t": "Frame in",
+          "d": "A camera frame or photo is resized and passed to the detector."
+        },
+        {
+          "t": "Boxes and labels",
+          "d": "EfficientDet-Lite0 proposes boxes and scores each against 80 everyday categories it learned from the COCO photo collection: person, chair, cup, bottle, dog, car and more."
+        },
+        {
+          "t": "Keep the confident ones",
+          "d": "Boxes scoring below a threshold (here 40 percent) are thrown away."
+        },
+        {
+          "t": "Count by name",
+          "d": "The page groups the remaining boxes by label and shows the tally, such as '12 x chair'."
+        }
+      ],
+      "uses": [
+        "Checking how many cups or bottles are left on a shelf",
+        "A scavenger hunt that confirms 'find a dog' or 'find a bicycle'",
+        "Counting people in a queue without storing faces",
+        "Describing a scene to someone with low vision"
+      ],
+      "tips": [
+        "Only 80 kinds of thing. A 'mug' is a cup, and anything not in the list is ignored.",
+        "Small, stacked or overlapping items are undercounted; treat the number as a quick estimate.",
+        "Lite0 is the smallest, fastest model. Bigger detectors (YOLO via ONNX Runtime Web) are more accurate."
+      ],
+      "install": {
+        "where": "browser",
+        "hardware": "Any laptop or phone from the last five years with a webcam.",
+        "time": "5 min",
+        "steps": [
+          {
+            "t": "Save the script below as count.html in an empty folder"
+          },
+          {
+            "t": "Serve the folder locally (the camera and microphone need localhost or HTTPS)",
+            "code": "cd path\\to\\folder\npython -m http.server 8000"
+          },
+          {
+            "t": "Open http://localhost:8000/count.html and allow the camera"
+          },
+          {
+            "t": "For your own web app, install the same library from npm instead of the CDN",
+            "code": "npm i @mediapipe/tasks-vision@0.10.14"
+          }
+        ],
+        "script": {
+          "file": "count.html",
+          "lang": "html",
+          "code": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Count the things</title>\n<style>body{font-family:system-ui,sans-serif;background:#111;color:#eee;margin:16px}canvas{max-width:100%;border-radius:8px}#count{font-size:20px}</style>\n</head><body>\n<p>Point the camera at a table, a shelf or a room. Your video stays on this computer.\n<button id=\"go\">Start camera</button></p>\n<div id=\"count\">Nothing counted yet.</div>\n<video id=\"v\" playsinline muted hidden></video>\n<canvas id=\"c\"></canvas>\n<script type=\"module\">\nimport { FilesetResolver, ObjectDetector } from \"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs\";\nconst video = document.getElementById(\"v\"), canvas = document.getElementById(\"c\"), ctx = canvas.getContext(\"2d\");\nconst vision = await FilesetResolver.forVisionTasks(\"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm\");\nconst detector = await ObjectDetector.createFromOptions(vision, {\n  baseOptions: { modelAssetPath: \"https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite\", delegate: \"GPU\" },\n  runningMode: \"VIDEO\", scoreThreshold: 0.4, maxResults: 25\n});\ndocument.getElementById(\"go\").onclick = async () => {\n  video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });\n  await video.play();\n  canvas.width = video.videoWidth; canvas.height = video.videoHeight;\n  requestAnimationFrame(loop);\n};\nlet lastTime = -1;\nfunction loop() {\n  if (video.currentTime !== lastTime) {\n    lastTime = video.currentTime;\n    const { detections } = detector.detectForVideo(video, performance.now());\n    ctx.drawImage(video, 0, 0);\n    ctx.strokeStyle = ctx.fillStyle = \"#3cf\"; ctx.lineWidth = 3; ctx.font = \"16px sans-serif\";\n    const tally = {};\n    for (const d of detections) {\n      const b = d.boundingBox, c = d.categories[0];\n      tally[c.categoryName] = (tally[c.categoryName] || 0) + 1;\n      ctx.strokeRect(b.originX, b.originY, b.width, b.height);\n      ctx.fillText(c.categoryName + \" \" + Math.round(c.score * 100) + \"%\", b.originX + 4, b.originY + 18);\n    }\n    const lines = Object.entries(tally).sort((a, b) => b[1] - a[1]).map(([k, n]) => n + \" x \" + k);\n    document.getElementById(\"count\").textContent = lines.length ? lines.join(\", \") : \"Nothing counted yet.\";\n  }\n  requestAnimationFrame(loop);\n}\n</script></body></html>\n"
+        }
+      },
+      "learn": [
+        {
+          "title": "Object Detector for web (Google)",
+          "url": "https://ai.google.dev/edge/mediapipe/solutions/vision/object_detector/web_js",
+          "kind": "docs"
+        },
+        {
+          "title": "EfficientDet (paper)",
+          "url": "https://arxiv.org/abs/1911.09070",
+          "kind": "paper"
+        },
+        {
+          "title": "COCO dataset",
+          "url": "https://cocodataset.org/",
+          "kind": "docs"
+        }
+      ],
+      "related": [
+        "photo-sorter",
+        "receipt-reader",
+        "pose-coach"
+      ],
+      "demo": {}
+    },
+    {
+      "id": "air-draw",
+      "hall": "sight",
+      "title": "Draw in the air",
+      "engine": "cam",
+      "variant": "airdraw",
+      "runs": "browser",
+      "level": "ready",
+      "tagline": "Pinch your fingers and draw on the screen by moving your hand.",
+      "chore": "Sketching an idea on a video call",
+      "before": "2 min",
+      "after": "10 s",
+      "story": "Mr Okafor is explaining fractions to his niece over a video call and has no drawing tablet. He pinches his thumb and finger, draws a pizza in the air, and the slices appear over his webcam picture. Letting go lifts the pen.",
+      "size": "7.8 MB model plus the MediaPipe runtime, loads once",
+      "tech": "MediaPipe Hand Landmarker (Google), WebGL or WebAssembly in the browser",
+      "privacy": "Nothing leaves the device: your hand is tracked inside the browser tab and the video is never uploaded.",
+      "steps": [
+        {
+          "t": "Track the hand",
+          "d": "The hand model returns 21 points per hand in every webcam frame."
+        },
+        {
+          "t": "Find the fingertip",
+          "d": "Point 8 is the tip of the index finger and point 4 is the tip of the thumb."
+        },
+        {
+          "t": "Detect a pinch",
+          "d": "When the distance between the two tips is small, the pen is down; when they move apart, the pen lifts."
+        },
+        {
+          "t": "Draw the line",
+          "d": "While the pen is down, the page draws a line from the last fingertip position to the new one on a see-through layer over the mirrored video."
+        }
+      ],
+      "uses": [
+        "Pointing at things on a shared screen during a call",
+        "A drawing game for children with no mouse or tablet",
+        "Signing your initials in the air for a fun demo",
+        "Pinch to grab and move objects in a 3D scene"
+      ],
+      "tips": [
+        "Lines wobble because the fingertip estimate jitters a little; smoothing the last few points helps.",
+        "Good light and a plain background make tracking steadier, especially for small hands.",
+        "Fast strokes can skip frames on slow devices, leaving gaps in the line."
+      ],
+      "install": {
+        "where": "browser",
+        "hardware": "Any laptop or phone from the last five years with a webcam.",
+        "time": "5 min",
+        "steps": [
+          {
+            "t": "Save the script below as airdraw.html in an empty folder"
+          },
+          {
+            "t": "Serve the folder locally (the camera and microphone need localhost or HTTPS)",
+            "code": "cd path\\to\\folder\npython -m http.server 8000"
+          },
+          {
+            "t": "Open http://localhost:8000/airdraw.html and allow the camera"
+          },
+          {
+            "t": "For your own web app, install the same library from npm instead of the CDN",
+            "code": "npm i @mediapipe/tasks-vision@0.10.14"
+          }
+        ],
+        "script": {
+          "file": "airdraw.html",
+          "lang": "html",
+          "code": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Draw in the air</title>\n<style>body{font-family:system-ui,sans-serif;background:#111;color:#eee;margin:16px}canvas{max-width:100%;border-radius:8px}#wrap{position:relative;display:inline-block}#ink{position:absolute;left:0;top:0}</style>\n</head><body>\n<p>Pinch thumb and index finger together to draw, open them to lift the pen. Your video stays on this computer.\n<button id=\"go\">Start camera</button> <button id=\"clear\">Clear</button></p>\n<div id=\"wrap\"><canvas id=\"c\"></canvas><canvas id=\"ink\"></canvas></div>\n<video id=\"v\" playsinline muted hidden></video>\n<script type=\"module\">\nimport { FilesetResolver, HandLandmarker } from \"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs\";\nconst video = document.getElementById(\"v\"), canvas = document.getElementById(\"c\"), ink = document.getElementById(\"ink\");\nconst ctx = canvas.getContext(\"2d\"), pen = ink.getContext(\"2d\");\nconst vision = await FilesetResolver.forVisionTasks(\"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm\");\nconst hands = await HandLandmarker.createFromOptions(vision, {\n  baseOptions: { modelAssetPath: \"https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task\", delegate: \"GPU\" },\n  runningMode: \"VIDEO\", numHands: 1\n});\ndocument.getElementById(\"clear\").onclick = () => pen.clearRect(0, 0, ink.width, ink.height);\ndocument.getElementById(\"go\").onclick = async () => {\n  video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });\n  await video.play();\n  canvas.width = ink.width = video.videoWidth; canvas.height = ink.height = video.videoHeight;\n  pen.strokeStyle = \"#ff3b8d\"; pen.lineWidth = 6; pen.lineCap = \"round\";\n  requestAnimationFrame(loop);\n};\nlet lastTime = -1, prev = null;\nfunction loop() {\n  if (video.currentTime !== lastTime) {\n    lastTime = video.currentTime;\n    const res = hands.detectForVideo(video, performance.now());\n    const w = canvas.width, h = canvas.height;\n    ctx.save(); ctx.translate(w, 0); ctx.scale(-1, 1); ctx.drawImage(video, 0, 0); ctx.restore();  // mirror view\n    const lm = res.landmarks[0];\n    if (!lm) { prev = null; }\n    else {\n      const tip = lm[8], thumb = lm[4];                  // index fingertip and thumb tip\n      const x = (1 - tip.x) * w, y = tip.y * h;          // mirrored to match the view\n      const pinch = Math.hypot(tip.x - thumb.x, tip.y - thumb.y) < 0.06;\n      ctx.fillStyle = pinch ? \"#ff3b8d\" : \"#fff\";\n      ctx.beginPath(); ctx.arc(x, y, 8, 0, 2 * Math.PI); ctx.fill();\n      if (pinch && prev) { pen.beginPath(); pen.moveTo(prev.x, prev.y); pen.lineTo(x, y); pen.stroke(); }\n      prev = pinch ? { x, y } : null;\n    }\n  }\n  requestAnimationFrame(loop);\n}\n</script></body></html>\n"
+        }
+      },
+      "learn": [
+        {
+          "title": "Hand Landmarker for web (Google)",
+          "url": "https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker/web_js",
+          "kind": "docs"
+        },
+        {
+          "title": "MediaPipe Hands (paper)",
+          "url": "https://arxiv.org/abs/2006.10214",
+          "kind": "paper"
+        },
+        {
+          "title": "MediaPipe on GitHub",
+          "url": "https://github.com/google-ai-edge/mediapipe",
+          "kind": "repo"
+        }
+      ],
+      "related": [
+        "hand-gestures",
+        "face-mesh",
+        "face-puppet"
+      ],
+      "demo": {}
+    },
+    {
+      "id": "face-recognition",
+      "hall": "sight",
+      "title": "Who is this? (behind glass)",
+      "engine": "glass",
+      "variant": "facerec",
+      "runs": "browser",
+      "level": "edge",
+      "tagline": "Matching a face to a name is easy to build and hard to do lawfully. Here is why.",
+      "chore": "Sorting family photos by who is in them",
+      "before": "3 h",
+      "after": "10 min",
+      "story": "Nadia scanned 4,000 old family photos. Grouping them by person on her own computer, with her family's agreement, saves an afternoon. Pointing the same code at strangers in a shop, a gym or a street would be processing biometric data without consent, which laws in Europe, Quebec and Illinois treat as serious.",
+      "size": "nothing here: the site does not run it; at home, a few hundred MB",
+      "tech": "Face embeddings such as ArcFace (via DeepFace in Python, or Human in the browser)",
+      "privacy": "This site runs no face recognition; the home script works on your own computer, keeps nothing and asks for consent first.",
+      "steps": [
+        {
+          "t": "Find the face",
+          "d": "A detector finds each face in a photo and lines it up so the eyes sit level."
+        },
+        {
+          "t": "Make a fingerprint",
+          "d": "A recognition network such as ArcFace turns the face into a list of 512 numbers, an embedding. Photos of the same person give similar lists."
+        },
+        {
+          "t": "Compare fingerprints",
+          "d": "The distance between two lists says how alike the faces are. Below a threshold, the system says 'same person'."
+        },
+        {
+          "t": "Why this is different",
+          "d": "Tracking points on a face (the other exhibits) identifies nobody. Keeping fingerprints linked to names creates biometric data, which the law protects specially."
+        },
+        {
+          "t": "What the law asks",
+          "d": "GDPR Article 9, Quebec's Law 25 and Illinois' BIPA need, in short: explicit consent, a clear reason, a retention and deletion policy, and protection of the data."
+        }
+      ],
+      "uses": [
+        "Grouping your own photo library by person, on your own device",
+        "Signing in to your own phone with your face, stored only on that phone",
+        "Checking that an ID photo matches a selfie, with the person's consent"
+      ],
+      "tips": [
+        "Error rates are higher for some groups of people and in poor photos. A match is a hint, never proof.",
+        "Never build a searchable database of people who did not agree. In many places that is unlawful.",
+        "Twins, relatives and look-alikes can match. Old photos of the same person may not.",
+        "If in doubt, track faces without identifying them: blur, count or animate instead."
+      ],
+      "install": {
+        "where": "python",
+        "hardware": "Any laptop from the last five years; no graphics card needed.",
+        "time": "10 min",
+        "steps": [
+          {
+            "t": "Install Python 3.10 or newer, then create a virtual environment",
+            "code": "python -m venv venv\nvenv\\Scripts\\activate        # PowerShell: venv\\Scripts\\Activate.ps1"
+          },
+          {
+            "t": "Install DeepFace (it runs on ONNX Runtime by default)",
+            "code": "pip install deepface"
+          },
+          {
+            "t": "Save the script below as face_match.py and use two photos of yourself",
+            "code": "python face_match.py me_2019.jpg me_today.jpg"
+          },
+          {
+            "t": "The ArcFace weights download on the first run, then everything stays local"
+          }
+        ],
+        "script": {
+          "file": "face_match.py",
+          "lang": "python",
+          "code": "\"\"\"Do these two photos show the same person? Runs on your own computer.\n\nUse it only on photos of yourself, or of someone who has clearly said yes.\nNothing is uploaded and nothing is stored: the face numbers live in memory\nand are gone when the script ends. Do not build a database of other people.\n\"\"\"\nimport sys\n\nfrom deepface import DeepFace\n\nif len(sys.argv) != 3:\n    sys.exit(\"Usage: python face_match.py photo1.jpg photo2.jpg\")\n\nanswer = input(\"Are both photos of you, or of someone who agreed to this test? (yes/no) \")\nif answer.strip().lower() not in (\"yes\", \"y\"):\n    sys.exit(\"Stopped. Matching a face to a person needs that person's consent.\")\n\n# ArcFace turns each detected face into 512 numbers (an embedding).\n# verify() compares the two lists of numbers with cosine distance.\nresult = DeepFace.verify(\n    img1_path=sys.argv[1],\n    img2_path=sys.argv[2],\n    model_name=\"ArcFace\",\n    detector_backend=\"opencv\",\n    distance_metric=\"cosine\",\n)\n\nprint(\"Distance between the two faces: %.3f\" % result[\"distance\"])\nprint(\"Model's 'same person' threshold: %.3f\" % result[\"threshold\"])\nif result[\"verified\"]:\n    print(\"Probably the same person. A hint, never proof: look-alikes and twins fool it.\")\nelse:\n    print(\"Probably different people, or a hard photo (side angle, dark, blurry, old).\")\n"
+        }
+      },
+      "learn": [
+        {
+          "title": "GDPR Article 9: special categories of data",
+          "url": "https://gdpr.eu/article-9-processing-special-categories-of-personal-data-prohibited/",
+          "kind": "article"
+        },
+        {
+          "title": "Illinois Biometric Information Privacy Act",
+          "url": "https://www.ilga.gov/legislation/ilcs/ilcs3.asp?ActID=3004&ChapterID=57",
+          "kind": "docs"
+        },
+        {
+          "title": "ArcFace (paper)",
+          "url": "https://arxiv.org/abs/1801.07698",
+          "kind": "paper"
+        },
+        {
+          "title": "DeepFace",
+          "url": "https://github.com/serengil/deepface",
+          "kind": "repo"
+        }
+      ],
+      "aiexpert": {
+        "title": "Privacy, governance and regulation",
+        "url": "https://aiexpert.yourupskill.com/#module/sec-govern"
+      },
+      "related": [
+        "face-mesh",
+        "photo-sorter",
+        "redact"
+      ],
+      "demo": {}
+    },
+    {
+      "id": "live-captions",
+      "hall": "hearing",
+      "title": "Captions while you talk",
+      "engine": "speech",
+      "variant": "captions",
+      "runs": "browser",
+      "level": "ready",
+      "tagline": "Turns speech into text on screen as you talk, using what your browser already has.",
+      "chore": "Writing down what someone just told you",
+      "before": "5 min",
+      "after": "live",
+      "story": "Joseph is hard of hearing and his granddaughter speaks quickly. At Sunday lunch he props up a tablet showing live captions, reads along, and joins in instead of nodding politely. Afterwards he saves the text with the recipe she dictated.",
+      "size": "nothing: it uses the browser's own speech service",
+      "tech": "Web Speech API (SpeechRecognition), built into Chrome, Edge and Safari",
+      "privacy": "In Chrome and Edge the audio is sent to the browser maker's speech servers to be recognised; other browsers vary, so do not use it for secrets.",
+      "steps": [
+        {
+          "t": "Ask for the microphone",
+          "d": "The page asks permission, then the browser starts listening."
+        },
+        {
+          "t": "Speech service recognises",
+          "d": "The browser streams the audio to its speech recogniser (in Chrome, a Google server) and gets words back."
+        },
+        {
+          "t": "Interim words",
+          "d": "Guesses arrive while you are still speaking and are shown in a lighter colour; they may change."
+        },
+        {
+          "t": "Final words",
+          "d": "When you pause, the browser marks the sentence final and the page adds it to the transcript."
+        },
+        {
+          "t": "Keep going",
+          "d": "Browsers stop after a silence, so the page restarts listening until you press Stop."
+        }
+      ],
+      "uses": [
+        "Following a conversation when you are hard of hearing",
+        "Dictating a shopping list or an email draft",
+        "Captioning yourself while presenting in a noisy room",
+        "Checking your pronunciation in a language you are learning"
+      ],
+      "tips": [
+        "Firefox does not support it. Chrome, Edge and Safari do, each with different quality.",
+        "Not private: in Chrome the audio goes to Google. For private notes use 'A private transcript'.",
+        "No punctuation or speaker names in most browsers; accents and cross-talk cut accuracy."
+      ],
+      "install": {
+        "where": "browser",
+        "hardware": "Any laptop or phone with a microphone, using Chrome, Edge or Safari.",
+        "time": "2 min",
+        "steps": [
+          {
+            "t": "Save the script below as captions.html"
+          },
+          {
+            "t": "Serve it locally (the microphone needs localhost or HTTPS)",
+            "code": "python -m http.server 8000"
+          },
+          {
+            "t": "Open http://localhost:8000/captions.html in Chrome or Edge, allow the microphone"
+          }
+        ],
+        "script": {
+          "file": "captions.html",
+          "lang": "html",
+          "code": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Captions while you talk</title>\n<style>body{font-family:system-ui,sans-serif;background:#111;color:#eee;margin:16px}canvas{max-width:100%;border-radius:8px}#box{font-size:28px;line-height:1.4;min-height:200px}.live{color:#9cf}</style>\n</head><body>\n<p><button id=\"go\">Start captions</button> <button id=\"stop\">Stop</button> <button id=\"save\">Save as text</button>\nLanguage: <select id=\"lang\"><option>en-GB</option><option>en-US</option><option>fr-FR</option>\n<option>es-ES</option><option>de-DE</option><option>lv-LV</option></select></p>\n<p>Note: in Chrome the audio is sent to Google's speech service to be recognised.</p>\n<div id=\"box\"></div>\n<script>\nconst SR = window.SpeechRecognition || window.webkitSpeechRecognition;\nconst box = document.getElementById(\"box\");\nlet finalText = \"\", running = false, rec = null;\nif (!SR) box.textContent = \"This browser has no speech recognition. Try Chrome, Edge or Safari.\";\nfunction start() {\n  rec = new SR();\n  rec.lang = document.getElementById(\"lang\").value;\n  rec.continuous = true;        // keep listening after each sentence\n  rec.interimResults = true;    // show words before the sentence is finished\n  rec.onresult = e => {\n    let interim = \"\";\n    for (let i = e.resultIndex; i < e.results.length; i++) {\n      const text = e.results[i][0].transcript;\n      if (e.results[i].isFinal) finalText += text.trim() + \". \";\n      else interim += text;\n    }\n    box.innerHTML = \"\";\n    box.append(finalText);\n    const live = document.createElement(\"span\");\n    live.className = \"live\"; live.textContent = interim;\n    box.append(live);\n  };\n  rec.onerror = e => console.warn(\"speech error:\", e.error);\n  rec.onend = () => { if (running) rec.start(); };   // browsers stop after a pause, so restart\n  rec.start();\n}\ndocument.getElementById(\"go\").onclick = () => { if (SR && !running) { running = true; start(); } };\ndocument.getElementById(\"stop\").onclick = () => { running = false; if (rec) rec.stop(); };\ndocument.getElementById(\"save\").onclick = () => {\n  const a = document.createElement(\"a\");\n  a.href = URL.createObjectURL(new Blob([finalText], { type: \"text/plain\" }));\n  a.download = \"captions.txt\"; a.click();\n};\n</script></body></html>\n"
+        }
+      },
+      "learn": [
+        {
+          "title": "Web Speech API (MDN)",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API",
+          "kind": "docs"
+        },
+        {
+          "title": "SpeechRecognition (MDN)",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition",
+          "kind": "docs"
+        }
+      ],
+      "aiexpert": {
+        "title": "Voice agents: latency, turn-taking and hand-off",
+        "url": "https://aiexpert.yourupskill.com/#module/prd-voice"
+      },
+      "related": [
+        "whisper-transcribe",
+        "auto-captions",
+        "read-aloud"
+      ],
+      "demo": {}
+    },
+    {
+      "id": "whisper-transcribe",
+      "hall": "hearing",
+      "title": "A private transcript",
+      "engine": "tfjs",
+      "variant": "whisper",
+      "runs": "browser",
+      "level": "download",
+      "tagline": "Accurate text from a recording, made inside your browser with nothing sent anywhere.",
+      "chore": "Typing up an interview recording",
+      "before": "4 h per hour",
+      "after": "15 min",
+      "story": "Inès recorded a 40-minute interview with a nurse for her dissertation. She cannot upload it to a cloud service under her ethics approval. Whisper runs in her browser tab, writes a timed transcript while she makes tea, and she spends her time correcting names instead of typing every word.",
+      "size": "about 80 MB (whisper-base.en, 8-bit), downloads once",
+      "tech": "OpenAI Whisper base.en as ONNX, run by Transformers.js (Hugging Face) in the browser",
+      "privacy": "Nothing leaves the device: the model downloads once, then your audio is transcribed inside the tab.",
+      "steps": [
+        {
+          "t": "Decode the audio",
+          "d": "The file is decoded and resampled to 16,000 samples a second, mono, which Whisper expects."
+        },
+        {
+          "t": "Cut into 30 s windows",
+          "d": "Whisper hears 30 seconds at a time, so long recordings are cut into overlapping windows."
+        },
+        {
+          "t": "Sound to spectrogram",
+          "d": "Each window becomes a log-Mel spectrogram: a picture of which pitches are loud at each moment."
+        },
+        {
+          "t": "Encoder and decoder",
+          "d": "The encoder network reads the picture; the decoder writes text one token at a time, with timestamps."
+        },
+        {
+          "t": "Stitch together",
+          "d": "Windows are joined at the overlaps into one transcript with start and end times."
+        }
+      ],
+      "uses": [
+        "Turning voice notes into searchable text",
+        "Subtitles for a family video",
+        "Minutes of a meeting you recorded, kept on your own laptop",
+        "Checking a language learner said the right phrase"
+      ],
+      "tips": [
+        "The first run downloads the model; after that it loads from the browser cache.",
+        "Small models mishear names and jargon. Bigger ones are better but slower and need WebGPU.",
+        "Whisper can invent words during long silences or music. Skim the transcript before you trust it.",
+        "It does not tell speakers apart. That needs a separate 'diarisation' tool."
+      ],
+      "install": {
+        "where": "python",
+        "hardware": "Any laptop; an NVIDIA graphics card makes long files much faster.",
+        "time": "10 min",
+        "steps": [
+          {
+            "t": "Create a virtual environment and install faster-whisper",
+            "code": "python -m venv venv\nvenv\\Scripts\\activate        # PowerShell: venv\\Scripts\\Activate.ps1\npip install faster-whisper"
+          },
+          {
+            "t": "Save the script below as transcribe.py next to your recording"
+          },
+          {
+            "t": "Run it; the model downloads once, then works offline",
+            "code": "python transcribe.py interview.m4a"
+          },
+          {
+            "t": "With an NVIDIA card, set device to cuda and compute_type to float16"
+          }
+        ],
+        "script": {
+          "file": "transcribe.py",
+          "lang": "python",
+          "code": "\"\"\"A private transcript: audio or video file in, text and subtitles out.\n\n    python transcribe.py interview.m4a            (model \"small\", good on most laptops)\n    python transcribe.py interview.m4a base.en    (smaller and faster, English only)\n\nThe model downloads once from Hugging Face; after that it runs offline.\n\"\"\"\nimport sys\nfrom pathlib import Path\n\nfrom faster_whisper import WhisperModel\n\n\ndef srt_time(t):\n    ms = int(round(t * 1000))\n    h, ms = divmod(ms, 3600000)\n    m, ms = divmod(ms, 60000)\n    s, ms = divmod(ms, 1000)\n    return \"%02d:%02d:%02d,%03d\" % (h, m, s, ms)\n\n\nsrc = Path(sys.argv[1])\nsize = sys.argv[2] if len(sys.argv) > 2 else \"small\"\n\n# CPU with 8-bit weights works everywhere. With an NVIDIA card: device=\"cuda\", compute_type=\"float16\".\nmodel = WhisperModel(size, device=\"cpu\", compute_type=\"int8\")\nsegments, info = model.transcribe(str(src), beam_size=5, vad_filter=True)\nprint(\"Language: %s (%.0f%% sure)\" % (info.language, info.language_probability * 100))\n\nlines, srt = [], []\nfor n, seg in enumerate(segments, start=1):     # transcription happens as you loop\n    text = seg.text.strip()\n    print(\"[%s] %s\" % (srt_time(seg.start)[:8], text))\n    lines.append(text)\n    srt += [str(n), \"%s --> %s\" % (srt_time(seg.start), srt_time(seg.end)), text, \"\"]\n\nsrc.with_suffix(\".txt\").write_text(\"\\n\".join(lines), encoding=\"utf-8\")\nsrc.with_suffix(\".srt\").write_text(\"\\n\".join(srt), encoding=\"utf-8\")\nprint(\"Saved\", src.with_suffix(\".txt\"), \"and\", src.with_suffix(\".srt\"))\n"
+        }
+      },
+      "learn": [
+        {
+          "title": "Whisper (paper)",
+          "url": "https://arxiv.org/abs/2212.04356",
+          "kind": "paper"
+        },
+        {
+          "title": "faster-whisper",
+          "url": "https://github.com/SYSTRAN/faster-whisper",
+          "kind": "repo"
+        },
+        {
+          "title": "whisper-base.en for Transformers.js",
+          "url": "https://huggingface.co/onnx-community/whisper-base.en",
+          "kind": "model"
+        },
+        {
+          "title": "Transformers.js docs",
+          "url": "https://huggingface.co/docs/transformers.js",
+          "kind": "docs"
+        }
+      ],
+      "aiexpert": {
+        "title": "Documents, images and audio as input",
+        "url": "https://aiexpert.yourupskill.com/#module/prd-multimodal"
+      },
+      "related": [
+        "live-captions",
+        "voice-memo-tasks",
+        "auto-captions"
+      ],
+      "demo": {}
+    },
+    {
+      "id": "sound-alerts",
+      "hall": "hearing",
+      "title": "Name that sound",
+      "engine": "audio",
+      "variant": "sounds",
+      "runs": "browser",
+      "level": "ready",
+      "tagline": "Listens for the doorbell, a dog or a smoke alarm and flashes the screen.",
+      "chore": "Hearing the doorbell with headphones on",
+      "before": "40 min re-trip",
+      "after": "1 s alert",
+      "story": "Sofia edits video all afternoon with headphones on and has missed two parcel deliveries this month. A browser tab now listens on her laptop microphone and turns the screen red with 'Heard: Doorbell'. It works for a deaf flatmate, too, who sets it to watch for the smoke alarm.",
+      "size": "4.1 MB model plus the MediaPipe runtime, loads once",
+      "tech": "MediaPipe Audio Classifier with YAMNet (Google), in the browser",
+      "privacy": "Nothing leaves the device: the microphone sound is classified inside your browser tab and never recorded.",
+      "steps": [
+        {
+          "t": "Listen in chunks",
+          "d": "The page takes the microphone signal in short chunks of a fraction of a second."
+        },
+        {
+          "t": "Sound to spectrogram",
+          "d": "The audio is resampled to 16 kHz and turned into a log-Mel spectrogram, a picture of the sound's pitches over time."
+        },
+        {
+          "t": "Score 521 sounds",
+          "d": "YAMNet, trained on Google's AudioSet, gives a score to each of 521 sound classes, from speech and music to doorbell, dog bark and siren."
+        },
+        {
+          "t": "Watch list",
+          "d": "If a sound on your watch list scores above a threshold, the page flashes an alert. Nothing is stored."
+        }
+      ],
+      "uses": [
+        "Visual alerts for deaf and hard-of-hearing people",
+        "'Clap to start' controls in a game or a slideshow",
+        "Telling you when the kettle whistles or the baby cries in another room",
+        "Labelling a big folder of sound effects"
+      ],
+      "tips": [
+        "Not a safety device. Never rely on it instead of a certified smoke alarm or baby monitor.",
+        "Quiet or distant sounds score low, and TV sounds can trigger false alerts.",
+        "YAMNet's labels are broad: it hears 'Dog', not your dog, and 'Doorbell', not which door."
+      ],
+      "install": {
+        "where": "browser",
+        "hardware": "Any laptop or phone with a microphone.",
+        "time": "5 min",
+        "steps": [
+          {
+            "t": "Save the script below as sounds.html"
+          },
+          {
+            "t": "Serve it locally (the microphone needs localhost or HTTPS)",
+            "code": "python -m http.server 8000"
+          },
+          {
+            "t": "Open http://localhost:8000/sounds.html, allow the microphone and ring a bell"
+          },
+          {
+            "t": "For your own web app, install the audio package from npm",
+            "code": "npm i @mediapipe/tasks-audio@0.10.14"
+          }
+        ],
+        "script": {
+          "file": "sounds.html",
+          "lang": "html",
+          "code": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Name that sound</title>\n<style>body{font-family:system-ui,sans-serif;background:#111;color:#eee;margin:16px}canvas{max-width:100%;border-radius:8px}#alert{font-size:36px;padding:12px}.on{background:#c33}</style>\n</head><body>\n<p>Listens on your microphone and names what it hears. The sound stays on this computer.\n<button id=\"go\">Start listening</button></p>\n<div id=\"alert\">Quiet.</div>\n<pre id=\"top\"></pre>\n<script type=\"module\">\nimport { FilesetResolver, AudioClassifier } from \"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-audio@0.10.14/audio_bundle.mjs\";\nconst audio = await FilesetResolver.forAudioTasks(\"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-audio@0.10.14/wasm\");\nconst classifier = await AudioClassifier.createFromOptions(audio, {\n  baseOptions: { modelAssetPath: \"https://storage.googleapis.com/mediapipe-models/audio_classifier/yamnet/float32/1/yamnet.tflite\" },\n  maxResults: 5\n});\n// AudioSet names (YAMNet knows 521). Add or remove the ones you care about.\nconst WATCH = [\"Doorbell\", \"Knock\", \"Dog\", \"Bark\", \"Baby cry, infant cry\", \"Smoke detector, smoke alarm\", \"Fire alarm\", \"Siren\"];\nconst alertBox = document.getElementById(\"alert\"), topBox = document.getElementById(\"top\");\ndocument.getElementById(\"go\").onclick = async () => {\n  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });\n  const ctx = new AudioContext();\n  const source = ctx.createMediaStreamSource(stream);\n  const node = ctx.createScriptProcessor(16384, 1, 1);   // about a third of a second per chunk at 48 kHz\n  node.onaudioprocess = e => {\n    const results = classifier.classify(e.inputBuffer.getChannelData(0), ctx.sampleRate);\n    const cats = results[results.length - 1].classifications[0].categories;\n    topBox.textContent = cats.map(c => c.categoryName.padEnd(30) + Math.round(c.score * 100) + \"%\").join(\"\\n\");\n    const hit = cats.find(c => WATCH.includes(c.categoryName) && c.score > 0.3);\n    if (hit) {\n      alertBox.textContent = \"Heard: \" + hit.categoryName;\n      alertBox.className = \"on\";\n      setTimeout(() => { alertBox.className = \"\"; }, 3000);\n    }\n  };\n  source.connect(node);\n  node.connect(ctx.destination);\n};\n</script></body></html>\n"
+        }
+      },
+      "learn": [
+        {
+          "title": "Audio Classifier for web (Google)",
+          "url": "https://ai.google.dev/edge/mediapipe/solutions/audio/audio_classifier/web_js",
+          "kind": "docs"
+        },
+        {
+          "title": "YAMNet",
+          "url": "https://github.com/tensorflow/models/tree/master/research/audioset/yamnet",
+          "kind": "model"
+        },
+        {
+          "title": "AudioSet",
+          "url": "https://research.google.com/audioset/",
+          "kind": "docs"
+        }
+      ],
+      "related": [
+        "hum-to-notes",
+        "live-captions",
+        "browser-check"
+      ],
+      "demo": {}
+    },
+    {
+      "id": "hum-to-notes",
+      "hall": "hearing",
+      "title": "Hum it, see the notes",
+      "engine": "audio",
+      "variant": "pitch",
+      "runs": "browser",
+      "level": "ready",
+      "tagline": "Hum a tune and watch it turn into note names, live, with no AI model at all.",
+      "chore": "Writing down a melody stuck in your head",
+      "before": "20 min at piano",
+      "after": "30 s",
+      "story": "Kwame wakes up with a chorus in his head and no piano nearby. He hums it into his phone; the notes appear as he goes: E4 G4 A4 G4. Later Basic Pitch turns his guitar recording into a MIDI file with the chords, ready for his music app.",
+      "size": "nothing for single notes; Basic Pitch for chords is under 1 MB",
+      "tech": "Autocorrelation pitch detection (plain maths); Spotify Basic Pitch for chords",
+      "privacy": "Nothing leaves the device: the pitch is worked out from the microphone inside your browser tab.",
+      "steps": [
+        {
+          "t": "Grab a slice of sound",
+          "d": "About 80 milliseconds of microphone signal at a time, as a list of numbers."
+        },
+        {
+          "t": "Compare with itself",
+          "d": "Autocorrelation slides a copy of the wave over itself. When the copy is shifted by exactly one period, the two line up best."
+        },
+        {
+          "t": "Period to pitch",
+          "d": "Frequency = samples per second divided by the best shift. 440 Hz is the A above middle C."
+        },
+        {
+          "t": "Pitch to note",
+          "d": "A logarithm turns hertz into a note number, then a name and octave, plus how many cents off you are."
+        },
+        {
+          "t": "Chords need a model",
+          "d": "One voice needs only this maths. Several notes at once need a trained model such as Basic Pitch, which outputs MIDI."
+        }
+      ],
+      "uses": [
+        "A guitar or violin tuner",
+        "Singing practice that shows whether you are sharp or flat",
+        "Humming a melody into a music app instead of typing notes",
+        "Finding the key of a song you are singing"
+      ],
+      "tips": [
+        "Breathy humming and background noise make the note jump; hum steadily and close to the microphone.",
+        "Simple autocorrelation sometimes jumps an octave. The YIN method fixes most of those slips.",
+        "It hears one note at a time. For chords and full recordings use Basic Pitch."
+      ],
+      "install": {
+        "where": "browser",
+        "hardware": "Any laptop or phone with a microphone.",
+        "time": "5 min",
+        "steps": [
+          {
+            "t": "Save the script below as hum.html"
+          },
+          {
+            "t": "Serve it locally (the microphone needs localhost or HTTPS)",
+            "code": "python -m http.server 8000"
+          },
+          {
+            "t": "Open http://localhost:8000/hum.html, allow the microphone and hum"
+          },
+          {
+            "t": "For chords and MIDI files, try Spotify's Basic Pitch in Python",
+            "code": "pip install basic-pitch\nbasic-pitch output_folder my_recording.wav"
+          }
+        ],
+        "script": {
+          "file": "hum.html",
+          "lang": "html",
+          "code": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Hum it, see the notes</title>\n<style>body{font-family:system-ui,sans-serif;background:#111;color:#eee;margin:16px}canvas{max-width:100%;border-radius:8px}#note{font-size:64px}#trail{font-size:22px;word-wrap:break-word}</style>\n</head><body>\n<p>No AI model here: plain maths on the microphone signal. Sound stays on this computer.\n<button id=\"go\">Start</button></p>\n<div id=\"note\">-</div><div id=\"hz\"></div>\n<p>Melody so far:</p><div id=\"trail\"></div>\n<script>\nconst NAMES = [\"C\", \"C#\", \"D\", \"D#\", \"E\", \"F\", \"F#\", \"G\", \"G#\", \"A\", \"A#\", \"B\"];\n// Autocorrelation: compare the wave with a delayed copy of itself. The delay that matches best is one period.\nfunction detectPitch(buf, rate) {\n  let rms = 0;\n  for (const x of buf) rms += x * x;\n  if (Math.sqrt(rms / buf.length) < 0.01) return null;          // too quiet: nobody is humming\n  const minLag = Math.floor(rate / 1000), maxLag = Math.floor(rate / 70);   // 70 Hz to 1000 Hz\n  let best = 0, bestLag = -1;\n  for (let lag = minLag; lag <= maxLag; lag++) {\n    let sum = 0;\n    for (let i = 0; i + lag < buf.length; i++) sum += buf[i] * buf[i + lag];\n    if (sum > best) { best = sum; bestLag = lag; }\n  }\n  return bestLag > 0 ? rate / bestLag : null;\n}\nlet trail = [], lastNote = \"\", sameCount = 0;\ndocument.getElementById(\"go\").onclick = async () => {\n  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });\n  const ctx = new AudioContext();\n  const analyser = ctx.createAnalyser();\n  analyser.fftSize = 4096;\n  ctx.createMediaStreamSource(stream).connect(analyser);\n  const buf = new Float32Array(analyser.fftSize);\n  function tick() {\n    analyser.getFloatTimeDomainData(buf);\n    const f = detectPitch(buf, ctx.sampleRate);\n    if (f) {\n      const midi = 69 + 12 * Math.log2(f / 440);                // 440 Hz is A4, MIDI note 69\n      const n = Math.round(midi), cents = Math.round((midi - n) * 100);\n      const name = NAMES[n % 12] + (Math.floor(n / 12) - 1);\n      document.getElementById(\"note\").textContent = name;\n      document.getElementById(\"hz\").textContent = f.toFixed(1) + \" Hz, \" + (cents >= 0 ? \"+\" : \"\") + cents + \" cents\";\n      sameCount = name === lastNote ? sameCount + 1 : 0;\n      lastNote = name;\n      if (sameCount === 6 && trail[trail.length - 1] !== name) {   // held for about 0.1 s: count it as a note\n        trail.push(name);\n        document.getElementById(\"trail\").textContent = trail.slice(-40).join(\" \");\n      }\n    }\n    requestAnimationFrame(tick);\n  }\n  tick();\n};\n</script></body></html>\n"
+        }
+      },
+      "learn": [
+        {
+          "title": "Basic Pitch",
+          "url": "https://github.com/spotify/basic-pitch",
+          "kind": "repo"
+        },
+        {
+          "title": "Basic Pitch for JavaScript",
+          "url": "https://github.com/spotify/basic-pitch-ts",
+          "kind": "repo"
+        },
+        {
+          "title": "A lightweight model for note transcription (paper)",
+          "url": "https://arxiv.org/abs/2203.09893",
+          "kind": "paper"
+        }
+      ],
+      "related": [
+        "sound-alerts",
+        "voice-conversion",
+        "browser-check"
+      ],
+      "demo": {}
+    },
+    {
+      "id": "voice-memo-tasks",
+      "hall": "hearing",
+      "title": "Voice memo to to-do list",
+      "engine": "llm",
+      "variant": "voicememo",
+      "runs": "cloud",
+      "level": "ready",
+      "tagline": "Turns a rambling voice memo into tasks with when and where, and flags what is unclear.",
+      "chore": "Turning a voice memo into a to-do list",
+      "before": "10 min",
+      "after": "20 s",
+      "story": "Driving home, Priya dictates everything on her mind: a parcel, the dentist, a change of plan for Thursday. At home she pastes the transcript in and gets four clear tasks with times and places, the cancelled ones set aside, and one question: was the bill due on the 20th or the 21st?",
+      "size": "nothing: runs on Claude through the API",
+      "tech": "Claude (Anthropic) with JSON-schema structured output",
+      "privacy": "The memo text is sent to Anthropic's API with the visitor's own key; the sample runs were saved ahead of time and send nothing.",
+      "steps": [
+        {
+          "t": "Speech to text",
+          "d": "First the memo becomes a transcript, for example with 'A private transcript' or your phone's dictation."
+        },
+        {
+          "t": "Instructions and schema",
+          "d": "The transcript goes to Claude with a system prompt and a JSON schema: summary, tasks with when, where and priority, left out, questions."
+        },
+        {
+          "t": "Read like a person would",
+          "d": "The model follows corrections ('no wait, Thursday'), drops cancelled items and notices jobs that belong to someone else."
+        },
+        {
+          "t": "Structured answer",
+          "d": "Structured output makes the reply valid JSON that matches the schema, so code can add it straight to a to-do app."
+        }
+      ],
+      "uses": [
+        "Turning a meeting voice note into follow-ups",
+        "Making a packing list from a spoken brainstorm",
+        "Logging jobs a tradesperson dictates between visits",
+        "Planning the week from a Sunday-evening ramble"
+      ],
+      "tips": [
+        "It only knows what the memo says. 'Next Tuesday' stays as words unless you tell it today's date.",
+        "Transcription errors pass straight through, so names and numbers deserve a quick check.",
+        "Check the questions list: it is where the model says it was unsure."
+      ],
+      "install": {
+        "where": "python",
+        "hardware": "Any computer with internet access.",
+        "time": "5 min",
+        "steps": [
+          {
+            "t": "Install the Anthropic Python package",
+            "code": "pip install anthropic"
+          },
+          {
+            "t": "Put your API key in an environment variable (PowerShell shown)",
+            "code": "$env:ANTHROPIC_API_KEY = \"sk-ant-...\""
+          },
+          {
+            "t": "Save the script below as memo_tasks.py and your transcript as memo.txt"
+          },
+          {
+            "t": "Run it",
+            "code": "python memo_tasks.py memo.txt"
+          }
+        ],
+        "script": {
+          "file": "memo_tasks.py",
+          "lang": "python",
+          "code": "\"\"\"Voice memo to to-do list with Claude.\n\n    python memo_tasks.py memo.txt        (a transcript file)\n    python memo_tasks.py < memo.txt      (or pipe it in)\n\nNeeds: pip install anthropic, and your key in the ANTHROPIC_API_KEY environment variable.\n\"\"\"\nimport json\nimport sys\n\nimport anthropic\n\nSYSTEM = ('You turn a rambling spoken voice memo transcript into a clear to-do list. Make one task per action the '\n \"speaker themselves must do, starting with a verb, and keep the memo's own facts (names, places, times) \"\n 'without inventing dates, addresses or details. For when and where, copy what the memo says in plain words, '\n 'and write \"not said\" if it says nothing; use high priority only for deadlines or things the speaker calls '\n 'urgent. Put anything cancelled, done by someone else, or only an idea in left_out with the reason, and put '\n 'real ambiguities in questions. Your output must follow the JSON schema exactly.')\n\nSCHEMA = {'type': 'object',\n 'properties': {'summary': {'type': 'string'},\n                'tasks': {'type': 'array',\n                          'items': {'type': 'object',\n                                    'properties': {'task': {'type': 'string'},\n                                                   'when': {'type': 'string'},\n                                                   'where': {'type': 'string'},\n                                                   'priority': {'type': 'string',\n                                                                'enum': ['high', 'normal', 'low']}},\n                                    'required': ['task', 'when', 'where', 'priority'],\n                                    'additionalProperties': False}},\n                'left_out': {'type': 'array', 'items': {'type': 'string'}},\n                'questions': {'type': 'array', 'items': {'type': 'string'}}},\n 'required': ['summary', 'tasks', 'left_out', 'questions'],\n 'additionalProperties': False}\n\ntext = open(sys.argv[1], encoding=\"utf-8\").read() if len(sys.argv) > 1 else sys.stdin.read()\nclient = anthropic.Anthropic()   # reads ANTHROPIC_API_KEY\nresponse = client.messages.create(\n    model=\"claude-opus-5-5\",\n    max_tokens=16000,\n    system=SYSTEM,\n    messages=[{\"role\": \"user\", \"content\": text}],\n    output_config={\"format\": {\"type\": \"json_schema\", \"schema\": SCHEMA}},\n)\nif response.stop_reason == \"refusal\":\n    sys.exit(\"Claude declined this memo.\")\ndata = json.loads(next(b.text for b in response.content if b.type == \"text\"))\n\nprint(data[\"summary\"], \"\\n\")\nfor t in data[\"tasks\"]:\n    flag = \"!\" if t[\"priority\"] == \"high\" else \" \"\n    print(\"[ ]%s %s  | when: %s | where: %s\" % (flag, t[\"task\"], t[\"when\"], t[\"where\"]))\nfor item in data[\"left_out\"]:\n    print(\"  left out:\", item)\nfor q in data[\"questions\"]:\n    print(\"  check:\", q)\n"
+        }
+      },
+      "learn": [
+        {
+          "title": "Structured outputs (Claude docs)",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+          "kind": "docs"
+        },
+        {
+          "title": "faster-whisper, for the transcript step",
+          "url": "https://github.com/SYSTRAN/faster-whisper",
+          "kind": "repo"
+        }
+      ],
+      "aiexpert": {
+        "title": "Non-determinism and structured output",
+        "url": "https://aiexpert.yourupskill.com/#module/core-output"
+      },
+      "related": [
+        "whisper-transcribe",
+        "meeting-actions",
+        "form-filler"
+      ],
+      "demo": {
+        "input_label": "Paste a voice memo transcript",
+        "system": "You turn a rambling spoken voice memo transcript into a clear to-do list. Make one task per action the speaker themselves must do, starting with a verb, and keep the memo's own facts (names, places, times) without inventing dates, addresses or details. For when and where, copy what the memo says in plain words, and write \"not said\" if it says nothing; use high priority only for deadlines or things the speaker calls urgent. Put anything cancelled, done by someone else, or only an idea in left_out with the reason, and put real ambiguities in questions. Your output must follow the JSON schema exactly.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "summary": {
+              "type": "string"
+            },
+            "tasks": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "task": {
+                    "type": "string"
+                  },
+                  "when": {
+                    "type": "string"
+                  },
+                  "where": {
+                    "type": "string"
+                  },
+                  "priority": {
+                    "type": "string",
+                    "enum": [
+                      "high",
+                      "normal",
+                      "low"
+                    ]
+                  }
+                },
+                "required": [
+                  "task",
+                  "when",
+                  "where",
+                  "priority"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "left_out": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "questions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "summary",
+            "tasks",
+            "left_out",
+            "questions"
+          ],
+          "additionalProperties": false
+        },
+        "samples": [
+          {
+            "label": "Errands on the way home",
+            "input": "Okay, note to self, it's Monday evening. Tomorrow morning before work I need to drop the parcel off at the post office on Elm Street, the one for Aunt Rosa. Then on Thursday after five, pick up the dry cleaning, it's the grey suit, ticket number is in my wallet. Oh, and book a check-up with the dentist, Dr Fictive's office, the number's +1 555 0142, sometime next week but not Wednesday. And we're out of oat milk and AA batteries, so grab those whenever.",
+            "output": {
+              "summary": "Four errands this week: a parcel, dry cleaning, a dentist booking and a small shop.",
+              "tasks": [
+                {
+                  "task": "Drop off Aunt Rosa's parcel at the post office",
+                  "when": "Tomorrow morning, before work",
+                  "where": "Post office on Elm Street",
+                  "priority": "high"
+                },
+                {
+                  "task": "Pick up the grey suit from the dry cleaner (ticket is in your wallet)",
+                  "when": "Thursday after 5",
+                  "where": "The dry cleaner (not named)",
+                  "priority": "normal"
+                },
+                {
+                  "task": "Call Dr Fictive's office on +1 555 0142 to book a dentist check-up",
+                  "when": "For next week, any day but Wednesday",
+                  "where": "not said",
+                  "priority": "normal"
+                },
+                {
+                  "task": "Buy oat milk and AA batteries",
+                  "when": "Whenever",
+                  "where": "not said",
+                  "priority": "low"
+                }
+              ],
+              "left_out": [],
+              "questions": []
+            }
+          },
+          {
+            "label": "Work memo, with a change",
+            "input": "Um, right, so for the Northwind Cafe pitch. I need to send Ana the slide deck by Friday, no wait, Thursday, because she's off on Friday. Her email is ana.silva@example.com. Then I need to ask Marco for the budget numbers, he said he'd have them Monday, so chase him Monday afternoon if nothing's come in. Also book the meeting room on the third floor for next Tuesday at two, for about an hour. And I keep forgetting, renew the parking permit, it runs out at the end of the month, that one's actually urgent because the fines are silly.",
+            "output": {
+              "summary": "Prepare the Northwind Cafe pitch and renew the parking permit before it runs out.",
+              "tasks": [
+                {
+                  "task": "Send Ana the slide deck (ana.silva@example.com)",
+                  "when": "By Thursday (she is off Friday)",
+                  "where": "By email",
+                  "priority": "high"
+                },
+                {
+                  "task": "Chase Marco for the budget numbers if they have not arrived",
+                  "when": "Monday afternoon",
+                  "where": "not said",
+                  "priority": "normal"
+                },
+                {
+                  "task": "Book the third-floor meeting room for about an hour",
+                  "when": "Next Tuesday at 2",
+                  "where": "Third-floor meeting room",
+                  "priority": "normal"
+                },
+                {
+                  "task": "Renew the parking permit",
+                  "when": "Before the end of the month",
+                  "where": "not said",
+                  "priority": "high"
+                }
+              ],
+              "left_out": [
+                "Sending the deck by Friday: corrected to Thursday in the memo."
+              ],
+              "questions": []
+            }
+          },
+          {
+            "label": "Cancellations and guesses",
+            "input": "So the plan was to call the plumber about the kitchen tap, but actually Jonas says he'll fix it himself this weekend, so scratch that. Mum's birthday is on the fourteenth, I need to order flowers, something yellow, from that shop near the station, the one with the green door. Priya is picking the kids up on Wednesday, not me, so I don't need to leave early after all. We should repaint the hallway one day, maybe. Pay the electricity bill, it's due on the twentieth I think, or the twenty-first. And meet Sam at the usual place on Saturday, ten-ish.",
+            "output": {
+              "summary": "Three things to do: flowers for Mum, the electricity bill and meeting Sam on Saturday.",
+              "tasks": [
+                {
+                  "task": "Order yellow flowers for Mum's birthday",
+                  "when": "Before the 14th",
+                  "where": "The flower shop near the station with the green door",
+                  "priority": "high"
+                },
+                {
+                  "task": "Pay the electricity bill",
+                  "when": "Due the 20th or 21st (memo is unsure)",
+                  "where": "not said",
+                  "priority": "high"
+                },
+                {
+                  "task": "Meet Sam",
+                  "when": "Saturday, around 10",
+                  "where": "The usual place (not named)",
+                  "priority": "normal"
+                }
+              ],
+              "left_out": [
+                "Call the plumber: Jonas will fix the kitchen tap himself this weekend.",
+                "Leave early on Wednesday: Priya is picking the kids up instead.",
+                "Repaint the hallway: only an idea for some day, no plan yet."
+              ],
+              "questions": [
+                "Is the electricity bill due on the 20th or the 21st? Pay by the 20th to be safe.",
+                "Which place is 'the usual place' for meeting Sam?"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "read-aloud",
+      "hall": "voice",
+      "title": "Read anything aloud",
+      "engine": "speech",
+      "variant": "readaloud",
+      "runs": "browser",
+      "level": "ready",
+      "tagline": "Paste any text and hear it read, with each word lit up as it is spoken.",
+      "chore": "Getting through a long letter or article",
+      "before": "20 min sat down",
+      "after": "0 min sat down",
+      "story": "Grace has dyslexia and a six-page letter from her landlord. She pastes it in, picks a slower voice and follows the highlighted words while she irons. The next evening she listens to a long article while cooking dinner instead of saving it for a weekend that never comes.",
+      "size": "nothing for device voices; Kokoro.js in the tab is about 90 MB",
+      "tech": "Browser speechSynthesis; Kokoro-82M (hexgrad) for the higher-quality samples",
+      "privacy": "Device voices run locally, but some browsers' 'online' voices send the text to a server; Kokoro runs entirely on your device.",
+      "steps": [
+        {
+          "t": "Text in",
+          "d": "The page takes your text and wraps it in a speech request (an utterance) with a voice and a speed."
+        },
+        {
+          "t": "The device speaks",
+          "d": "The browser hands it to the operating system's text-to-speech voices, the same ones screen readers use."
+        },
+        {
+          "t": "Word positions",
+          "d": "As it speaks, many voices report where each word starts, and the page highlights that word."
+        },
+        {
+          "t": "Neural voices",
+          "d": "Kokoro, an 82-million-parameter model, sounds more natural: it turns text into phonemes, then into a waveform, on a PC or in the tab."
+        }
+      ],
+      "uses": [
+        "Listening to articles while cooking, ironing or walking",
+        "Proofreading your own writing by ear",
+        "Helping readers with dyslexia or low vision",
+        "Hearing how a word is pronounced in another language"
+      ],
+      "tips": [
+        "Device voices vary a lot between Windows, Mac, Android and iPhone. Let the reader choose.",
+        "Some voices, often the online ones, do not report word positions, so highlighting stops.",
+        "Kokoro sounds better but needs a 90 MB download in the tab; ask before starting it."
+      ],
+      "install": {
+        "where": "browser",
+        "hardware": "Any laptop or phone; the voices come with the operating system.",
+        "time": "2 min",
+        "steps": [
+          {
+            "t": "Save the script below as read.html and open it in any modern browser"
+          },
+          {
+            "t": "For Kokoro's neural voices in your own web app, install kokoro-js",
+            "code": "npm i kokoro-js"
+          },
+          {
+            "t": "Or render audio files from Python with Kokoro",
+            "code": "pip install kokoro soundfile"
+          }
+        ],
+        "script": {
+          "file": "read.html",
+          "lang": "html",
+          "code": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Read anything aloud</title>\n<style>body{font-family:system-ui,sans-serif;background:#111;color:#eee;margin:16px}canvas{max-width:100%;border-radius:8px}textarea{width:100%;height:160px}#view{font-size:22px;line-height:1.6}mark{background:#fc3}</style>\n</head><body>\n<p>Uses the voices already on your device. Nothing to download.</p>\n<textarea id=\"txt\">Paste a letter, an article or a recipe here, then press Read.</textarea>\n<p>Voice: <select id=\"voice\"></select> Speed: <input id=\"rate\" type=\"range\" min=\"0.6\" max=\"1.6\" step=\"0.1\" value=\"1\">\n<button id=\"read\">Read</button> <button id=\"pause\">Pause</button> <button id=\"stop\">Stop</button></p>\n<div id=\"view\"></div>\n<script>\nconst synth = window.speechSynthesis, sel = document.getElementById(\"voice\"), view = document.getElementById(\"view\");\nlet voices = [];\nfunction listVoices() {\n  voices = synth.getVoices();\n  sel.innerHTML = \"\";\n  voices.forEach((v, i) => sel.add(new Option(v.name + \" (\" + v.lang + \")\" + (v.localService ? \"\" : \" online\"), i)));\n}\nlistVoices();\nsynth.onvoiceschanged = listVoices;   // Chrome loads the list a moment later\nfunction show(text, start, end) {\n  view.textContent = \"\";\n  view.append(text.slice(0, start));\n  const m = document.createElement(\"mark\");\n  m.textContent = text.slice(start, end);\n  view.append(m, text.slice(end));\n}\ndocument.getElementById(\"read\").onclick = () => {\n  synth.cancel();\n  const text = document.getElementById(\"txt\").value;\n  const u = new SpeechSynthesisUtterance(text);\n  u.voice = voices[sel.value] || null;\n  u.rate = parseFloat(document.getElementById(\"rate\").value);\n  // Word highlighting: many voices report where each word starts. Some online voices do not.\n  u.onboundary = e => {\n    if (e.name !== \"word\") return;\n    const rest = text.slice(e.charIndex);\n    const len = e.charLength || (rest.match(/^\\S+/) || [\"\"])[0].length;\n    show(text, e.charIndex, e.charIndex + len);\n  };\n  u.onend = () => { view.textContent = text; };\n  synth.speak(u);\n};\ndocument.getElementById(\"pause\").onclick = () => synth.paused ? synth.resume() : synth.pause();\ndocument.getElementById(\"stop\").onclick = () => synth.cancel();\n</script></body></html>\n"
+        }
+      },
+      "learn": [
+        {
+          "title": "SpeechSynthesis (MDN)",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesis",
+          "kind": "docs"
+        },
+        {
+          "title": "Kokoro and kokoro-js",
+          "url": "https://github.com/hexgrad/kokoro",
+          "kind": "repo"
+        },
+        {
+          "title": "Kokoro-82M",
+          "url": "https://huggingface.co/hexgrad/Kokoro-82M",
+          "kind": "model"
+        }
+      ],
+      "aiexpert": {
+        "title": "Voice agents: latency, turn-taking and hand-off",
+        "url": "https://aiexpert.yourupskill.com/#module/prd-voice"
+      },
+      "related": [
+        "voice-casting",
+        "lip-sync",
+        "live-captions"
+      ],
+      "demo": {}
+    },
+    {
+      "id": "voice-casting",
+      "hall": "voice",
+      "title": "Cast a voice",
+      "engine": "samples",
+      "variant": "voices",
+      "runs": "pc",
+      "level": "install",
+      "tagline": "Hear one line in many voices and accents, then pick the right one for the job.",
+      "chore": "Finding a narrator for a short video",
+      "before": "2 days",
+      "after": "5 min",
+      "story": "Mme Laurent teaches English and French at a secondary school. For a listening exercise she wants the same short dialogue in an American, a British and a French voice. She renders all three with Kokoro on the school laptop in a few minutes, free, instead of asking colleagues to record it after class.",
+      "size": "about 330 MB of model files, plus espeak-ng for some languages",
+      "tech": "Kokoro-82M (hexgrad, Apache 2.0) with the kokoro Python package",
+      "privacy": "Runs on your own computer: once the model has downloaded, no text or audio leaves it.",
+      "steps": [
+        {
+          "t": "Text to phonemes",
+          "d": "A pronunciation step turns the text into phonemes (speech sounds) for the chosen language, with espeak-ng as a fallback for unusual words."
+        },
+        {
+          "t": "Pick a voice",
+          "d": "Each voice is a small style vector. The id tells you the language and gender: af_heart is American female, bm_george British male."
+        },
+        {
+          "t": "Phonemes to sound",
+          "d": "The 82M-parameter model predicts the speech from the phonemes and the style vector, and outputs audio at 24,000 samples a second."
+        },
+        {
+          "t": "Mix your own",
+          "d": "Averaging two style vectors gives a voice in between, a quick way to make a new narrator."
+        }
+      ],
+      "uses": [
+        "Narrating explainer videos and slide decks",
+        "Listening exercises in several accents",
+        "Giving each character in an audio story its own voice",
+        "Spoken prompts for a phone menu or a kiosk"
+      ],
+      "tips": [
+        "Kokoro reads evenly but has no emotion control. For moods, see 'Say it like you mean it'.",
+        "Use a voice id matching the language: an American voice reading French sounds like a tourist.",
+        "Names and abbreviations can come out wrong; spell them the way they sound.",
+        "On Windows, install espeak-ng from its GitHub releases page for French, Spanish and other languages."
+      ],
+      "install": {
+        "where": "python",
+        "hardware": "Any laptop from the last five years; a graphics card is optional.",
+        "time": "15 min",
+        "steps": [
+          {
+            "t": "Create a virtual environment and install Kokoro",
+            "code": "python -m venv venv\nvenv\\Scripts\\activate        # PowerShell: venv\\Scripts\\Activate.ps1\npip install kokoro soundfile numpy"
+          },
+          {
+            "t": "Install espeak-ng (on Windows, the .msi from its GitHub releases page)"
+          },
+          {
+            "t": "Save the script below as cast.py and run it",
+            "code": "python cast.py"
+          },
+          {
+            "t": "Browse all voice ids in VOICES.md on the Kokoro-82M model page"
+          }
+        ],
+        "script": {
+          "file": "cast.py",
+          "lang": "python",
+          "code": "\"\"\"Cast a voice: the same line in six Kokoro voices, to compare side by side.\n\nKokoro-82M is small (82 million parameters) and Apache 2.0 licensed.\nIt runs on a normal processor; a graphics card makes it faster.\n\"\"\"\nimport numpy as np\nimport soundfile as sf\nfrom kokoro import KPipeline\n\nEN = \"Your table for two is booked for seven o'clock tonight. See you soon.\"\nCAST = [\n    (\"af_heart\", EN),      # a = American English, f = female\n    (\"am_michael\", EN),    # m = male\n    (\"bf_emma\", EN),       # b = British English\n    (\"bm_george\", EN),\n    (\"ff_siwis\", \"Votre table pour deux est réservée pour dix-neuf heures ce soir.\"),     # French\n    (\"ef_dora\", \"Su mesa para dos está reservada para las siete de esta noche.\"),         # Spanish\n]\n\npipelines = {}\nfor voice, text in CAST:\n    lang = voice[0]                      # the first letter of a voice id is its language code\n    if lang not in pipelines:\n        pipelines[lang] = KPipeline(lang_code=lang)\n    # The pipeline splits long text into chunks and yields (graphemes, phonemes, audio) for each.\n    parts = [np.asarray(audio) for _, _, audio in pipelines[lang](text, voice=voice, speed=1.0)]\n    out = \"cast_%s.wav\" % voice\n    sf.write(out, np.concatenate(parts), 24000)   # Kokoro speaks at 24 kHz\n    print(\"wrote\", out)\n\n# Blend two voices into a new one: average their style vectors.\nblend = (pipelines[\"a\"].load_voice(\"af_heart\") + pipelines[\"a\"].load_voice(\"am_michael\")) / 2\nparts = [np.asarray(audio) for _, _, audio in pipelines[\"a\"](EN, voice=blend)]\nsf.write(\"cast_blend.wav\", np.concatenate(parts), 24000)\nprint(\"wrote cast_blend.wav\")\n"
+        }
+      },
+      "learn": [
+        {
+          "title": "Kokoro-82M",
+          "url": "https://huggingface.co/hexgrad/Kokoro-82M",
+          "kind": "model"
+        },
+        {
+          "title": "Kokoro voice list",
+          "url": "https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md",
+          "kind": "docs"
+        },
+        {
+          "title": "kokoro (Python and JavaScript)",
+          "url": "https://github.com/hexgrad/kokoro",
+          "kind": "repo"
+        }
+      ],
+      "related": [
+        "read-aloud",
+        "emotion-dial",
+        "voice-conversion"
+      ],
+      "demo": {}
+    },
+    {
+      "id": "emotion-dial",
+      "hall": "voice",
+      "title": "Say it like you mean it",
+      "engine": "samples",
+      "variant": "emotion",
+      "runs": "pc",
+      "level": "install",
+      "tagline": "The same line read calm, sad, angry or overjoyed, steered by a slider or a sentence.",
+      "chore": "Re-recording a line until it sounds right",
+      "before": "30 min of takes",
+      "after": "2 min",
+      "story": "Ben makes a weekly bedtime-story podcast. The narrator line 'and then the lights went out' kept sounding flat. Instead of thirty takes in a cupboard, he renders it four ways with a rising emotion setting, picks the spooky one, and spends the evening writing next week's story.",
+      "size": "a few GB of model files; an 8 GB graphics card helps",
+      "tech": "Chatterbox (Resemble AI), IndexTTS-2.5 (Bilibili), Qwen3-TTS (Alibaba), on a PC",
+      "privacy": "Runs on your own computer: once the models have downloaded, no text or audio leaves it.",
+      "steps": [
+        {
+          "t": "Pick a voice",
+          "d": "Most emotional TTS models copy a voice from a short clip, about 10 seconds of clean speech."
+        },
+        {
+          "t": "Say how it should feel",
+          "d": "Each model takes emotion differently: Chatterbox has one exaggeration slider, IndexTTS-2.5 takes 8 numbers, Qwen3-TTS takes a sentence such as 'speak slowly and calmly'."
+        },
+        {
+          "t": "Eight numbers, one per feeling",
+          "d": "IndexTTS-2.5's order is happy, angry, sad, afraid, disgusted, melancholic, surprised, calm. [0, 0, 0.8, 0, 0, 0, 0, 0] means quite sad."
+        },
+        {
+          "t": "Generate and compare",
+          "d": "The model generates speech tokens shaped by the voice and the emotion, then turns them into audio. Render a few settings and listen."
+        }
+      ],
+      "uses": [
+        "Audiobook and podcast narration with real mood changes",
+        "Game characters who sound scared, angry or relieved",
+        "Language lessons that teach tone, not just words",
+        "Trying several readings of a line before recording it yourself"
+      ],
+      "tips": [
+        "Chatterbox only goes stronger or weaker, with no emotion types. Higher settings also speed speech up.",
+        "Strong settings can turn shouty or garbled. With IndexTTS, keep the 8 numbers' sum under about 1.5.",
+        "Every Chatterbox file carries an inaudible Perth watermark, so it can be identified as AI-made.",
+        "Only clone voices you have the rights to, and say when audio is synthetic."
+      ],
+      "install": {
+        "where": "python",
+        "hardware": "An NVIDIA graphics card with 8 GB or more; a processor alone works but is slow.",
+        "time": "20 min",
+        "steps": [
+          {
+            "t": "Create a virtual environment and install Chatterbox",
+            "code": "python -m venv venv\nvenv\\Scripts\\activate        # PowerShell: venv\\Scripts\\Activate.ps1\npip install chatterbox-tts"
+          },
+          {
+            "t": "Save the script below as emotion.py and run it",
+            "code": "python emotion.py"
+          },
+          {
+            "t": "For 8-number emotion control, follow the IndexTTS README",
+            "code": "git clone https://github.com/index-tts/index-tts"
+          },
+          {
+            "t": "For plain-English direction, try Qwen3-TTS",
+            "code": "pip install qwen-tts"
+          }
+        ],
+        "script": {
+          "file": "emotion.py",
+          "lang": "python",
+          "code": "\"\"\"Say it like you mean it: one line at four emotion strengths with Chatterbox.\n\nChatterbox has one emotion control, \"exaggeration\", from flat to dramatic.\nEvery file it makes carries Resemble AI's inaudible Perth watermark.\n\"\"\"\nimport torch\nimport torchaudio as ta\nfrom chatterbox.tts import ChatterboxTTS\n\nLINE = \"I opened the letter, and they said yes. They actually said yes!\"\nREF = None   # or \"my_voice_10s.wav\": 10 clean seconds of a voice you have the rights to\n\ndevice = \"cuda\" if torch.cuda.is_available() else \"cpu\"\nmodel = ChatterboxTTS.from_pretrained(device=device)\nextra = {\"audio_prompt_path\": REF} if REF else {}\n\n# (name, exaggeration, cfg_weight). Higher exaggeration speeds speech up;\n# a lower cfg_weight slows it down again, as the Chatterbox README suggests.\nSETTINGS = [\n    (\"flat\", 0.25, 0.5),\n    (\"natural\", 0.5, 0.5),\n    (\"excited\", 0.8, 0.3),\n    (\"over_the_top\", 1.2, 0.3),\n]\nfor name, exaggeration, cfg in SETTINGS:\n    wav = model.generate(LINE, exaggeration=exaggeration, cfg_weight=cfg, **extra)\n    ta.save(\"line_%s.wav\" % name, wav, model.sr)\n    print(\"wrote line_%s.wav\" % name)\n\n# Other models take richer directions (see their READMEs for the exact calls):\n#   IndexTTS-2.5: eight numbers, one per emotion, in this order:\n#     happy, angry, sad, afraid, disgusted, melancholic, surprised, calm\n#     e.g. emo_vector=[0, 0, 0.8, 0, 0, 0, 0, 0] for a sad reading\n#   Qwen3-TTS: a plain-English instruction, e.g. \"Speak very slowly and calmly\"\n"
+        }
+      },
+      "learn": [
+        {
+          "title": "Chatterbox",
+          "url": "https://github.com/resemble-ai/chatterbox",
+          "kind": "repo"
+        },
+        {
+          "title": "IndexTTS",
+          "url": "https://github.com/index-tts/index-tts",
+          "kind": "repo"
+        },
+        {
+          "title": "IndexTTS 2.5 technical report",
+          "url": "https://arxiv.org/abs/2601.03888",
+          "kind": "paper"
+        },
+        {
+          "title": "Qwen3-TTS",
+          "url": "https://github.com/QwenLM/Qwen3-TTS",
+          "kind": "repo"
+        }
+      ],
+      "related": [
+        "voice-casting",
+        "voice-conversion",
+        "read-aloud"
+      ],
+      "demo": {}
+    },
+    {
+      "id": "voice-conversion",
+      "hall": "voice",
+      "title": "Your performance, another voice",
+      "engine": "samples",
+      "variant": "vc",
+      "runs": "pc",
+      "level": "install",
+      "tagline": "You act the line; the model keeps your timing and feeling and swaps the voice.",
+      "chore": "Voicing a character you cannot sound like",
+      "before": "days (an actor)",
+      "after": "1 min a line",
+      "story": "Hana is making a small adventure game alone. She acts every line herself, including the grumpy old lighthouse keeper, then converts his lines to a deep voice from a sample her uncle recorded and agreed to share. The pauses and sighs are hers; only the voice changes.",
+      "size": "a few GB of model files and Python libraries",
+      "tech": "Chatterbox VC (Resemble AI), Seed-VC (Plachtaa) or RVC/Applio, on a PC",
+      "privacy": "Runs on your own computer: once the models have downloaded, your recordings never leave it.",
+      "steps": [
+        {
+          "t": "Record yourself",
+          "d": "Act the line dry and close to the microphone in a quiet room. The feeling comes from you."
+        },
+        {
+          "t": "Choose a target voice",
+          "d": "Give the model 10 to 30 seconds of the target voice. Seed-VC and Chatterbox need no training; RVC trains on 10 minutes or more."
+        },
+        {
+          "t": "Separate what from how",
+          "d": "The model pulls out your words and prosody (melody, rhythm, timing) and drops your timbre, the colour that makes a voice yours."
+        },
+        {
+          "t": "Rebuild in the new voice",
+          "d": "It regenerates the audio with the target's timbre and your prosody. Big jumps, such as a low voice to a high one, need a pitch shift."
+        }
+      ],
+      "uses": [
+        "Voicing several characters in a game, film or audio drama by yourself",
+        "Fixing a line in a podcast without calling the guest back, with their permission",
+        "Singing a demo in another voice type",
+        "Keeping one narrator voice across years of videos"
+      ],
+      "tips": [
+        "Only use voices you have permission for. Copying a real person's voice without consent can be unlawful.",
+        "Say when audio is synthetic. Chatterbox adds an inaudible Perth watermark to every file.",
+        "Clean, dry recordings convert best; echo and background music carry over as artefacts.",
+        "MeanVC is fast for live use but licensed for non-commercial use only."
+      ],
+      "install": {
+        "where": "python",
+        "hardware": "An NVIDIA graphics card with 8 GB or more; a processor alone works but is slow.",
+        "time": "20 min",
+        "steps": [
+          {
+            "t": "Create a virtual environment and install Chatterbox",
+            "code": "python -m venv venv\nvenv\\Scripts\\activate        # PowerShell: venv\\Scripts\\Activate.ps1\npip install chatterbox-tts"
+          },
+          {
+            "t": "Save the script below as convert.py; run it on your take and the target",
+            "code": "python convert.py my_take.wav target_voice.wav"
+          },
+          {
+            "t": "For live use or singing, try Seed-VC and its web interface",
+            "code": "git clone https://github.com/Plachtaa/seed-vc\ncd seed-vc\npip install -r requirements.txt\npython app_vc.py"
+          }
+        ],
+        "script": {
+          "file": "convert.py",
+          "lang": "python",
+          "code": "\"\"\"Your performance, another voice: convert a recording with Chatterbox VC.\n\nYou act the line; the model keeps your timing, rhythm and intonation and\nswaps the timbre (the \"colour\" of the voice) for the target's.\nUse only target voices you have the rights to, and say the result is synthetic.\nEvery output carries Resemble AI's inaudible Perth watermark.\n\"\"\"\nimport sys\n\nimport torch\nimport torchaudio as ta\nfrom chatterbox.vc import ChatterboxVC\n\nif len(sys.argv) != 3:\n    sys.exit(\"Usage: python convert.py my_take.wav target_voice.wav\")\nmy_take, target = sys.argv[1], sys.argv[2]\n\nok = input(\"Do you have permission to use the voice in %s? (yes/no) \" % target)\nif ok.strip().lower() not in (\"yes\", \"y\"):\n    sys.exit(\"Stopped. Get the speaker's consent (or use a voice you own) first.\")\n\nif torch.cuda.is_available():\n    device = \"cuda\"\nelif torch.backends.mps.is_available():\n    device = \"mps\"\nelse:\n    device = \"cpu\"\n\nmodel = ChatterboxVC.from_pretrained(device)\nwav = model.generate(audio=my_take, target_voice_path=target)\nta.save(\"converted.wav\", wav, model.sr)\nprint(\"wrote converted.wav\")\n\n# Big jumps (for example a low voice to a high one) may sound strained.\n# Seed-VC has a pitch option for that:\n#   python inference.py --source my_take.wav --target target_voice.wav --output out\n#       --diffusion-steps 25 --auto-f0-adjust True\n"
+        }
+      },
+      "learn": [
+        {
+          "title": "Seed-VC",
+          "url": "https://github.com/Plachtaa/seed-vc",
+          "kind": "repo"
+        },
+        {
+          "title": "Chatterbox (includes voice conversion)",
+          "url": "https://github.com/resemble-ai/chatterbox",
+          "kind": "repo"
+        },
+        {
+          "title": "Applio (RVC)",
+          "url": "https://github.com/IAHispano/Applio",
+          "kind": "repo"
+        }
+      ],
+      "related": [
+        "emotion-dial",
+        "voice-casting",
+        "lip-sync"
+      ],
+      "demo": {}
+    },
+    {
+      "id": "lip-sync",
+      "hall": "voice",
+      "title": "A mouth that matches the words",
+      "engine": "speech",
+      "variant": "lipsync",
+      "runs": "browser",
+      "level": "ready",
+      "tagline": "Turns words or a voice recording into mouth shapes, so a cartoon can talk.",
+      "chore": "Matching a cartoon's mouth to dialogue",
+      "before": "1 h per minute",
+      "after": "10 s",
+      "story": "Lucas animates a short cartoon for his niece's birthday with a dozen lines of dialogue. Keying every mouth movement by hand would take his whole weekend. Rhubarb listens to each line and writes out which of nine mouth drawings to show and when; he only fixes a few frames by eye.",
+      "size": "nothing for the text demo; Rhubarb is a small desktop tool",
+      "tech": "Text-to-viseme rules in the browser; Rhubarb Lip Sync (Daniel Wolf, MIT) for audio",
+      "privacy": "Nothing leaves the device: the demo maps text in your browser, and Rhubarb runs on your own computer.",
+      "steps": [
+        {
+          "t": "Sounds, not letters",
+          "d": "Speech is split into phonemes, the sounds of the language: 'phone' starts with an F sound, not a P."
+        },
+        {
+          "t": "Sounds to mouth shapes",
+          "d": "Many sounds look the same on the lips, so they share a viseme. Rhubarb uses nine: A (P, B, M) to F (OO, W), plus G, H and rest."
+        },
+        {
+          "t": "Timing from audio",
+          "d": "With a recording, Rhubarb recognises the sounds and their timings, optionally helped by the script text, and writes start and end times for each shape."
+        },
+        {
+          "t": "Play it back",
+          "d": "An animation tool or web page swaps the mouth drawing at each cue while the audio plays."
+        }
+      ],
+      "uses": [
+        "Talking characters in cartoons and games",
+        "Making a text-to-speech voice's avatar move its lips",
+        "Speech practice that shows mouth positions for each sound",
+        "Puppet videos with no hand animation"
+      ],
+      "tips": [
+        "Mouth shapes are a cartoon shorthand; realistic faces need richer tools such as NVIDIA Audio2Face-3D.",
+        "Passing the dialogue text with -d improves Rhubarb's timing on unclear speech.",
+        "The browser demo guesses timing from text; only real audio gives exact timing."
+      ],
+      "install": {
+        "where": "app",
+        "hardware": "Any laptop; Rhubarb runs on the processor (Windows, macOS or Linux).",
+        "time": "5 min",
+        "steps": [
+          {
+            "t": "Download Rhubarb from its GitHub releases page and unzip it"
+          },
+          {
+            "t": "Make the mouth cues from a WAV, with the script text as a hint",
+            "code": "rhubarb -f json -d line.txt -o cues.json line.wav"
+          },
+          {
+            "t": "Save the script below as lipsync.html and open it in your browser"
+          },
+          {
+            "t": "Pick line.wav and cues.json, then press Play to watch the mouth move"
+          }
+        ],
+        "script": {
+          "file": "lipsync.html",
+          "lang": "html",
+          "code": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>A mouth that matches the words</title>\n<style>body{font-family:system-ui,sans-serif;background:#111;color:#eee;margin:16px}canvas{max-width:100%;border-radius:8px}#shape{font-size:20px}</style>\n</head><body>\n<p>1. Make the cues: <code>rhubarb -f json -o cues.json line.wav</code><br>\n2. Pick the same WAV and the JSON here, then press Play.</p>\n<p>Audio: <input type=\"file\" id=\"wav\" accept=\"audio/*\"> Cues: <input type=\"file\" id=\"json\" accept=\".json\">\n<button id=\"play\">Play</button></p>\n<canvas id=\"c\" width=\"320\" height=\"240\"></canvas><div id=\"shape\"></div>\n<script>\n// Rhubarb's mouth shapes. A: closed (P, B, M). B: slightly open (most consonants, EE).\n// C: open (EH, AE). D: wide open (AA). E: rounded (AO, ER). F: puckered (OO, W).\n// G: teeth on lip (F, V). H: tongue up (long L). X: resting, mouth closed.\nconst SHAPES = { A: [60, 2], B: [70, 10, \"teeth\"], C: [74, 22], D: [80, 36], E: [56, 24],\n                 F: [34, 18], G: [68, 8, \"teeth\"], H: [70, 22, \"tongue\"], X: [60, 3] };\nconst ctx = document.getElementById(\"c\").getContext(\"2d\");\nlet cues = [];\nfunction drawMouth(letter) {\n  const [w, h, extra] = SHAPES[letter] || SHAPES.X;\n  ctx.fillStyle = \"#f4c9a8\"; ctx.fillRect(0, 0, 320, 240);           // skin\n  ctx.fillStyle = \"#3a1414\";\n  ctx.beginPath(); ctx.ellipse(160, 140, w, Math.max(h, 2), 0, 0, 2 * Math.PI); ctx.fill();\n  if (extra === \"teeth\") { ctx.fillStyle = \"#fff\"; ctx.fillRect(160 - w * 0.7, 140 - h, w * 1.4, h * 0.8); }\n  if (extra === \"tongue\") { ctx.fillStyle = \"#d55\"; ctx.beginPath(); ctx.ellipse(160, 140 - h * 0.4, w * 0.5, h * 0.4, 0, 0, 2 * Math.PI); ctx.fill(); }\n  ctx.strokeStyle = \"#a55\"; ctx.lineWidth = 4;\n  ctx.beginPath(); ctx.ellipse(160, 140, w, Math.max(h, 2), 0, 0, 2 * Math.PI); ctx.stroke();\n  document.getElementById(\"shape\").textContent = \"Mouth shape: \" + letter;\n}\ndrawMouth(\"X\");\ndocument.getElementById(\"json\").onchange = async e => {\n  cues = JSON.parse(await e.target.files[0].text()).mouthCues;   // [{start, end, value}]\n};\ndocument.getElementById(\"play\").onclick = () => {\n  const file = document.getElementById(\"wav\").files[0];\n  if (!file || !cues.length) return alert(\"Pick the audio and the cues first.\");\n  const audio = new Audio(URL.createObjectURL(file));\n  audio.play();\n  (function frame() {\n    const t = audio.currentTime;\n    const cue = cues.find(c => t >= c.start && t < c.end);\n    drawMouth(cue ? cue.value : \"X\");\n    if (!audio.ended) requestAnimationFrame(frame);\n  })();\n};\n</script></body></html>\n"
+        }
+      },
+      "learn": [
+        {
+          "title": "Rhubarb Lip Sync",
+          "url": "https://github.com/DanielSWolf/rhubarb-lip-sync",
+          "kind": "repo"
+        },
+        {
+          "title": "NVIDIA Audio2Face-3D",
+          "url": "https://github.com/NVIDIA/Audio2Face-3D",
+          "kind": "repo"
+        },
+        {
+          "title": "SpeechSynthesis (MDN)",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesis",
+          "kind": "docs"
+        }
+      ],
+      "related": [
+        "face-puppet",
+        "read-aloud",
+        "voice-conversion"
+      ],
+      "demo": {}
+    }
+  ]
+}

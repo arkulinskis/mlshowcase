@@ -1,0 +1,12 @@
+<div class="mx-stop" role="listitem">
+  <anvil-component type="Label" name="when" prop:role='["mx-stop-when"]' bind:text="self.item['when']"></anvil-component>
+  <a href="#collection" class="mx-stop-card" anvil:name="link">
+    <span class="mx-stop-head">
+      <anvil-component type="Label" name="no" prop:role='["mx-no"]' bind:text="self.item['no_text']"></anvil-component>
+      <anvil-component type="Label" name="runs" prop:role='["mx-tag"]' bind:text="self.item['runs_label']"></anvil-component>
+      <anvil-component type="Label" name="tried" prop:role='["mx-tried"]' prop:text="Tried"></anvil-component>
+    </span>
+    <anvil-component type="Label" name="title" prop:role='["mx-card-title"]' bind:text="self.item['title']"></anvil-component>
+    <anvil-component type="Label" name="note" prop:role='["mx-stop-note"]' bind:text="self.item['note']"></anvil-component>
+  </a>
+</div>

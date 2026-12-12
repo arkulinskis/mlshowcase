@@ -1,0 +1,102 @@
+# ML Showcase
+
+A free, hands-on museum of what machine learning and language models can take off your hands: 52 working exhibits in
+10 halls (Sight, Hearing, Voice, Pictures, Language, Assistants, Builders' workshop, 3D and motion, Video, Under the
+hood). Every exhibit runs right in the page on a saved sample, on your camera, microphone, photos and text, or on your own
+Claude key, and comes with install steps and a starter script to take home. Built from the teachings of the AI media
+guide (voice, TTS, 3D, video on your own PC) and the AI Expert course (RAG, agents, evals, costs, safety). Built on
+[Anvil](https://anvil.works) as native Anvil Forms (Python + HTML templates, a layout, custom components,
+RepeatingPanels).
+
+- **App repo:** github.com/arkulinskis/mlshowcase (branch `master`). Anvil pulls `master`.
+- **Live:** not published yet (the user publishes it from Anvil).
+
+## What it does
+
+**The collection** (`#collection`, `#collection/<hall>`)
+- 52 numbered exhibit cards with the hall, a one-line promise and honest badges (In your browser / Cloud model, your
+  key / On your PC; Works today / Downloads a model / Borderline / Install on a PC).
+- Hall chips with counts, search across titles, chores, tags and models, a "runs where" filter
+  (Everywhere / In your browser / With a key / On a PC), an empty state with Clear.
+
+**An exhibit** (`#exhibit/<id>`)
+- The label: number, hall, title, tagline, badges, download size, run and save counts, Save to my bench.
+- The demo stage (a custom component around a JS engine), always with a **saved sample run** so it works with no
+  camera, no key and no download, plus the live modes:
+  - Sight: face mesh with expression scores, hand gestures, a squat counter (pose), background blur / replace,
+    object counting, air drawing, a cartoon puppet that copies your face, a spinning 3D skeleton (MediaPipe).
+  - Hearing and voice: live captions and read-aloud (Web Speech), a private Whisper transcript in the browser,
+    a sound namer (YAMNet), a hum-to-notes piano roll (YIN pitch), a lip-sync mouth; saved Kokoro voices,
+    Chatterbox emotion takes and voice conversion with before / after players.
+  - Pictures: background removal with a compare slider, depth from one photo with a 3D tilt, CLIP photo sorting,
+    receipt OCR (Tesseract) that adds up the items and checks the total, step-throughs for image generation,
+    restyling and image-to-3D.
+  - Language: meaning search vs keyword search (MiniLM vectors), review mood sorting (DistilBERT), zero-shot inbox
+    sorting, language detection (trigram profiles + Chrome's on-device detector), Chrome's on-device translator and
+    summariser when present.
+  - Assistants (your Claude key, or the saved run): translate, shorten, redact personal details, three replies,
+    invoice to spreadsheet row, meeting notes to actions, form filling, contract clauses, photo alt text, a real
+    tool-using trip agent (fake local tools: weather, trains, calendar, restaurants), and answers with citations
+    over a bakery handbook (BM25 retrieval). Each shows what exactly is sent to Claude and what it cost.
+  - Builders' workshop: hybrid search with RRF fusion, chunking strategies, a token cost calculator (caching,
+    batch, routing), LLM-judge calibration with Cohen's kappa, a prompt-injection lab (naive vs guarded).
+  - Video and under the hood: a video written as JSON scenes and rendered to WebM in the page, word-timed captions
+    in reel / subtitle / karaoke styles, a browser capability probe with a matmul benchmark, a "will it fit my
+    graphics card" calculator.
+- The story: the chore it removes, before / after times, a short scene, what it's good for, tips and limits.
+- Tabs: **How it works** (numbered pipeline), **Install it** (steps with Copy, a starter script to copy or
+  download), **Learn more** (links, the matching AI Expert module, tours it's on), **Privacy** (where data goes).
+- Related exhibits and previous / next.
+
+**Tours** (`#tours`, `#tours/<id>`): five guided routes (A day made easier, Nothing leaves your device, From demo to
+production, A film with no studio, Helpers for every body) with timed stops, tried marks and "Carry on at stop N".
+
+**Your bench** (`#bench`): saved exhibits, what you tried (sample or live), progress through the 52, "Try next"
+suggestions and the Claude key card. Guests keep a bench in this browser; it is copied to the account once when they
+sign in. The Claude key (optional) stays in the browser and goes only to api.anthropic.com.
+
+**Admin** (`#admin`): overview, feedback, users, demo data, and **Exhibits**: sample runs, live runs and saves per
+exhibit. Lifetime / item / plan sales dialogs from the payments kits (all off until Stripe keys are added).
+
+**Landing** (`#landing`): the specimen case hero (five live scenes drawn on canvas: face mesh, live captions,
+background removal, receipt reading, meaning search), the ten halls, how a visit works, six picks, honest labels,
+tours, FAQ.
+
+## Setting it up in Anvil (once)
+
+1. Anvil editor: **Create app → Clone from GitHub**, paste `https://github.com/arkulinskis/mlshowcase`.
+2. Check the **Users** service (email + password, Continue with Google, sign-up on).
+3. Accept the **Schema Mismatch** alert with **"The schema of the source code is correct"**.
+4. **App Secrets**: create `admin_emails` = your email (never written in the code). Run it, sign in with **Continue with
+   Google** using that email (it becomes the admin), then **Publish**.
+5. Admin status report (users, rows, errors): `/_/api/admin/status` while signed in as an admin.
+6. Lifetime access ($34, optional): everything stays free until you add the App Secret `stripe_secret_key`.
+   Gate a paid feature with `lifetime.gate("Name")` (client) and `Lifetime.unlocked(user)` (server); review buyers
+   in Admin → Lifetime sales. Steps: `APP_MAKER/money/lifetime/STRIPE_SETUP.md`.
+
+## Working on it
+
+See `.claude/skills/mlshowcase/SKILL.md`. In short:
+
+```
+python -I tools/build_catalog.py         # content/*.json + content/_samples.json -> theme/assets/ml-catalog.js
+python tools/assets.py                   # asset hashes after any theme/assets change
+python tools/check.py                    # Anvil's validator, JS syntax, asset hashes, server tests -> ALL CHECKS PASSED
+python -I tools/ui_test.py               # the real app in the Anvil App Server (Docker) driven by headless Chrome
+python -I tools/ui_test.py --shots DIR   # + screenshots of every page (desktop/phone, light/dark, guest/member)
+git push origin master                   # deploy
+```
+
+## Project layout
+
+```
+content/        the 52 exhibits as JSON (3 files) + _samples.json (sample media manifest, saved model outputs)
+client_code/    startup.py, router.py, state.py, mlx.py (Python wrapper for window.MLX), auth.py, legal.py;
+                Layouts/Shell, Pages/{Landing,Collection,Exhibit,Tours,Bench,Profile,Admin,Auth},
+                Components/{DemoStage,SpecimenCase}, Items/*, Dialogs/KeySettings (+ payments kit dialogs)
+server_code/    Visits.py (runs, saves, bench, admin stats), catalog_index.py, DemoData.py, common.py, Accounts, Admin...
+theme/assets/   ml-core.js (catalogue, bench, key, stage helpers), ml-cam.js, ml-tfjs.js, ml-audio.js, ml-llm.js,
+                ml-labs.js, ml-hero.js, ml-catalog.js (generated), s-*.jpg/png/mp3 (sample media), app.css, app-kit.js
+tools/          check.py, build_catalog.py, content_check.py, assets.py, ui_test.py + ui/, samples/ (how the sample
+                media and saved outputs were made on the user's PC: Kokoro, Chatterbox, Whisper, photos)
+```

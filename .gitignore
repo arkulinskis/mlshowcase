@@ -1,0 +1,8 @@
+*.pyc
+*.pyo
+__pycache__
+.anvil-data
+/.anvil/
+# sample-making working files (inputs, candidates, contact sheets)
+tools/samples/_parts/
+tools/samples/sheet_*.png

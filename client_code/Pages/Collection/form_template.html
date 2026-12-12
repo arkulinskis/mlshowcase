@@ -1,0 +1,36 @@
+<anvil-form layout="ML_Showcase.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap page-collection">
+      <div class="mx-pagehead">
+        <div>
+          <anvil-component type="Label" name="heading" prop:role='["mx-h1"]' prop:text="The collection"></anvil-component>
+          <anvil-component type="Label" name="intro" prop:role='["mx-lead"]'></anvil-component>
+        </div>
+        <anvil-component type="Button" name="key_button" prop:text="Claude key" prop:role='["btn", "ic-key"]'></anvil-component>
+      </div>
+      <nav class="mx-chips" aria-label="Halls">
+        <a href="#collection" class="mx-chip" anvil:name="all_chip"><i class="ic ic-grid"></i><span class="mx-chip-text">All halls</span></a>
+        <anvil-component type="RepeatingPanel" name="hall_panel" prop:item_template="ML_Showcase.Items.HallChip" prop:role='["contents"]'></anvil-component>
+      </nav>
+      <div class="mx-filters">
+        <label class="mx-search"><i class="ic ic-search" aria-hidden="true"></i>
+          <anvil-component type="TextBox" name="search_box" prop:placeholder="Search: receipts, captions, my voice, 3D..." prop:type="search"></anvil-component>
+        </label>
+        <div class="ui-seg" role="group" aria-label="Where it runs">
+          <button type="button" anvil:name="runs_all" data-runs="" anvil:on-dom:click="self.runs_click">Everywhere</button>
+          <button type="button" anvil:name="runs_browser" data-runs="browser" anvil:on-dom:click="self.runs_click">In your browser</button>
+          <button type="button" anvil:name="runs_cloud" data-runs="cloud" anvil:on-dom:click="self.runs_click">With a key</button>
+          <button type="button" anvil:name="runs_pc" data-runs="pc" anvil:on-dom:click="self.runs_click">On a PC</button>
+        </div>
+      </div>
+      <anvil-component type="Label" name="count_label" prop:role='["mx-count"]'></anvil-component>
+      <anvil-component type="RepeatingPanel" name="grid" prop:item_template="ML_Showcase.Items.ExhibitCard" prop:role='["mx-grid"]'></anvil-component>
+      <div class="ui-empty" anvil:name="empty_box">
+        <i class="ic ic-search"></i>
+        <h2>Nothing matches that yet</h2>
+        <p>Try a plainer word (photo, voice, email), or clear the filters.</p>
+        <anvil-component type="Button" name="clear_button" prop:text="Clear the filters" prop:role='["btn"]'></anvil-component>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

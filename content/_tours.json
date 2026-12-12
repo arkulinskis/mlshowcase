@@ -1,0 +1,67 @@
+{"tours": [
+ {"id": "a-day", "title": "A day made easier", "icon": "clock",
+  "line": "Ten ordinary jobs from breakfast to bedtime, each one shorter with a model doing the dull part.",
+  "stops": [
+   {"id": "voice-memo-tasks", "when": "07:30", "note": "Talk through the day while the kettle boils; the to-do list writes itself."},
+   {"id": "inbox-sorter", "when": "08:45", "note": "Forty new emails land in the right folders before you open them."},
+   {"id": "reply-drafter", "when": "09:10", "note": "Three ready replies to the awkward one; pick, tweak, send."},
+   {"id": "meeting-actions", "when": "11:00", "note": "The meeting ends and everyone already knows who does what by when."},
+   {"id": "receipt-reader", "when": "13:15", "note": "Lunch receipt photographed, expense line filled in."},
+   {"id": "translate", "when": "15:00", "note": "A supplier writes in Latvian; you answer in Latvian."},
+   {"id": "live-captions", "when": "16:00", "note": "A noisy video call, with captions you can read."},
+   {"id": "summarise", "when": "17:30", "note": "The twelve-page report, in five lines, before you leave."},
+   {"id": "photo-sorter", "when": "19:30", "note": "Six hundred holiday photos sorted into beach, food and mountains."},
+   {"id": "read-aloud", "when": "21:00", "note": "The bedtime story, read aloud while your eyes rest."}
+  ]},
+ {"id": "private", "title": "Nothing leaves your device", "icon": "lock",
+  "line": "Every exhibit on this route runs inside your browser. Your face, voice and photos stay on your machine.",
+  "stops": [
+   {"id": "browser-check", "note": "First, see what this browser can run: WebGPU, WebGL, WebAssembly, camera, microphone."},
+   {"id": "face-mesh", "note": "478 points on your face, computed on your own graphics chip."},
+   {"id": "background-swap", "note": "Hide the room behind you without uploading a single frame."},
+   {"id": "whisper-transcribe", "note": "A speech model in the tab: no transcription service sees your words."},
+   {"id": "meaning-search", "note": "Search your notes by meaning with a 23 MB model and no account."},
+   {"id": "review-triage", "note": "Sort feedback by mood without sending it anywhere."},
+   {"id": "remove-background", "note": "Cut out a photo's subject in a second or two, locally."},
+   {"id": "depth-from-photo", "note": "Depth from one photo, then tilt it like a window."},
+   {"id": "language-detect", "note": "A few kilobytes of letter statistics name the language."},
+   {"id": "hum-to-notes", "note": "No model at all: plain maths hears the notes you hum."}
+  ]},
+ {"id": "production", "title": "From demo to production", "icon": "wrench",
+  "line": "The builders' route, from the AI Expert course: what separates a shiny demo from something people can rely on.",
+  "stops": [
+   {"id": "chunking", "note": "Retrieval starts with how you cut the documents."},
+   {"id": "hybrid-search", "note": "Keywords plus meaning, fused and reranked, finds what either alone misses."},
+   {"id": "rag-citations", "note": "Answers that show their sources, and say so when the sources are silent."},
+   {"id": "invoice-extract", "note": "Structured output: the model fills a schema your code can trust."},
+   {"id": "trip-agent", "note": "Tools in a loop, with every step visible."},
+   {"id": "judge-calibration", "note": "Before you trust an AI grader, measure how often it agrees with you."},
+   {"id": "token-costs", "note": "Caching, batching and routing turn a scary bill into a sensible one."},
+   {"id": "injection-guard", "note": "The email that gives orders, and the design that ignores them."}
+  ]},
+ {"id": "studio", "title": "A film studio with no studio", "icon": "film",
+  "line": "Voices, faces, bodies and edits: the pieces of a short film, each one done by a model.",
+  "stops": [
+   {"id": "voice-casting", "note": "Cast the narrator from a shelf of voices."},
+   {"id": "emotion-dial", "note": "Then direct the delivery: calm, warm, thrilled."},
+   {"id": "voice-conversion", "note": "Or act the line yourself and wear another voice."},
+   {"id": "lip-sync", "note": "Mouths that move with the words."},
+   {"id": "face-puppet", "note": "A cartoon that copies your face, live."},
+   {"id": "pose-3d", "note": "Your body as a 3D skeleton, from a webcam."},
+   {"id": "video-mocap", "note": "Full motion capture from a phone video."},
+   {"id": "image-to-3d", "note": "Props and characters from one photo."},
+   {"id": "video-as-code", "note": "The edit itself, written as data."},
+   {"id": "auto-captions", "note": "Captions timed to the word."}
+  ]},
+ {"id": "access", "title": "Helpers for every body", "icon": "heart",
+  "line": "Models that read, describe, caption and listen for the people who need it most.",
+  "stops": [
+   {"id": "alt-text", "note": "Photos described for screen readers."},
+   {"id": "live-captions", "note": "Speech turned into text as it is spoken."},
+   {"id": "read-aloud", "note": "Any text read aloud in a natural voice."},
+   {"id": "sound-alerts", "note": "The doorbell, a knock, a baby: sounds named on screen."},
+   {"id": "hand-gestures", "note": "A thumbs up as a button, for hands that can't reach a mouse."},
+   {"id": "summarise", "note": "The short version of a long letter."},
+   {"id": "translate", "note": "Any message in your own language."}
+  ]}
+]}

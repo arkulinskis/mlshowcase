@@ -1,0 +1,108 @@
+"""The one Python door to the JavaScript side (theme/assets/ml-core.js and the engines).
+
+The catalogue of exhibits lives in theme/assets/ml-catalog.js (built from content/*.json by tools/build_catalog.py).
+Python asks for small JSON slices of it, so the pages stay quick under Skulpt:
+
+    mlx.cards(hall=, runs=, level=, q=, ids=)  list of card dicts for Items.ExhibitCard
+    mlx.exhibit(id)                             one exhibit with links (prev, next, related_cards, tours, steps ...)
+    mlx.halls() / mlx.tours() / mlx.tour(id)    the halls and the guided tours
+    mlx.counts()                                {total, browser, pc, cloud, halls, tours}
+    mlx.local_*                                 the guest bench kept in this browser
+    mlx.has_key() / mlx.key_masked()            the visitor's own Claude key (kept in this browser only)
+"""
+import json
+
+from anvil.js import window
+
+
+def _mlx():
+    return window.MLX
+
+
+def _j(text):
+    return json.loads(text) if text else None
+
+
+def cards(hall=None, runs=None, level=None, q=None, ids=None):
+    f = {}
+    if hall:
+        f["hall"] = hall
+    if runs:
+        f["runs"] = runs
+    if level:
+        f["level"] = level
+    if q:
+        f["q"] = q
+    if ids is not None:
+        f["ids"] = list(ids)
+    return _j(_mlx().cards(json.dumps(f))) or []
+
+
+def card(exhibit_id):
+    return _j(_mlx().card(exhibit_id))
+
+
+def exhibit(exhibit_id):
+    return _j(_mlx().exhibit(exhibit_id))
+
+
+def halls():
+    return _j(_mlx().halls()) or []
+
+
+def tours():
+    return _j(_mlx().tours()) or []
+
+
+def tour(tour_id):
+    return _j(_mlx().tour(tour_id))
+
+
+def counts():
+    return _j(_mlx().counts()) or {}
+
+
+def script(exhibit_id):
+    return _j(_mlx().script(exhibit_id))
+
+
+def local_bench():
+    """{saved: [ids], tried: [ids]} kept in this browser for visitors who are not signed in."""
+    return _j(_mlx().local.json()) or {"saved": [], "tried": []}
+
+
+def local_toggle_save(exhibit_id):
+    return bool(_mlx().local.toggleSave(exhibit_id))
+
+
+def local_set_saved(exhibit_id, on):
+    _mlx().local.setSaved(exhibit_id, bool(on))
+
+
+def local_merged():
+    return bool(_mlx().local.merged())
+
+
+def local_mark_merged():
+    _mlx().local.clearMerged()
+
+
+def has_key():
+    return bool(_mlx().key.has())
+
+
+def key_masked():
+    return _mlx().key.masked() or ""
+
+
+def key_model():
+    return _mlx().key.model() or ""
+
+
+def copy(text):
+    """Returns a JS promise; callers that need to know the result use .then()."""
+    return _mlx().copy(text)
+
+
+def download(name, text):
+    _mlx().download(name, text, "text/plain")

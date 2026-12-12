@@ -1,0 +1,1482 @@
+{
+ "photos": {
+  "face": {
+   "file": "s-face.jpg",
+   "credit": "Pexels",
+   "url": "https://www.pexels.com/license/"
+  },
+  "hand": {
+   "file": "s-hand.jpg",
+   "credit": "Pogrebnoj-Alexandroff, CC BY-SA 3.0, via Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Thumb_up.JPG"
+  },
+  "body": {
+   "file": "s-body.jpg",
+   "credit": "European Commission (Christophe Licoppe), CC BY 4.0, via Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Running_in_a_park_in_Brussels_-_2023_-_P060598-389381.jpg"
+  },
+  "street": {
+   "file": "s-street.jpg",
+   "credit": "David Howard from Kingsbury, England, CC BY 2.0, via Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:London_Buses_route_267_hampton_court.jpg"
+  },
+  "kitchen": {
+   "file": "s-kitchen.jpg",
+   "credit": "Shixart1985, CC BY 2.0, via Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Man_chopping_vegetables_in_a_cozy_kitchen_cabin_surrounded_by_friends_cooking_together.jpg"
+  },
+  "dog-beach": {
+   "file": "s-dog-beach.jpg",
+   "credit": "JurgenNL, CC BY-SA 3.0, via Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Running_dog_at_the_beach.jpg"
+  },
+  "cutout": {
+   "file": "s-cutout.jpg",
+   "credit": "Hisashi from Japan (derivative work), CC BY-SA 2.0, via Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Orange_tabby_cat_sitting_on_fallen_leaves-Hisashi-01A.jpg"
+  },
+  "depth": {
+   "file": "s-depth.jpg",
+   "credit": "Sanzzu, CC BY-SA 4.0, via Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Forest_path_through_a_deciduous_forest_in_spring,_Finland.jpg"
+  },
+  "sort-1": {
+   "file": "s-sort-1.jpg",
+   "credit": "Barras, CC BY 3.0, via Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:A_Golden_Retriever-9_(Barras).JPG"
+  },
+  "sort-2": {
+   "file": "s-sort-2.jpg",
+   "credit": "Francesca Cesa Bianchi, Milano, CC BY-SA 3.0 it, via Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Italy_-_birthday_cake_with_candles_5.jpg"
+  },
+  "sort-3": {
+   "file": "s-sort-3.jpg",
+   "credit": "Kwihi, CC BY 4.0, via Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Palm_Beach_Aruba.jpg"
+  },
+  "sort-4": {
+   "file": "s-sort-4.jpg",
+   "credit": "GlacierNPS, Public domain, via Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Hikers_on_Tinkham_Mountain_Ridge_(7)_(29396781716).jpg"
+  },
+  "sort-5": {
+   "file": "s-sort-5.jpg",
+   "credit": "Benh LIEU SONG (Flickr), CC BY-SA 4.0, via Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Hong_Kong_Harbour_Night_2019-06-11.jpg"
+  },
+  "sort-6": {
+   "file": "s-sort-6.jpg",
+   "credit": "CIPHR Connect, CC BY 2.0, via Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Handwritten_Letter_of_Resignation.jpg"
+  },
+  "sort-7": {
+   "file": "s-sort-7.jpg",
+   "credit": "Alexander Migl, CC BY-SA 4.0, via Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Volkswagen_Golf_Alltrack_(2020)_1X7A0289.jpg"
+  },
+  "sort-8": {
+   "file": "s-sort-8.jpg",
+   "credit": "Petar Milošević, CC BY-SA 4.0, via Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Vegetarian_Pizza.jpg"
+  }
+ },
+ "read": {
+  "file": "s-read.mp3",
+  "voice": "af_heart",
+  "text": "Machine learning is quietly doing small jobs for you all day. It turns your voice into text, tidies your photos, and reads this paragraph aloud. Nothing here needs a studio, a server farm, or a degree. It needs a model, a little code, and a good reason to save you time.",
+  "seconds": 17.93,
+  "transcript": "Machine learning is quietly doing small jobs for you all day. It turns your voice into text, tidies your photos, and reads this paragraph aloud. Nothing here needs a studio, a server farm, or a degree. It needs a model, a little code, and a good reason to save you time.",
+  "words": [
+   {
+    "w": "Machine",
+    "s": 0.0,
+    "e": 0.68
+   },
+   {
+    "w": "learning",
+    "s": 0.68,
+    "e": 1.1
+   },
+   {
+    "w": "is",
+    "s": 1.1,
+    "e": 1.4
+   },
+   {
+    "w": "quietly",
+    "s": 1.4,
+    "e": 1.82
+   },
+   {
+    "w": "doing",
+    "s": 1.82,
+    "e": 2.16
+   },
+   {
+    "w": "small",
+    "s": 2.16,
+    "e": 2.6
+   },
+   {
+    "w": "jobs",
+    "s": 2.6,
+    "e": 3.04
+   },
+   {
+    "w": "for",
+    "s": 3.04,
+    "e": 3.24
+   },
+   {
+    "w": "you",
+    "s": 3.24,
+    "e": 3.38
+   },
+   {
+    "w": "all",
+    "s": 3.38,
+    "e": 3.56
+   },
+   {
+    "w": "day.",
+    "s": 3.56,
+    "e": 3.82
+   },
+   {
+    "w": "It",
+    "s": 4.44,
+    "e": 4.56
+   },
+   {
+    "w": "turns",
+    "s": 4.56,
+    "e": 4.8
+   },
+   {
+    "w": "your",
+    "s": 4.8,
+    "e": 4.96
+   },
+   {
+    "w": "voice",
+    "s": 4.96,
+    "e": 5.22
+   },
+   {
+    "w": "into",
+    "s": 5.22,
+    "e": 5.46
+   },
+   {
+    "w": "text,",
+    "s": 5.46,
+    "e": 5.86
+   },
+   {
+    "w": "tidies",
+    "s": 6.3,
+    "e": 6.6
+   },
+   {
+    "w": "your",
+    "s": 6.6,
+    "e": 6.72
+   },
+   {
+    "w": "photos,",
+    "s": 6.72,
+    "e": 7.02
+   },
+   {
+    "w": "and",
+    "s": 7.46,
+    "e": 7.54
+   },
+   {
+    "w": "reads",
+    "s": 7.54,
+    "e": 7.8
+   },
+   {
+    "w": "this",
+    "s": 7.8,
+    "e": 8.08
+   },
+   {
+    "w": "paragraph",
+    "s": 8.08,
+    "e": 8.48
+   },
+   {
+    "w": "aloud.",
+    "s": 8.48,
+    "e": 8.98
+   },
+   {
+    "w": "Nothing",
+    "s": 9.7,
+    "e": 9.98
+   },
+   {
+    "w": "here",
+    "s": 9.98,
+    "e": 10.3
+   },
+   {
+    "w": "needs",
+    "s": 10.3,
+    "e": 10.56
+   },
+   {
+    "w": "a",
+    "s": 10.56,
+    "e": 10.7
+   },
+   {
+    "w": "studio,",
+    "s": 10.7,
+    "e": 10.96
+   },
+   {
+    "w": "a",
+    "s": 11.42,
+    "e": 11.46
+   },
+   {
+    "w": "server",
+    "s": 11.46,
+    "e": 11.78
+   },
+   {
+    "w": "farm,",
+    "s": 11.78,
+    "e": 12.22
+   },
+   {
+    "w": "or",
+    "s": 12.44,
+    "e": 12.52
+   },
+   {
+    "w": "a",
+    "s": 12.52,
+    "e": 12.62
+   },
+   {
+    "w": "degree.",
+    "s": 12.62,
+    "e": 12.86
+   },
+   {
+    "w": "It",
+    "s": 13.58,
+    "e": 13.68
+   },
+   {
+    "w": "needs",
+    "s": 13.68,
+    "e": 13.88
+   },
+   {
+    "w": "a",
+    "s": 13.88,
+    "e": 14.0
+   },
+   {
+    "w": "model,",
+    "s": 14.0,
+    "e": 14.32
+   },
+   {
+    "w": "a",
+    "s": 14.62,
+    "e": 14.68
+   },
+   {
+    "w": "little",
+    "s": 14.68,
+    "e": 14.84
+   },
+   {
+    "w": "code,",
+    "s": 14.84,
+    "e": 15.22
+   },
+   {
+    "w": "and",
+    "s": 15.58,
+    "e": 15.7
+   },
+   {
+    "w": "a",
+    "s": 15.7,
+    "e": 15.78
+   },
+   {
+    "w": "good",
+    "s": 15.78,
+    "e": 15.98
+   },
+   {
+    "w": "reason",
+    "s": 15.98,
+    "e": 16.28
+   },
+   {
+    "w": "to",
+    "s": 16.28,
+    "e": 16.5
+   },
+   {
+    "w": "save",
+    "s": 16.5,
+    "e": 16.72
+   },
+   {
+    "w": "you",
+    "s": 16.72,
+    "e": 16.86
+   },
+   {
+    "w": "time.",
+    "s": 16.86,
+    "e": 17.12
+   }
+  ],
+  "asr": "faster-whisper small (int8, CPU)"
+ },
+ "voices": [
+  {
+   "id": "af_heart",
+   "name": "Heart",
+   "accent": "American English",
+   "gender": "female",
+   "file": "s-voice-af_heart.mp3",
+   "text": "Your table for four is booked for seven thirty tonight. See you soon.",
+   "seconds": 4.7
+  },
+  {
+   "id": "af_bella",
+   "name": "Bella",
+   "accent": "American English",
+   "gender": "female",
+   "file": "s-voice-af_bella.mp3",
+   "text": "Your table for four is booked for seven thirty tonight. See you soon.",
+   "seconds": 5.03
+  },
+  {
+   "id": "am_michael",
+   "name": "Michael",
+   "accent": "American English",
+   "gender": "male",
+   "file": "s-voice-am_michael.mp3",
+   "text": "Your table for four is booked for seven thirty tonight. See you soon.",
+   "seconds": 5.3
+  },
+  {
+   "id": "am_puck",
+   "name": "Puck",
+   "accent": "American English",
+   "gender": "male",
+   "file": "s-voice-am_puck.mp3",
+   "text": "Your table for four is booked for seven thirty tonight. See you soon.",
+   "seconds": 4.67
+  },
+  {
+   "id": "bf_emma",
+   "name": "Emma",
+   "accent": "British English",
+   "gender": "female",
+   "file": "s-voice-bf_emma.mp3",
+   "text": "Your table for four is booked for seven thirty tonight. See you soon.",
+   "seconds": 4.88
+  },
+  {
+   "id": "bm_george",
+   "name": "George",
+   "accent": "British English",
+   "gender": "male",
+   "file": "s-voice-bm_george.mp3",
+   "text": "Your table for four is booked for seven thirty tonight. See you soon.",
+   "seconds": 5.22
+  },
+  {
+   "id": "ff_siwis",
+   "name": "Siwis",
+   "accent": "French",
+   "gender": "female",
+   "file": "s-voice-ff_siwis.mp3",
+   "text": "Votre table pour quatre est réservée pour dix-neuf heures trente. À tout à l'heure.",
+   "seconds": 5.22
+  },
+  {
+   "id": "ef_dora",
+   "name": "Dora",
+   "accent": "Spanish",
+   "gender": "female",
+   "file": "s-voice-ef_dora.mp3",
+   "text": "Su mesa para cuatro está reservada para las siete y media. Hasta pronto.",
+   "seconds": 4.67
+  }
+ ],
+ "emotion": [
+  {
+   "label": "Calm",
+   "setting": "exaggeration 0.25, cfg 0.5",
+   "file": "s-emo-1.mp3",
+   "text": "I can't believe you remembered my birthday.",
+   "seconds": 2.96
+  },
+  {
+   "label": "Warm",
+   "setting": "exaggeration 0.5, cfg 0.5",
+   "file": "s-emo-2.mp3",
+   "text": "I can't believe you remembered my birthday.",
+   "seconds": 2.48
+  },
+  {
+   "label": "Excited",
+   "setting": "exaggeration 0.9, cfg 0.35",
+   "file": "s-emo-3.mp3",
+   "text": "I can't believe you remembered my birthday.",
+   "seconds": 2.39
+  },
+  {
+   "label": "Over the top",
+   "setting": "exaggeration 1.4, cfg 0.3",
+   "file": "s-emo-4.mp3",
+   "text": "I can't believe you remembered my birthday.",
+   "seconds": 2.72
+  }
+ ],
+ "vc": {
+  "source": "s-vc-source.mp3",
+  "result": "s-vc-result.mp3",
+  "target": "s-voice-af_bella.mp3",
+  "model": "Chatterbox VC",
+  "text": "This is my own voice, turned into someone else's."
+ },
+ "memo": {
+  "file": "s-memo.mp3",
+  "script": "Okay, quick note to self. Tomorrow morning call the dentist and move Thursday's appointment, any time after three works. Also we're out of coffee and dish soap. Oh, and remind Sam about the parent teacher meeting on the twelfth, it's at six. And book the car service before the end of the month.",
+  "transcript": "Okay, quick note to self. Tomorrow morning call the dentist and move Thursday's appointment, any time after three works. Also, we're out of coffee and dish soap. Oh, and remind Sam about the parent-teacher meeting on the 12th. It's at six. And book the car service before the end of the month.",
+  "words": [
+   {
+    "w": "Okay,",
+    "s": 0.0,
+    "e": 0.86
+   },
+   {
+    "w": "quick",
+    "s": 0.98,
+    "e": 1.2
+   },
+   {
+    "w": "note",
+    "s": 1.2,
+    "e": 1.46
+   },
+   {
+    "w": "to",
+    "s": 1.46,
+    "e": 1.68
+   },
+   {
+    "w": "self.",
+    "s": 1.68,
+    "e": 1.98
+   },
+   {
+    "w": "Tomorrow",
+    "s": 2.54,
+    "e": 2.86
+   },
+   {
+    "w": "morning",
+    "s": 2.86,
+    "e": 3.34
+   },
+   {
+    "w": "call",
+    "s": 3.34,
+    "e": 3.66
+   },
+   {
+    "w": "the",
+    "s": 3.66,
+    "e": 3.82
+   },
+   {
+    "w": "dentist",
+    "s": 3.82,
+    "e": 4.22
+   },
+   {
+    "w": "and",
+    "s": 4.22,
+    "e": 4.58
+   },
+   {
+    "w": "move",
+    "s": 4.58,
+    "e": 4.9
+   },
+   {
+    "w": "Thursday's",
+    "s": 4.9,
+    "e": 5.62
+   },
+   {
+    "w": "appointment,",
+    "s": 5.62,
+    "e": 6.08
+   },
+   {
+    "w": "any",
+    "s": 6.44,
+    "e": 6.68
+   },
+   {
+    "w": "time",
+    "s": 6.68,
+    "e": 7.02
+   },
+   {
+    "w": "after",
+    "s": 7.02,
+    "e": 7.42
+   },
+   {
+    "w": "three",
+    "s": 7.42,
+    "e": 7.72
+   },
+   {
+    "w": "works.",
+    "s": 7.72,
+    "e": 8.08
+   },
+   {
+    "w": "Also,",
+    "s": 8.6,
+    "e": 8.96
+   },
+   {
+    "w": "we're",
+    "s": 9.06,
+    "e": 9.22
+   },
+   {
+    "w": "out",
+    "s": 9.22,
+    "e": 9.32
+   },
+   {
+    "w": "of",
+    "s": 9.32,
+    "e": 9.42
+   },
+   {
+    "w": "coffee",
+    "s": 9.42,
+    "e": 9.84
+   },
+   {
+    "w": "and",
+    "s": 9.84,
+    "e": 10.08
+   },
+   {
+    "w": "dish",
+    "s": 10.08,
+    "e": 10.34
+   },
+   {
+    "w": "soap.",
+    "s": 10.34,
+    "e": 10.66
+   },
+   {
+    "w": "Oh,",
+    "s": 11.24,
+    "e": 11.52
+   },
+   {
+    "w": "and",
+    "s": 11.68,
+    "e": 11.78
+   },
+   {
+    "w": "remind",
+    "s": 11.78,
+    "e": 12.12
+   },
+   {
+    "w": "Sam",
+    "s": 12.12,
+    "e": 12.6
+   },
+   {
+    "w": "about",
+    "s": 12.6,
+    "e": 12.88
+   },
+   {
+    "w": "the",
+    "s": 12.88,
+    "e": 13.06
+   },
+   {
+    "w": "parent",
+    "s": 13.06,
+    "e": 13.32
+   },
+   {
+    "w": "-teacher",
+    "s": 13.32,
+    "e": 13.76
+   },
+   {
+    "w": "meeting",
+    "s": 13.76,
+    "e": 14.06
+   },
+   {
+    "w": "on",
+    "s": 14.06,
+    "e": 14.32
+   },
+   {
+    "w": "the",
+    "s": 14.32,
+    "e": 14.4
+   },
+   {
+    "w": "12th.",
+    "s": 14.4,
+    "e": 14.98
+   },
+   {
+    "w": "It's",
+    "s": 15.18,
+    "e": 15.34
+   },
+   {
+    "w": "at",
+    "s": 15.34,
+    "e": 15.44
+   },
+   {
+    "w": "six.",
+    "s": 15.44,
+    "e": 15.74
+   },
+   {
+    "w": "And",
+    "s": 16.36,
+    "e": 16.48
+   },
+   {
+    "w": "book",
+    "s": 16.48,
+    "e": 16.68
+   },
+   {
+    "w": "the",
+    "s": 16.68,
+    "e": 16.86
+   },
+   {
+    "w": "car",
+    "s": 16.86,
+    "e": 17.12
+   },
+   {
+    "w": "service",
+    "s": 17.12,
+    "e": 17.58
+   },
+   {
+    "w": "before",
+    "s": 17.58,
+    "e": 17.9
+   },
+   {
+    "w": "the",
+    "s": 17.9,
+    "e": 18.14
+   },
+   {
+    "w": "end",
+    "s": 18.14,
+    "e": 18.38
+   },
+   {
+    "w": "of",
+    "s": 18.38,
+    "e": 18.5
+   },
+   {
+    "w": "the",
+    "s": 18.5,
+    "e": 18.58
+   },
+   {
+    "w": "month.",
+    "s": 18.58,
+    "e": 18.82
+   }
+  ],
+  "asr": "faster-whisper small (int8, CPU)",
+  "seconds": 19.65
+ },
+ "sounds": [
+  {
+   "label": "Whistling",
+   "file": "s-snd-whistle.mp3",
+   "seconds": 3.55
+  },
+  {
+   "label": "Knocking",
+   "file": "s-snd-knock.mp3",
+   "seconds": 3.0
+  },
+  {
+   "label": "Music",
+   "file": "s-snd-music.mp3",
+   "seconds": 4.5
+  },
+  {
+   "label": "Speech",
+   "file": "s-memo.mp3",
+   "seconds": 19.65
+  }
+ ],
+ "reviews": {
+  "model": "distilbert-base-uncased-finetuned-sst-2-english",
+  "items": [
+   {
+    "text": "The flat white was perfect and the cinnamon buns were still warm. I will be back on Saturday.",
+    "label": "POSITIVE",
+    "score": 0.9998
+   },
+   {
+    "text": "We waited forty minutes for two sandwiches and the table was sticky. Never again.",
+    "label": "NEGATIVE",
+    "score": 0.9995
+   },
+   {
+    "text": "Lovely staff and a cosy corner by the window, but the soup was cold by the time it arrived.",
+    "label": "NEGATIVE",
+    "score": 0.9972
+   },
+   {
+    "text": "Spotless room, a huge comfy bed and the breakfast buffet was brilliant. Worth every penny.",
+    "label": "POSITIVE",
+    "score": 0.9998
+   },
+   {
+    "text": "Oh great, a view of the bins and a shower that runs cold after two minutes. Truly a dream holiday.",
+    "label": "NEGATIVE",
+    "score": 0.9522
+   },
+   {
+    "text": "Check in was at three and check out at eleven. The room had a kettle and a desk.",
+    "label": "NEGATIVE",
+    "score": 0.8741
+   },
+   {
+    "text": "The noise from the bar kept us awake until two in the morning and nobody at reception seemed to care.",
+    "label": "NEGATIVE",
+    "score": 0.999
+   },
+   {
+    "text": "This budgeting app finally helped me stop overspending. Simple, clear and no annoying adverts.",
+    "label": "POSITIVE",
+    "score": 0.9837
+   },
+   {
+    "text": "Since the last update it crashes every time I open the camera. Please fix it.",
+    "label": "NEGATIVE",
+    "score": 0.9987
+   },
+   {
+    "text": "The new design looks fresh and syncing is faster, though I still miss the old dark mode.",
+    "label": "POSITIVE",
+    "score": 0.9964
+   },
+   {
+    "text": "They fixed my wobbly back wheel in twenty minutes and charged me less than I expected. Superb service.",
+    "label": "POSITIVE",
+    "score": 0.997
+   },
+   {
+    "text": "Rude mechanic, a missing bolt and my brakes squeaked worse than before. Avoid.",
+    "label": "NEGATIVE",
+    "score": 0.9998
+   }
+  ]
+ },
+ "notes": {
+  "model": "all-MiniLM-L6-v2 (mean pooling, normalised)",
+  "items": [
+   {
+    "id": "n1",
+    "text": "Gran's lentil soup: fry onion and carrot, add red lentils, cumin and stock, simmer for twenty five minutes.",
+    "tag": "recipe"
+   },
+   {
+    "id": "n2",
+    "text": "Pour half a cup of baking soda down the kitchen drain, then vinegar, wait ten minutes and rinse with boiling water.",
+    "tag": "home"
+   },
+   {
+    "id": "n3",
+    "text": "Lisbon in May: tram 28 early before the crowds, custard tarts in Belem, sunset at the Graca viewpoint.",
+    "tag": "travel"
+   },
+   {
+    "id": "n4",
+    "text": "Quarterly report due on the fifteenth, ask Priya for the sales figures by Monday.",
+    "tag": "work"
+   },
+   {
+    "id": "n5",
+    "text": "Physio said to do the knee stretches twice a day and ice it after long walks.",
+    "tag": "health"
+   },
+   {
+    "id": "n6",
+    "text": "Switch the electricity tariff before the fixed deal ends in March, the variable rate is much higher.",
+    "tag": "money"
+   },
+   {
+    "id": "n7",
+    "text": "Mum's birthday on the ninth, she mentioned wanting a new gardening book and some lavender soap.",
+    "tag": "family"
+   },
+   {
+    "id": "n8",
+    "text": "Sow the tomato seeds indoors in late February and plant them out after the last frost.",
+    "tag": "garden"
+   },
+   {
+    "id": "n9",
+    "text": "Quick weeknight curry: chickpeas, spinach, a tin of coconut milk and two spoons of tikka paste.",
+    "tag": "recipe"
+   },
+   {
+    "id": "n10",
+    "text": "The bathroom extractor fan rattles, try cleaning the blades before calling the electrician.",
+    "tag": "home"
+   },
+   {
+    "id": "n11",
+    "text": "Passport expires next August, renew it at least three months before the Japan trip.",
+    "tag": "travel"
+   },
+   {
+    "id": "n12",
+    "text": "Ideas for the team away day: escape room, cooking class or a long walk with a pub lunch.",
+    "tag": "work"
+   },
+   {
+    "id": "n13",
+    "text": "Doctor suggested cutting caffeine after two in the afternoon to help with sleep.",
+    "tag": "health"
+   },
+   {
+    "id": "n14",
+    "text": "Put fifty pounds a month into the holiday savings pot, we should have enough by July.",
+    "tag": "money"
+   },
+   {
+    "id": "n15",
+    "text": "Leo starts swimming lessons on Tuesdays at half past four, pack goggles and a towel.",
+    "tag": "family"
+   },
+   {
+    "id": "n16",
+    "text": "Slugs are eating the lettuces again, try copper tape around the raised bed.",
+    "tag": "garden"
+   },
+   {
+    "id": "n17",
+    "text": "Banana bread: three very ripe bananas, a cup of flour, an egg, melted butter, bake for fifty minutes.",
+    "tag": "recipe"
+   },
+   {
+    "id": "n18",
+    "text": "Bleed the radiators upstairs before winter, the key is in the drawer under the kettle.",
+    "tag": "home"
+   },
+   {
+    "id": "n19",
+    "text": "For the overnight train to Edinburgh, book a cabin early and bring earplugs.",
+    "tag": "travel"
+   },
+   {
+    "id": "n20",
+    "text": "My manager wants the new onboarding guide drafted before the end of the month.",
+    "tag": "work"
+   },
+   {
+    "id": "n21",
+    "text": "Drink more water at work, keep a full bottle on the desk and refill it at lunch.",
+    "tag": "health"
+   },
+   {
+    "id": "n22",
+    "text": "Car insurance renewal quote went up by eighty pounds, compare prices before accepting.",
+    "tag": "money"
+   },
+   {
+    "id": "n23",
+    "text": "Grandad loves old war films, get him the box set and visit on Sunday afternoon.",
+    "tag": "family"
+   },
+   {
+    "id": "n24",
+    "text": "Prune the apple tree in winter while it is dormant, cut out crossing branches first.",
+    "tag": "garden"
+   },
+   {
+    "id": "n25",
+    "text": "Overnight oats: oats, yoghurt, milk and frozen berries in a jar, ready by breakfast.",
+    "tag": "recipe"
+   },
+   {
+    "id": "n26",
+    "text": "Mould on the bedroom window frame, open the window every morning and wipe with diluted vinegar.",
+    "tag": "home"
+   },
+   {
+    "id": "n27",
+    "text": "Camping checklist: tent pegs, head torch, gas canister, matches and a spare phone charger.",
+    "tag": "travel"
+   },
+   {
+    "id": "n28",
+    "text": "Remember to submit the expenses for the Manchester conference, receipts are in the blue folder.",
+    "tag": "work"
+   },
+   {
+    "id": "n29",
+    "text": "Try ten minutes of breathing exercises before bed when my mind keeps racing.",
+    "tag": "health"
+   },
+   {
+    "id": "n30",
+    "text": "Cancel the streaming service we never watch, it costs twelve pounds a month.",
+    "tag": "money"
+   },
+   {
+    "id": "n31",
+    "text": "Ask my sister if the kids can stay over during half term so we can decorate the hall.",
+    "tag": "family"
+   },
+   {
+    "id": "n32",
+    "text": "Water the pots on the patio every evening during the heatwave, the basil wilts fast.",
+    "tag": "garden"
+   },
+   {
+    "id": "n33",
+    "text": "Roast vegetables: peppers, red onion and courgette with olive oil, thirty minutes at two hundred degrees.",
+    "tag": "recipe"
+   },
+   {
+    "id": "n34",
+    "text": "Washing machine drum looks grubby, run an empty hot wash with a cup of white vinegar.",
+    "tag": "home"
+   },
+   {
+    "id": "n35",
+    "text": "Hotel in Rome is near Termini, the airport bus stops right outside.",
+    "tag": "travel"
+   },
+   {
+    "id": "n36",
+    "text": "Practise the presentation twice before Thursday and keep it under fifteen minutes.",
+    "tag": "work"
+   },
+   {
+    "id": "n37",
+    "text": "Book a sight test, the screen has felt blurry by the end of the day.",
+    "tag": "health"
+   },
+   {
+    "id": "n38",
+    "text": "Pay the council tax by direct debit so we stop forgetting the due date.",
+    "tag": "money"
+   },
+   {
+    "id": "n39",
+    "text": "Plan a picnic in the park for Dad's retirement, invite the neighbours too.",
+    "tag": "family"
+   },
+   {
+    "id": "n40",
+    "text": "Feed the roses with tomato fertiliser every two weeks from May to August.",
+    "tag": "garden"
+   }
+  ],
+  "queries": [
+   {
+    "q": "how do I stop the sink smelling",
+    "top": [
+     {
+      "id": "n2",
+      "score": 0.5004
+     },
+     {
+      "id": "n26",
+      "score": 0.4066
+     },
+     {
+      "id": "n34",
+      "score": 0.3522
+     },
+     {
+      "id": "n21",
+      "score": 0.2995
+     },
+     {
+      "id": "n10",
+      "score": 0.2781
+     }
+    ]
+   },
+   {
+    "q": "something easy to cook with tinned beans tonight",
+    "top": [
+     {
+      "id": "n9",
+      "score": 0.5092
+     },
+     {
+      "id": "n1",
+      "score": 0.453
+     },
+     {
+      "id": "n33",
+      "score": 0.4268
+     },
+     {
+      "id": "n25",
+      "score": 0.3357
+     },
+     {
+      "id": "n17",
+      "score": 0.3329
+     }
+    ]
+   },
+   {
+    "q": "getting a good night's rest",
+    "top": [
+     {
+      "id": "n13",
+      "score": 0.451
+     },
+     {
+      "id": "n12",
+      "score": 0.3448
+     },
+     {
+      "id": "n19",
+      "score": 0.3218
+     },
+     {
+      "id": "n25",
+      "score": 0.3206
+     },
+     {
+      "id": "n29",
+      "score": 0.2927
+     }
+    ]
+   },
+   {
+    "q": "paying for subscriptions I do not use",
+    "top": [
+     {
+      "id": "n30",
+      "score": 0.4989
+     },
+     {
+      "id": "n38",
+      "score": 0.2579
+     },
+     {
+      "id": "n28",
+      "score": 0.2213
+     },
+     {
+      "id": "n22",
+      "score": 0.1822
+     },
+     {
+      "id": "n20",
+      "score": 0.1115
+     }
+    ]
+   },
+   {
+    "q": "stopping bugs nibbling my salad leaves",
+    "top": [
+     {
+      "id": "n16",
+      "score": 0.369
+     },
+     {
+      "id": "n32",
+      "score": 0.3194
+     },
+     {
+      "id": "n10",
+      "score": 0.1804
+     },
+     {
+      "id": "n26",
+      "score": 0.1797
+     },
+     {
+      "id": "n2",
+      "score": 0.1714
+     }
+    ]
+   },
+   {
+    "q": "documents I need before flying abroad",
+    "top": [
+     {
+      "id": "n11",
+      "score": 0.2323
+     },
+     {
+      "id": "n23",
+      "score": 0.2173
+     },
+     {
+      "id": "n27",
+      "score": 0.2128
+     },
+     {
+      "id": "n20",
+      "score": 0.2067
+     },
+     {
+      "id": "n19",
+      "score": 0.2042
+     }
+    ]
+   }
+  ]
+ },
+ "inbox": {
+  "model": "all-MiniLM-L6-v2 (mean pooling, normalised; cosine with 'This email is about ' + description)",
+  "folders": [
+   {
+    "name": "Bills and receipts",
+    "desc": "invoices, payments, receipts, bank statements and money owed for services."
+   },
+   {
+    "name": "Travel",
+    "desc": "flights, train tickets, hotel bookings, boarding passes and trip itineraries."
+   },
+   {
+    "name": "Family and friends",
+    "desc": "a personal note from family or friends about the kids, weekends, weddings, photos and get togethers."
+   },
+   {
+    "name": "Work",
+    "desc": "work with colleagues and clients: calls, projects, meetings, reports and deadlines."
+   },
+   {
+    "name": "Offers and newsletters",
+    "desc": "sales, discount codes, promotions, marketing and regular newsletters from shops."
+   },
+   {
+    "name": "Appointments",
+    "desc": "booked appointments and reminders from doctors, dentists, garages and hairdressers."
+   }
+  ],
+  "emails": [
+   {
+    "subject": "Your March electricity bill is ready",
+    "body": "Your bill of 64.20 pounds will be taken by direct debit on the 3rd of April.",
+    "scores": {
+     "Bills and receipts": 0.2679,
+     "Travel": 0.1426,
+     "Family and friends": 0.1099,
+     "Work": 0.0807,
+     "Offers and newsletters": 0.1096,
+     "Appointments": 0.2122
+    }
+   },
+   {
+    "subject": "Booking confirmed: Manchester to Lisbon",
+    "body": "Your flight leaves at 07:15 on Friday. Online check in opens 24 hours before departure.",
+    "scores": {
+     "Bills and receipts": -0.0183,
+     "Travel": 0.2096,
+     "Family and friends": 0.0193,
+     "Work": 0.0174,
+     "Offers and newsletters": 0.0531,
+     "Appointments": 0.0885
+    }
+   },
+   {
+    "subject": "Sunday lunch?",
+    "body": "Hi love, Dad is doing a roast this weekend. Bring the kids, we have not seen them in ages.",
+    "scores": {
+     "Bills and receipts": 0.0336,
+     "Travel": 0.1169,
+     "Family and friends": 0.2498,
+     "Work": 0.0966,
+     "Offers and newsletters": 0.0556,
+     "Appointments": 0.1765
+    }
+   },
+   {
+    "subject": "Agenda for Thursday's project review",
+    "body": "Please add your updates to the shared document before the meeting at ten.",
+    "scores": {
+     "Bills and receipts": 0.2374,
+     "Travel": 0.352,
+     "Family and friends": 0.3257,
+     "Work": 0.4486,
+     "Offers and newsletters": 0.247,
+     "Appointments": 0.363
+    }
+   },
+   {
+    "subject": "48 hour flash sale: 30% off everything",
+    "body": "Use the code SPRING30 at checkout. Free delivery on orders over 25 pounds.",
+    "scores": {
+     "Bills and receipts": 0.1985,
+     "Travel": 0.2516,
+     "Family and friends": 0.188,
+     "Work": 0.1518,
+     "Offers and newsletters": 0.4258,
+     "Appointments": 0.2734
+    }
+   },
+   {
+    "subject": "Reminder: dental check up tomorrow",
+    "body": "We look forward to seeing you at 9:40. Please arrive five minutes early.",
+    "scores": {
+     "Bills and receipts": 0.0957,
+     "Travel": 0.0571,
+     "Family and friends": 0.1841,
+     "Work": 0.192,
+     "Offers and newsletters": 0.1308,
+     "Appointments": 0.4201
+    }
+   },
+   {
+    "subject": "Receipt for your order #48213",
+    "body": "Thanks for shopping with us. You paid 18.99 pounds for two phone cases.",
+    "scores": {
+     "Bills and receipts": 0.3691,
+     "Travel": 0.1776,
+     "Family and friends": 0.1968,
+     "Work": 0.1609,
+     "Offers and newsletters": 0.2794,
+     "Appointments": 0.2864
+    }
+   },
+   {
+    "subject": "Your hotel stay in Rome",
+    "body": "We are looking forward to welcoming you on the 12th. Your room is booked for three nights.",
+    "scores": {
+     "Bills and receipts": 0.0384,
+     "Travel": 0.2532,
+     "Family and friends": 0.1473,
+     "Work": 0.0996,
+     "Offers and newsletters": 0.1148,
+     "Appointments": 0.205
+    }
+   },
+   {
+    "subject": "Photos from the wedding!",
+    "body": "Here are the pictures from Saturday. You and Tom look so happy dancing.",
+    "scores": {
+     "Bills and receipts": 0.0334,
+     "Travel": 0.0915,
+     "Family and friends": 0.2929,
+     "Work": 0.0705,
+     "Offers and newsletters": 0.0838,
+     "Appointments": 0.1177
+    }
+   },
+   {
+    "subject": "Can you cover the client call?",
+    "body": "I am off sick today. The call with Harper and Co is at two, notes are in the folder.",
+    "scores": {
+     "Bills and receipts": 0.3365,
+     "Travel": 0.2099,
+     "Family and friends": 0.2814,
+     "Work": 0.387,
+     "Offers and newsletters": 0.2203,
+     "Appointments": 0.3197
+    }
+   },
+   {
+    "subject": "This month in the garden",
+    "body": "Our newsletter: ten easy plants for shady corners, plus 15% off seeds this week.",
+    "scores": {
+     "Bills and receipts": 0.0604,
+     "Travel": 0.1437,
+     "Family and friends": 0.1992,
+     "Work": 0.2075,
+     "Offers and newsletters": 0.268,
+     "Appointments": 0.249
+    }
+   },
+   {
+    "subject": "Your car is due for its MOT",
+    "body": "Book a slot at the garage before the 28th. Reply to choose a morning or afternoon.",
+    "scores": {
+     "Bills and receipts": 0.2071,
+     "Travel": 0.2033,
+     "Family and friends": 0.2128,
+     "Work": 0.2242,
+     "Offers and newsletters": 0.1982,
+     "Appointments": 0.3001
+    }
+   }
+  ]
+ },
+ "clip": {
+  "model": "openai/clip-vit-base-patch32",
+  "labels": [
+   "a dog",
+   "a birthday party",
+   "the beach",
+   "the mountains",
+   "a city at night",
+   "a document",
+   "a car",
+   "food"
+  ],
+  "photos": [
+   {
+    "file": "s-sort-1.jpg",
+    "probs": {
+     "a dog": 0.9983,
+     "a birthday party": 0.0004,
+     "the beach": 0.0001,
+     "the mountains": 0.0001,
+     "a city at night": 0.0,
+     "a document": 0.0002,
+     "a car": 0.0001,
+     "food": 0.0008
+    }
+   },
+   {
+    "file": "s-sort-2.jpg",
+    "probs": {
+     "a dog": 0.0001,
+     "a birthday party": 0.9955,
+     "the beach": 0.0,
+     "the mountains": 0.0,
+     "a city at night": 0.0,
+     "a document": 0.001,
+     "a car": 0.0002,
+     "food": 0.0031
+    }
+   },
+   {
+    "file": "s-sort-3.jpg",
+    "probs": {
+     "a dog": 0.0,
+     "a birthday party": 0.0001,
+     "the beach": 0.9992,
+     "the mountains": 0.0003,
+     "a city at night": 0.0,
+     "a document": 0.0002,
+     "a car": 0.0,
+     "food": 0.0001
+    }
+   },
+   {
+    "file": "s-sort-4.jpg",
+    "probs": {
+     "a dog": 0.0018,
+     "a birthday party": 0.0213,
+     "the beach": 0.0022,
+     "the mountains": 0.9589,
+     "a city at night": 0.0,
+     "a document": 0.0122,
+     "a car": 0.0011,
+     "food": 0.0026
+    }
+   },
+   {
+    "file": "s-sort-5.jpg",
+    "probs": {
+     "a dog": 0.0,
+     "a birthday party": 0.0005,
+     "the beach": 0.0001,
+     "the mountains": 0.0009,
+     "a city at night": 0.9983,
+     "a document": 0.0001,
+     "a car": 0.0001,
+     "food": 0.0
+    }
+   },
+   {
+    "file": "s-sort-6.jpg",
+    "probs": {
+     "a dog": 0.0062,
+     "a birthday party": 0.0068,
+     "the beach": 0.0,
+     "the mountains": 0.0014,
+     "a city at night": 0.0,
+     "a document": 0.9807,
+     "a car": 0.0009,
+     "food": 0.004
+    }
+   },
+   {
+    "file": "s-sort-7.jpg",
+    "probs": {
+     "a dog": 0.0002,
+     "a birthday party": 0.0001,
+     "the beach": 0.0,
+     "the mountains": 0.0001,
+     "a city at night": 0.0,
+     "a document": 0.0001,
+     "a car": 0.9994,
+     "food": 0.0001
+    }
+   },
+   {
+    "file": "s-sort-8.jpg",
+    "probs": {
+     "a dog": 0.0004,
+     "a birthday party": 0.0002,
+     "the beach": 0.0,
+     "the mountains": 0.0001,
+     "a city at night": 0.0,
+     "a document": 0.0012,
+     "a car": 0.0008,
+     "food": 0.9973
+    }
+   }
+  ]
+ },
+ "depth": {
+  "model": "depth-anything/Depth-Anything-V2-Small-hf",
+  "photo": "s-depth.jpg",
+  "map": "s-depth-map.png"
+ },
+ "rmbg": {
+  "model": "briaai/RMBG-1.4",
+  "photo": "s-cutout.jpg",
+  "cutout": "s-cutout-out.png"
+ }
+}

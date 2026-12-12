@@ -1,0 +1,2337 @@
+{
+  "exhibits": [
+    {
+      "id": "remove-background",
+      "hall": "pictures",
+      "title": "Cut out the subject",
+      "engine": "tfjs",
+      "variant": "rmbg",
+      "runs": "browser",
+      "level": "download",
+      "tagline": "Lifts a person, pet or product off its background in a second or two.",
+      "chore": "Cutting out a product photo for a shop listing",
+      "before": "15 min",
+      "after": "5 s",
+      "story": "Mira sells hand-thrown mugs online. Every Sunday she photographs a dozen new pieces on her kitchen table and used to trace round each one in a photo editor. Now she drops the photos on a page, the model draws the outline, and she saves clean see-through PNGs before her tea goes cold.",
+      "size": "About 40 to 180 MB model, loads once",
+      "tech": "RMBG-1.4 (BRIA AI) or MODNet, run by Transformers.js in the browser",
+      "privacy": "The photo is processed inside your browser tab, so nothing leaves your device.",
+      "steps": [
+        {
+          "t": "Load the model once",
+          "d": "Transformers.js downloads the segmentation model from Hugging Face and the browser caches it. It uses WebGPU when the browser has it, otherwise WebAssembly on the processor."
+        },
+        {
+          "t": "Resize and normalise the photo",
+          "d": "The photo is scaled to the size the model expects (1024 by 1024 pixels for RMBG-1.4) and its colour values are rescaled to the range it was trained on."
+        },
+        {
+          "t": "Predict a mask",
+          "d": "The network gives every pixel a value from 0 to 1: how likely it belongs to the main subject. Soft edges such as hair get values in between."
+        },
+        {
+          "t": "Scale back and apply",
+          "d": "The mask is resized to the original photo and written into its alpha channel, so background pixels become transparent."
+        },
+        {
+          "t": "Save as PNG",
+          "d": "The result is drawn on a canvas and exported as a PNG, a format that keeps the transparency."
+        }
+      ],
+      "uses": [
+        "Profile pictures on a plain colour",
+        "Product shots for a shop or marketplace listing",
+        "Stickers and cut-outs for cards and school projects",
+        "Putting a child's photo into a picture-book scene",
+        "Clearing the clutter behind an item before a sale post"
+      ],
+      "tips": [
+        "It looks for one main subject. In group shots or busy scenes it may drop parts or keep extra bits.",
+        "Fine hair, glass and see-through fabric come out rough. Check the edges at full size before you print.",
+        "RMBG-1.4 is free for non-commercial use only. Read its licence before putting it in a paid product.",
+        "The first photo is slow while the model downloads and WebGPU warms up. After that, a second or two each."
+      ],
+      "install": {
+        "where": "browser",
+        "hardware": "Any laptop from the last five years; a graphics chip with WebGPU makes it faster.",
+        "time": "5 min",
+        "steps": [
+          {
+            "t": "Save the starter below as cutout.html in an empty folder"
+          },
+          {
+            "t": "Serve the folder locally (modules and WebGPU need http, not file://)",
+            "code": "python -m http.server 8000"
+          },
+          {
+            "t": "Open localhost:8000/cutout.html, pick a photo, wait for the first download"
+          },
+          {
+            "t": "For your own app, install the library from npm instead of the CDN",
+            "code": "npm i @huggingface/transformers"
+          }
+        ],
+        "script": {
+          "file": "cutout.html",
+          "lang": "html",
+          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Cut out the subject</title>\n<style>\n  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; }\n  .row { display: flex; gap: 1rem; flex-wrap: wrap; }\n  img, canvas { max-width: 360px; border-radius: 8px; }\n  canvas { background: repeating-conic-gradient(#ddd 0 25%, #fff 0 50%) 0 0 / 20px 20px; }\n</style>\n</head>\n<body>\n<h1>Cut out the subject</h1>\n<p><input type=\"file\" id=\"file\" accept=\"image/*\"> <span id=\"status\">Pick a photo.</span></p>\n<div class=\"row\"><img id=\"before\" alt=\"\"><div id=\"after\"></div></div>\n<p><a id=\"save\" download=\"cutout.png\" hidden>Save PNG</a></p>\n<script type=\"module\">\nimport { pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.1';\n\nconst status = document.getElementById('status');\nconst device = navigator.gpu ? 'webgpu' : 'wasm';\nlet segmenter = null;\n\ndocument.getElementById('file').addEventListener('change', async (e) => {\n  const file = e.target.files[0];\n  if (!file) return;\n  const url = URL.createObjectURL(file);\n  document.getElementById('before').src = url;\n  if (!segmenter) {\n    status.textContent = 'Downloading the model (once)...';\n    segmenter = await pipeline('background-removal', 'Xenova/modnet', { device });\n  }\n  status.textContent = 'Cutting out...';\n  const t0 = performance.now();\n  const [result] = await segmenter(url);          // RawImage with an alpha channel\n  const canvas = result.toCanvas();\n  const box = document.getElementById('after');\n  box.replaceChildren(canvas);\n  const blob = await result.toBlob('image/png');\n  const save = document.getElementById('save');\n  save.href = URL.createObjectURL(blob);\n  save.hidden = false;\n  status.textContent = 'Done in ' + Math.round(performance.now() - t0) + ' ms on ' + device + '.';\n});\n</script>\n</body>\n</html>"
+        }
+      },
+      "learn": [
+        {
+          "title": "Transformers.js documentation",
+          "url": "https://huggingface.co/docs/transformers.js",
+          "kind": "docs"
+        },
+        {
+          "title": "RMBG-1.4 model card (BRIA AI)",
+          "url": "https://huggingface.co/briaai/RMBG-1.4",
+          "kind": "model"
+        },
+        {
+          "title": "MODNet: real-time portrait matting",
+          "url": "https://github.com/ZHKKKe/MODNet",
+          "kind": "repo"
+        }
+      ],
+      "related": [
+        "background-swap",
+        "photo-restyle",
+        "depth-from-photo"
+      ],
+      "demo": {}
+    },
+    {
+      "id": "depth-from-photo",
+      "hall": "pictures",
+      "title": "Depth from one photo",
+      "engine": "tfjs",
+      "variant": "depth",
+      "runs": "browser",
+      "level": "download",
+      "tagline": "Guesses how far away every pixel is, from a single ordinary photo.",
+      "chore": "Making a flat holiday photo feel 3D",
+      "before": "1 hour",
+      "after": "3 s",
+      "story": "Tomás wants his hiking photos to drift gently on his blog, near rocks moving faster than far peaks. By hand that means cutting each photo into layers. Here the model paints a depth map in seconds, and a few lines of code slide the near pixels more than the far ones.",
+      "size": "About 25 to 100 MB model, loads once",
+      "tech": "Depth Anything V2 Small, run by Transformers.js in the browser",
+      "privacy": "The photo is processed inside your browser tab, so nothing leaves your device.",
+      "steps": [
+        {
+          "t": "Load the model once",
+          "d": "Depth Anything V2 Small is downloaded from Hugging Face and cached by the browser. WebGPU makes it near real time; the processor alone is slower."
+        },
+        {
+          "t": "Look at the whole photo",
+          "d": "A vision transformer splits the photo into small patches and learns how they relate: size, overlap, perspective lines, haze and texture all hint at distance."
+        },
+        {
+          "t": "Predict relative depth",
+          "d": "A decoder turns those patch features back into one value per pixel. The values say which parts are nearer than others, not exact metres."
+        },
+        {
+          "t": "Draw a depth map",
+          "d": "The values are scaled to a greyscale image the size of the photo: bright for near, dark for far."
+        },
+        {
+          "t": "Use it",
+          "d": "The map drives effects: parallax movement, fog that thickens with distance, background blur, or placing a sticker behind an object."
+        }
+      ],
+      "uses": [
+        "3D parallax photos for a blog or slideshow",
+        "Fake portrait-mode blur on photos from an old phone",
+        "Fog and lighting effects that respect distance",
+        "Rough room layouts for planning furniture",
+        "Depth maps that steer image and video models in ComfyUI"
+      ],
+      "tips": [
+        "Depth is relative: it tells near from far, not how many metres away something is. Metric models exist but are larger.",
+        "Mirrors, windows, glass and the sky confuse it. Expect odd patches there.",
+        "Thin things such as fences, cables and hair blur into the background at the edges.",
+        "The small model trades detail for speed. The Base and Large versions are sharper but much heavier for a browser."
+      ],
+      "install": {
+        "where": "browser",
+        "hardware": "Any laptop from the last five years; WebGPU makes it close to real time.",
+        "time": "5 min",
+        "steps": [
+          {
+            "t": "Save the starter below as depth.html in an empty folder"
+          },
+          {
+            "t": "Serve the folder locally",
+            "code": "python -m http.server 8000"
+          },
+          {
+            "t": "Open http://localhost:8000/depth.html and pick a photo"
+          },
+          {
+            "t": "To use it in Python instead, the same model runs with Hugging Face transformers",
+            "code": "pip install transformers torch pillow"
+          }
+        ],
+        "script": {
+          "file": "depth.html",
+          "lang": "html",
+          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Depth from one photo</title>\n<style>\n  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; }\n  .row { display: flex; gap: 1rem; flex-wrap: wrap; }\n  img, canvas { max-width: 360px; border-radius: 8px; }\n</style>\n</head>\n<body>\n<h1>Depth from one photo</h1>\n<p><input type=\"file\" id=\"file\" accept=\"image/*\"> <span id=\"status\">Pick a photo.</span></p>\n<div class=\"row\"><img id=\"photo\" alt=\"\"><div id=\"out\"></div></div>\n<p>Bright = near, dark = far.</p>\n<script type=\"module\">\nimport { pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.1';\n\nconst status = document.getElementById('status');\nconst device = navigator.gpu ? 'webgpu' : 'wasm';\nlet estimator = null;\n\ndocument.getElementById('file').addEventListener('change', async (e) => {\n  const file = e.target.files[0];\n  if (!file) return;\n  const url = URL.createObjectURL(file);\n  document.getElementById('photo').src = url;\n  if (!estimator) {\n    status.textContent = 'Downloading Depth Anything V2 Small (once)...';\n    estimator = await pipeline('depth-estimation', 'onnx-community/depth-anything-v2-small', { device });\n  }\n  status.textContent = 'Estimating depth...';\n  const t0 = performance.now();\n  const { depth } = await estimator(url);        // greyscale RawImage, same size as the photo\n  document.getElementById('out').replaceChildren(depth.toCanvas());\n  status.textContent = 'Done in ' + Math.round(performance.now() - t0) + ' ms on ' + device + '.';\n});\n</script>\n</body>\n</html>"
+        }
+      },
+      "learn": [
+        {
+          "title": "Depth Anything V2 (paper)",
+          "url": "https://arxiv.org/abs/2406.09414",
+          "kind": "paper"
+        },
+        {
+          "title": "Depth Anything V2 code and models",
+          "url": "https://github.com/DepthAnything/Depth-Anything-V2",
+          "kind": "repo"
+        },
+        {
+          "title": "depth-anything-v2-small for the web",
+          "url": "https://huggingface.co/onnx-community/depth-anything-v2-small",
+          "kind": "model"
+        }
+      ],
+      "related": [
+        "remove-background",
+        "image-to-video",
+        "pose-3d"
+      ],
+      "demo": {}
+    },
+    {
+      "id": "receipt-reader",
+      "hall": "pictures",
+      "title": "Receipt to expense line",
+      "engine": "ocr",
+      "variant": "receipt",
+      "runs": "browser",
+      "level": "ready",
+      "tagline": "Reads a receipt photo and pulls out the shop, the date and the total.",
+      "chore": "Typing receipts into an expense sheet",
+      "before": "2 min each",
+      "after": "10 s",
+      "story": "At the end of a work trip, Priya has a pocket full of crumpled receipts and an expense form due by Friday. She snaps each one with her phone, the page reads the text and fills in shop, date and total, and she only fixes the two that came out wrong.",
+      "size": "About 4 to 15 MB per language, loads once",
+      "tech": "Tesseract.js 5 (Tesseract OCR in WebAssembly) plus simple pattern rules",
+      "privacy": "The receipt is read inside your browser tab, so nothing leaves your device.",
+      "steps": [
+        {
+          "t": "Clean up the photo",
+          "d": "Tesseract turns the image to black and white and finds the text lines. Flat, well-lit, straight photos read far better than curled ones."
+        },
+        {
+          "t": "Read the characters",
+          "d": "Tesseract's LSTM network reads each line as a sequence and outputs the text, with a confidence score for every word."
+        },
+        {
+          "t": "Find the shop",
+          "d": "A rule takes the first line with real letters in it, which on most receipts is the shop name at the top."
+        },
+        {
+          "t": "Find the date",
+          "d": "A pattern looks for dates such as 2026-03-14 or 14/03/26. Day and month order still depends on the country."
+        },
+        {
+          "t": "Find the total",
+          "d": "A rule picks the amount on the line that says Total or Amount due, skipping Subtotal. If none is found, it guesses the largest amount and says so."
+        }
+      ],
+      "uses": [
+        "Scanning a label or serial number into a form",
+        "Copying text out of a screenshot",
+        "Making old scanned letters searchable",
+        "Reading the reference number off a bill to pay it"
+      ],
+      "tips": [
+        "Crumpled, faded or angled receipts often fail. Thermal paper fades within months, so scan soon.",
+        "The rules are simple. Odd layouts, several totals or foreign formats need a person to check the result.",
+        "A vision language model such as Claude reads messy receipts much better, but the photo is then sent to its provider.",
+        "Each language is a separate download. Set the right one (for example 'fra' or 'lav') for local receipts."
+      ],
+      "install": {
+        "where": "browser",
+        "hardware": "Any laptop or phone with a modern browser.",
+        "time": "5 min",
+        "steps": [
+          {
+            "t": "Save the starter below as receipt.html"
+          },
+          {
+            "t": "Serve the folder locally",
+            "code": "python -m http.server 8000"
+          },
+          {
+            "t": "Open http://localhost:8000/receipt.html and pick a receipt photo"
+          },
+          {
+            "t": "For Node or a bundler, install Tesseract.js from npm",
+            "code": "npm i tesseract.js@5.1.1"
+          }
+        ],
+        "script": {
+          "file": "receipt.html",
+          "lang": "html",
+          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Receipt to expense line</title>\n<script src=\"https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js\"></script>\n<style>\n  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; }\n  pre { background: #f4f4f4; padding: 1rem; white-space: pre-wrap; }\n</style>\n</head>\n<body>\n<h1>Receipt to expense line</h1>\n<p><input type=\"file\" id=\"file\" accept=\"image/*\"> <span id=\"status\">Pick a receipt photo.</span></p>\n<pre id=\"line\"></pre>\n<details><summary>Raw text</summary><pre id=\"raw\"></pre></details>\n<script>\nfunction parse(text) {\n  const lines = text.split('\\n').map(l => l.trim()).filter(Boolean);\n  const shop = lines.find(l => /[A-Za-z]{3,}/.test(l)) || '';\n  const dm = text.match(/\\b(\\d{4}-\\d{2}-\\d{2}|\\d{1,2}[\\/.\\-]\\d{1,2}[\\/.\\-]\\d{2,4})\\b/);\n  let total = '';\n  for (const l of lines) {\n    if (/total|amount due|to pay|balance/i.test(l) && !/sub\\s?total/i.test(l)) {\n      const nums = l.match(/\\d+[.,]\\d{2}/g);\n      if (nums) total = nums[nums.length - 1].replace(',', '.');\n    }\n  }\n  if (!total) {\n    const all = (text.match(/\\d+[.,]\\d{2}/g) || []).map(n => parseFloat(n.replace(',', '.')));\n    if (all.length) total = Math.max(...all).toFixed(2) + ' (guess: largest amount)';\n  }\n  return { shop, date: dm ? dm[1] : '', total };\n}\n\ndocument.getElementById('file').addEventListener('change', async (e) => {\n  const file = e.target.files[0];\n  if (!file) return;\n  const status = document.getElementById('status');\n  status.textContent = 'Reading (the English language data downloads once)...';\n  const worker = await Tesseract.createWorker('eng');\n  const { data } = await worker.recognize(file);\n  await worker.terminate();\n  document.getElementById('raw').textContent = data.text;\n  const r = parse(data.text);\n  document.getElementById('line').textContent =\n    'Shop:  ' + r.shop + '\\nDate:  ' + r.date + '\\nTotal: ' + r.total;\n  status.textContent = 'Done. Average word confidence: ' + Math.round(data.confidence) + '%.';\n});\n</script>\n</body>\n</html>"
+        }
+      },
+      "learn": [
+        {
+          "title": "Tesseract.js",
+          "url": "https://github.com/naptha/tesseract.js",
+          "kind": "repo"
+        },
+        {
+          "title": "Tesseract documentation",
+          "url": "https://tesseract-ocr.github.io/tessdoc/",
+          "kind": "docs"
+        }
+      ],
+      "aiexpert": {
+        "title": "Documents, images and audio as input",
+        "url": "https://aiexpert.yourupskill.com/#module/prd-multimodal"
+      },
+      "related": [
+        "invoice-extract",
+        "photo-sorter",
+        "form-filler"
+      ],
+      "demo": {}
+    },
+    {
+      "id": "photo-sorter",
+      "hall": "pictures",
+      "title": "Sort photos by what is in them",
+      "engine": "tfjs",
+      "variant": "clip",
+      "runs": "browser",
+      "level": "download",
+      "tagline": "Type a few folder names and every photo lands in the one that fits it best.",
+      "chore": "Sorting a camera roll into folders",
+      "before": "1 hour",
+      "after": "2 min",
+      "story": "After his daughter's birthday, Femi has 400 photos mixed with screenshots, receipts and pictures of the dog. He types five folder names, drops the whole lot on the page, and gets them sorted while he makes dinner. He moves a handful by hand and deletes the screenshots in one go.",
+      "size": "About 150 MB model (8-bit), loads once",
+      "tech": "CLIP ViT-B/32 (OpenAI) zero-shot classification, run by Transformers.js",
+      "privacy": "The photos are processed inside your browser tab, so nothing leaves your device.",
+      "steps": [
+        {
+          "t": "Write the folder names",
+          "d": "Each name becomes a short sentence such as 'This is a photo of a dog'. CLIP's text encoder turns each sentence into a list of numbers (an embedding)."
+        },
+        {
+          "t": "Encode each photo",
+          "d": "CLIP's image encoder turns the photo into an embedding in the same space, so pictures and words can be compared directly."
+        },
+        {
+          "t": "Compare",
+          "d": "The photo's embedding is compared with every folder's embedding. Similar meaning gives a high score."
+        },
+        {
+          "t": "Pick the best folder",
+          "d": "Scores are turned into percentages that add up to 100, and the photo goes into the folder with the highest one."
+        }
+      ],
+      "uses": [
+        "Separating screenshots and receipts from real photos",
+        "Checking a photo matches a treasure-hunt clue",
+        "Finding every picture with a cake, a car or the sea in it",
+        "Tagging product photos for an online shop",
+        "Flagging blurry or dark photos with a 'blurry photo' label"
+      ],
+      "tips": [
+        "It always picks one of your folders, even when none fits. Add an 'other' folder or set a minimum score.",
+        "Short, concrete names work best: 'a dog' beats 'Rex'. It cannot recognise your own people or pets by name.",
+        "CLIP learned from internet captions and carries their biases. Do not use it to label people.",
+        "Small things in a big scene are easy to miss: one cup on a crowded table may not count."
+      ],
+      "install": {
+        "where": "browser",
+        "hardware": "Any laptop from the last five years; 8 GB of memory helps with large batches.",
+        "time": "5 min",
+        "steps": [
+          {
+            "t": "Save the starter below as sorter.html"
+          },
+          {
+            "t": "Serve the folder locally",
+            "code": "python -m http.server 8000"
+          },
+          {
+            "t": "Open localhost:8000/sorter.html, edit the folder names, pick some photos"
+          }
+        ],
+        "script": {
+          "file": "sorter.html",
+          "lang": "html",
+          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Sort photos by what is in them</title>\n<style>\n  body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; }\n  .folder { border: 1px solid #ccc; border-radius: 8px; padding: .5rem; margin: .5rem 0; }\n  .folder img { height: 90px; margin: 4px; border-radius: 4px; }\n</style>\n</head>\n<body>\n<h1>Sort photos by what is in them</h1>\n<p>Folders (comma separated): <input id=\"labels\" size=\"60\" value=\"a dog, a birthday cake, a beach, a receipt, a screenshot\"></p>\n<p><input type=\"file\" id=\"files\" accept=\"image/*\" multiple> <span id=\"status\"></span></p>\n<div id=\"folders\"></div>\n<script type=\"module\">\nimport { pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.1';\n\nconst status = document.getElementById('status');\nlet classify = null;\n\ndocument.getElementById('files').addEventListener('change', async (e) => {\n  const labels = document.getElementById('labels').value.split(',').map(s => s.trim()).filter(Boolean);\n  if (!classify) {\n    status.textContent = 'Downloading CLIP (once)...';\n    classify = await pipeline('zero-shot-image-classification', 'Xenova/clip-vit-base-patch32');\n  }\n  const box = document.getElementById('folders');\n  box.replaceChildren();\n  const folders = {};\n  for (const label of labels) {\n    const div = document.createElement('div');\n    div.className = 'folder';\n    div.innerHTML = '<strong>' + label + '</strong><br>';\n    box.appendChild(div);\n    folders[label] = div;\n  }\n  let n = 0;\n  for (const file of e.target.files) {\n    status.textContent = 'Looking at photo ' + (++n) + ' of ' + e.target.files.length + '...';\n    const url = URL.createObjectURL(file);\n    const scores = await classify(url, labels);   // [{label, score}], best first\n    const img = document.createElement('img');\n    img.src = url;\n    img.title = scores[0].label + ' ' + Math.round(scores[0].score * 100) + '%';\n    folders[scores[0].label].appendChild(img);\n  }\n  status.textContent = 'Sorted ' + n + ' photos.';\n});\n</script>\n</body>\n</html>"
+        }
+      },
+      "learn": [
+        {
+          "title": "Learning transferable visual models from natural language (CLIP)",
+          "url": "https://arxiv.org/abs/2103.00020",
+          "kind": "paper"
+        },
+        {
+          "title": "OpenAI CLIP",
+          "url": "https://github.com/openai/CLIP",
+          "kind": "repo"
+        },
+        {
+          "title": "clip-vit-base-patch32 for the web",
+          "url": "https://huggingface.co/Xenova/clip-vit-base-patch32",
+          "kind": "model"
+        }
+      ],
+      "aiexpert": {
+        "title": "Documents, images and audio as input",
+        "url": "https://aiexpert.yourupskill.com/#module/prd-multimodal"
+      },
+      "related": [
+        "object-counter",
+        "meaning-search",
+        "inbox-sorter",
+        "alt-text"
+      ],
+      "demo": {}
+    },
+    {
+      "id": "alt-text",
+      "hall": "pictures",
+      "title": "Describe a photo for a screen reader",
+      "engine": "llm",
+      "variant": "alttext",
+      "runs": "cloud",
+      "level": "ready",
+      "tagline": "Writes a short alt text and a longer description for any photo you post.",
+      "chore": "Writing alt text for photos on a website",
+      "before": "3 min each",
+      "after": "10 s",
+      "story": "Hannah runs the website for a community garden and posts twenty photos after every open day. She knows blind visitors rely on alt text but never had time to write it. Now a first draft appears for each photo, and she only corrects the names of the plants.",
+      "size": "nothing",
+      "tech": "Claude (Anthropic) vision through the Messages API, JSON output",
+      "privacy": "The photo is sent to Anthropic with your own API key; the sample runs on this page send nothing.",
+      "steps": [
+        {
+          "t": "Send the photo",
+          "d": "The image is base64-encoded and sent with a short instruction. The model sees the pixels directly; there is no separate captioning step."
+        },
+        {
+          "t": "Follow the alt text rules",
+          "d": "The system prompt asks for what is visible only: subject, action, setting and readable text, with no 'Image of' opener and no guessing names or feelings."
+        },
+        {
+          "t": "Fill a fixed shape",
+          "d": "A JSON schema forces two fields: alt, at most 125 characters for screen readers, and long, two or three sentences for a caption or long description."
+        },
+        {
+          "t": "A person checks",
+          "d": "You read the draft and add what the model cannot know, such as who is in the photo or why it matters on this page."
+        }
+      ],
+      "uses": [
+        "Alt text for a shop's product photos",
+        "Descriptions of charts and screenshots in a report",
+        "Captions for a club newsletter or blog",
+        "Describing photos in a group chat for a friend with low vision"
+      ],
+      "tips": [
+        "Good alt text depends on why the photo is on the page. The model does not know that, so edit for purpose.",
+        "It can misread small text, count things wrong or invent detail in dark or blurry photos.",
+        "Decorative images should have empty alt text. Do not describe every border and icon.",
+        "Small browser models (Florence-2, SmolVLM) can caption offline, but their descriptions are much plainer."
+      ],
+      "install": {
+        "where": "python",
+        "hardware": "Any computer; the model runs on Anthropic's servers.",
+        "time": "5 min",
+        "steps": [
+          {
+            "t": "Install the Anthropic Python package",
+            "code": "pip install anthropic"
+          },
+          {
+            "t": "Set your API key (PowerShell: $env:ANTHROPIC_API_KEY = \"sk-ant-...\")",
+            "code": "export ANTHROPIC_API_KEY=sk-ant-..."
+          },
+          {
+            "t": "Save the starter below and run it on a photo",
+            "code": "python alt_text.py photo.jpg"
+          }
+        ],
+        "script": {
+          "file": "alt_text.py",
+          "lang": "python",
+          "code": "\"\"\"Alt text for a photo with Claude. pip install anthropic; set ANTHROPIC_API_KEY.\nUsage: python alt_text.py photo.jpg\"\"\"\nimport base64\nimport json\nimport mimetypes\nimport sys\n\nimport anthropic\n\nSYSTEM = (\n    \"You write alternative text for images on web pages, for people who use screen readers. \"\n    \"Describe only what is visible: the main subject, the action, the setting and any readable text. \"\n    \"Do not start with 'Image of' or 'Photo of', and do not guess names, ages, feelings or brands. \"\n    \"alt is at most 125 characters; long is 2 to 3 sentences. Reply only with JSON in the given schema.\"\n)\nSCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\"alt\": {\"type\": \"string\"}, \"long\": {\"type\": \"string\"}},\n    \"required\": [\"alt\", \"long\"],\n    \"additionalProperties\": False,\n}\n\npath = sys.argv[1]\nmedia_type = mimetypes.guess_type(path)[0] or \"image/jpeg\"\nwith open(path, \"rb\") as f:\n    data = base64.standard_b64encode(f.read()).decode(\"ascii\")\n\nclient = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY\nresponse = client.messages.create(\n    model=\"claude-opus-5-5\",\n    max_tokens=2000,\n    system=SYSTEM,\n    output_config={\"format\": {\"type\": \"json_schema\", \"schema\": SCHEMA}},\n    messages=[{\n        \"role\": \"user\",\n        \"content\": [\n            {\"type\": \"image\", \"source\": {\"type\": \"base64\", \"media_type\": media_type, \"data\": data}},\n            {\"type\": \"text\", \"text\": \"Write alt text for this photo.\"},\n        ],\n    }],\n)\nif response.stop_reason == \"refusal\":\n    sys.exit(\"The model declined this image.\")\ntext = next(b.text for b in response.content if b.type == \"text\")\nresult = json.loads(text)\nprint(\"alt: \", result[\"alt\"], \"(%d chars)\" % len(result[\"alt\"]))\nprint(\"long:\", result[\"long\"])\n"
+        }
+      },
+      "learn": [
+        {
+          "title": "W3C WAI images tutorial",
+          "url": "https://www.w3.org/WAI/tutorials/images/",
+          "kind": "docs"
+        },
+        {
+          "title": "An alt decision tree (W3C WAI)",
+          "url": "https://www.w3.org/WAI/tutorials/images/decision-tree/",
+          "kind": "docs"
+        },
+        {
+          "title": "Claude vision documentation",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/vision",
+          "kind": "docs"
+        }
+      ],
+      "aiexpert": {
+        "title": "Documents, images and audio as input",
+        "url": "https://aiexpert.yourupskill.com/#module/prd-multimodal"
+      },
+      "related": [
+        "photo-sorter",
+        "read-aloud",
+        "receipt-reader"
+      ],
+      "demo": {
+        "input_label": "Pick a sample photo",
+        "system": "You write alternative text for images on web pages, for people who use screen readers. Describe only what is visible: the main subject, the action, the setting and any readable text, in plain British English. Do not start with 'Image of' or 'Photo of', and do not guess names, ages, feelings or brands you cannot see. The alt field must be 125 characters or fewer; the long field is 2 to 3 sentences that add useful detail. Reply only with JSON that follows the given schema.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "alt": {
+              "type": "string"
+            },
+            "long": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "alt",
+            "long"
+          ],
+          "additionalProperties": false
+        },
+        "samples": [
+          {
+            "label": "Dog on a beach",
+            "input": "photo:dog-beach",
+            "output": {
+              "alt": "A dog runs along wet sand at the water's edge at sunset, ears flying, with the sea glowing orange behind it.",
+              "long": "A medium-sized dog with a light coat races along a sandy beach, all four paws off the ground mid-stride. The sun sits low over the sea, turning the sky and the shallow water orange and pink. A trail of paw prints runs back across the wet sand behind it."
+            }
+          },
+          {
+            "label": "Kitchen counter",
+            "input": "photo:kitchen",
+            "output": {
+              "alt": "A kitchen counter with a wooden chopping board, sliced carrots, a red pepper, an onion and a kettle behind.",
+              "long": "A home kitchen counter is laid out for cooking. A wooden chopping board in the front holds a knife and a pile of sliced carrots, next to a whole red pepper and a brown onion. An electric kettle and a tiled wall are in the background."
+            }
+          },
+          {
+            "label": "Street crossing",
+            "input": "photo:street",
+            "output": {
+              "alt": "A busy city crossing: people walk over a zebra crossing, two cyclists wait at the line and a bus passes behind.",
+              "long": "A wide city street seen from the pavement at a pedestrian crossing. Several people in coats walk across the striped crossing while two cyclists wait at the stop line beside them. A red double-decker bus moves through the junction behind, with shopfronts lining both sides of the street."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "image-generation",
+      "hall": "pictures",
+      "title": "Pictures from a sentence",
+      "engine": "glass",
+      "variant": "imagegen",
+      "runs": "pc",
+      "level": "install",
+      "tagline": "Describe a picture in a sentence and your own graphics card paints it.",
+      "chore": "Finding a picture for a poster or post",
+      "before": "30 min",
+      "after": "under 1 min",
+      "story": "Ines needs a poster for the school bake sale by tomorrow and cannot find a stock photo that is not full of strangers. She types 'a table of homemade cakes in a sunny school hall, watercolour', tries four seeds, and prints her favourite. Nothing was uploaded and nothing was paid for.",
+      "size": "About 12.5 GB of model files, plus ComfyUI",
+      "tech": "FLUX.2 [klein] 4B (Black Forest Labs) in ComfyUI on an NVIDIA graphics card",
+      "privacy": "Everything runs on your own PC; your prompts and pictures never leave it.",
+      "steps": [
+        {
+          "t": "Encode the sentence",
+          "d": "A text encoder (Qwen3 4B for FLUX.2 klein) turns your prompt into a sequence of numbers that describe what to draw."
+        },
+        {
+          "t": "Start from noise",
+          "d": "The model starts from random noise in a compressed 'latent' space. The seed number decides which noise, so the same seed and prompt repeat the picture."
+        },
+        {
+          "t": "Remove noise step by step",
+          "d": "The diffusion transformer predicts how to turn the noise into a picture that fits the prompt. FLUX.2 klein is distilled to need only about 4 steps."
+        },
+        {
+          "t": "Decode to pixels",
+          "d": "The VAE decoder turns the finished latent into a full-size image, which ComfyUI saves as a PNG."
+        }
+      ],
+      "uses": [
+        "Posters, invitations and event flyers",
+        "Blog and slide illustrations without stock-photo fees",
+        "Concept sketches for a room, a logo or a costume",
+        "Picture-book scenes in one consistent style",
+        "Backgrounds and textures for games and videos"
+      ],
+      "tips": [
+        "On an 8 GB card the parts take turns in memory. 32 GB of system RAM keeps that swapping bearable.",
+        "Hands, crowds and long words in pictures still go wrong sometimes. Generate several seeds and pick.",
+        "FLUX.2 klein 4B is Apache 2.0; the 9B version is non-commercial. Check each model's licence.",
+        "Browser image generation exists (SD-Turbo on WebGPU), but it needs about 2 GB and looks far worse."
+      ],
+      "install": {
+        "where": "app",
+        "hardware": "An NVIDIA graphics card with 8 GB or more, 32 GB of system memory and about 15 GB free disk.",
+        "time": "30 to 60 min",
+        "steps": [
+          {
+            "t": "Get ComfyUI: the Desktop installer from comfy.org, or clone it",
+            "code": "git clone https://github.com/Comfy-Org/ComfyUI.git\ncd ComfyUI\npython -m venv venv\nvenv\\Scripts\\activate"
+          },
+          {
+            "t": "Install PyTorch for NVIDIA and ComfyUI's packages",
+            "code": "pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu128\npip install -r requirements.txt"
+          },
+          {
+            "t": "Download FLUX.2 klein 4B (fp8) into models/diffusion_models",
+            "code": "curl -L -o models/diffusion_models/flux-2-klein-4b-fp8.safetensors https://huggingface.co/black-forest-labs/FLUX.2-klein-4b-fp8/resolve/main/flux-2-klein-4b-fp8.safetensors"
+          },
+          {
+            "t": "Download the text encoder and VAE the FLUX.2 klein template asks for",
+            "code": "curl -L -o models/text_encoders/qwen_3_4b.safetensors https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/text_encoders/qwen_3_4b.safetensors\ncurl -L -o models/vae/flux2-vae.safetensors https://huggingface.co/Comfy-Org/flux2-dev/resolve/main/split_files/vae/flux2-vae.safetensors"
+          },
+          {
+            "t": "Start ComfyUI, open http://127.0.0.1:8188 and load the FLUX.2 klein template",
+            "code": "python main.py"
+          },
+          {
+            "t": "Export the workflow (Workflow > Export (API)) and run the starter script",
+            "code": "pip install requests\npython make_pictures.py \"a red bicycle against a blue wall\""
+          }
+        ],
+        "script": {
+          "file": "make_pictures.py",
+          "lang": "python",
+          "code": "\"\"\"Make pictures from a sentence with your local ComfyUI (FLUX.2 klein 4B).\n1. In ComfyUI, open the FLUX.2 klein text-to-image template and check it runs.\n2. Workflow menu > Export (API) > save as flux2_klein_t2i_api.json next to this script.\n3. pip install requests, then: python make_pictures.py \"a red bicycle against a blue wall\"\n\"\"\"\nimport json\nimport random\nimport sys\nimport time\n\nimport requests\n\nCOMFY = \"http://127.0.0.1:8188\"\nprompt_text = sys.argv[1] if len(sys.argv) > 1 else \"a cosy reading corner, morning light, watercolour\"\n\nwith open(\"flux2_klein_t2i_api.json\", encoding=\"utf-8\") as f:\n    workflow = json.load(f)\n\n# Put our sentence into the first text-encoder node and pick a fresh seed.\nfor node in workflow.values():\n    inputs = node[\"inputs\"]\n    if node[\"class_type\"].startswith(\"CLIPTextEncode\") and isinstance(inputs.get(\"text\"), str):\n        inputs[\"text\"] = prompt_text\n        break\nfor node in workflow.values():\n    for key in (\"seed\", \"noise_seed\"):\n        if key in node[\"inputs\"] and not isinstance(node[\"inputs\"][key], list):\n            node[\"inputs\"][key] = random.randint(0, 2**32 - 1)\n\njob = requests.post(COMFY + \"/prompt\", json={\"prompt\": workflow}).json()\nprompt_id = job[\"prompt_id\"]\nprint(\"Queued\", prompt_id)\n\nwhile True:  # wait for ComfyUI to finish\n    history = requests.get(COMFY + \"/history/\" + prompt_id).json()\n    if prompt_id in history:\n        break\n    time.sleep(1)\n\nfor node_output in history[prompt_id][\"outputs\"].values():\n    for img in node_output.get(\"images\", []):\n        params = {\"filename\": img[\"filename\"], \"subfolder\": img[\"subfolder\"], \"type\": img[\"type\"]}\n        data = requests.get(COMFY + \"/view\", params=params).content\n        with open(img[\"filename\"], \"wb\") as out:\n            out.write(data)\n        print(\"Saved\", img[\"filename\"])\n"
+        }
+      },
+      "learn": [
+        {
+          "title": "ComfyUI",
+          "url": "https://github.com/Comfy-Org/ComfyUI",
+          "kind": "repo"
+        },
+        {
+          "title": "FLUX.2 klein 4B (fp8) model files",
+          "url": "https://huggingface.co/black-forest-labs/FLUX.2-klein-4b-fp8",
+          "kind": "model"
+        },
+        {
+          "title": "ComfyUI documentation",
+          "url": "https://docs.comfy.org",
+          "kind": "docs"
+        }
+      ],
+      "aiexpert": {
+        "title": "Serving and self-hosting models",
+        "url": "https://aiexpert.yourupskill.com/#module/ops-serve"
+      },
+      "related": [
+        "photo-restyle",
+        "image-to-video",
+        "will-it-fit"
+      ],
+      "demo": {}
+    },
+    {
+      "id": "photo-restyle",
+      "hall": "pictures",
+      "title": "Restyle and sharpen a photo",
+      "engine": "glass",
+      "variant": "restyle",
+      "runs": "pc",
+      "level": "install",
+      "tagline": "Turns a photo into a watercolour, a cartoon or a cleaner, sharper version of itself.",
+      "chore": "Redrawing a photo in a new style",
+      "before": "2 hours",
+      "after": "under 1 min",
+      "story": "Leo found a faded photo of his grandparents' first shop and wants it on the family reunion invitation. He asks for 'the same scene as a warm watercolour illustration', gets three versions in a few minutes, and picks the one that kept the shop sign. The original stays untouched on his own PC.",
+      "size": "About 12.5 GB of model files, plus ComfyUI",
+      "tech": "FLUX.2 [klein] 4B image editing in ComfyUI on an NVIDIA graphics card",
+      "privacy": "Everything runs on your own PC; your photos never leave it.",
+      "steps": [
+        {
+          "t": "Load the photo as a reference",
+          "d": "The photo is encoded by the VAE into latents and given to FLUX.2 klein as a reference image, alongside your instruction."
+        },
+        {
+          "t": "Encode the instruction",
+          "d": "The text encoder turns a request such as 'make it a watercolour, keep the people and the sign' into numbers the model follows."
+        },
+        {
+          "t": "Redraw in a few steps",
+          "d": "Starting from noise, the model draws a new image that follows the instruction while looking back at the reference for layout, faces and shapes."
+        },
+        {
+          "t": "Decode and compare",
+          "d": "The VAE turns the result into pixels. Try a few seeds side by side and keep the one that stayed truest to the original."
+        }
+      ],
+      "uses": [
+        "Kids' book illustrations from family photos",
+        "A consistent cartoon style for a set of team portraits",
+        "Turning a quick phone sketch into finished artwork",
+        "Changing the season or time of day in a landscape",
+        "Cleaner product photos with a new, simple background"
+      ],
+      "tips": [
+        "Restyling redraws the picture, so faces and small text can change. It is not a faithful repair of a photo.",
+        "'Sharpening' with a generative model invents detail. For honest upscaling use a classic upscaler such as Real-ESRGAN.",
+        "Ask before restyling photos of other people, and never use it to make someone look like they did something they did not.",
+        "On an 8 GB card the text encoder and image model take turns in memory, so the first run after start-up is slow."
+      ],
+      "install": {
+        "where": "app",
+        "hardware": "An NVIDIA graphics card with 8 GB or more, 32 GB of system memory and about 15 GB free disk.",
+        "time": "30 to 60 min",
+        "steps": [
+          {
+            "t": "Install ComfyUI and the FLUX.2 klein 4B files (see 'Pictures from a sentence')"
+          },
+          {
+            "t": "Start ComfyUI and open the FLUX.2 klein image-edit template",
+            "code": "python main.py"
+          },
+          {
+            "t": "Load a photo, write an instruction such as 'make it a watercolour', press Run"
+          },
+          {
+            "t": "Export the workflow (Workflow > Export (API)) and run the starter script",
+            "code": "pip install requests\npython restyle.py photo.jpg \"turn this into a watercolour painting\""
+          }
+        ],
+        "script": {
+          "file": "restyle.py",
+          "lang": "python",
+          "code": "\"\"\"Restyle a photo with your local ComfyUI (FLUX.2 klein 4B image edit).\n1. In ComfyUI, open the FLUX.2 klein image-edit template, load any photo, check it runs.\n2. Workflow menu > Export (API) > save as flux2_klein_edit_api.json next to this script.\n3. pip install requests, then: python restyle.py photo.jpg \"turn this into a watercolour painting\"\n\"\"\"\nimport json\nimport os\nimport sys\nimport time\n\nimport requests\n\nCOMFY = \"http://127.0.0.1:8188\"\nphoto, instruction = sys.argv[1], sys.argv[2]\n\n# 1. Upload the photo into ComfyUI's input folder.\nwith open(photo, \"rb\") as f:\n    up = requests.post(COMFY + \"/upload/image\", files={\"image\": (os.path.basename(photo), f)}).json()\n\nwith open(\"flux2_klein_edit_api.json\", encoding=\"utf-8\") as f:\n    workflow = json.load(f)\n\n# 2. Point the LoadImage node at the upload and put the instruction in the prompt node.\nfor node in workflow.values():\n    if node[\"class_type\"] == \"LoadImage\":\n        node[\"inputs\"][\"image\"] = up[\"name\"]\nfor node in workflow.values():\n    if node[\"class_type\"].startswith(\"CLIPTextEncode\") and isinstance(node[\"inputs\"].get(\"text\"), str):\n        node[\"inputs\"][\"text\"] = instruction\n        break\n\n# 3. Queue it and wait.\nprompt_id = requests.post(COMFY + \"/prompt\", json={\"prompt\": workflow}).json()[\"prompt_id\"]\nprint(\"Queued\", prompt_id)\nwhile True:\n    history = requests.get(COMFY + \"/history/\" + prompt_id).json()\n    if prompt_id in history:\n        break\n    time.sleep(1)\n\n# 4. Download every image the workflow saved.\nfor out in history[prompt_id][\"outputs\"].values():\n    for img in out.get(\"images\", []):\n        params = {\"filename\": img[\"filename\"], \"subfolder\": img[\"subfolder\"], \"type\": img[\"type\"]}\n        with open(\"restyled_\" + img[\"filename\"], \"wb\") as f:\n            f.write(requests.get(COMFY + \"/view\", params=params).content)\n        print(\"Saved restyled_\" + img[\"filename\"])\n"
+        }
+      },
+      "learn": [
+        {
+          "title": "ComfyUI",
+          "url": "https://github.com/Comfy-Org/ComfyUI",
+          "kind": "repo"
+        },
+        {
+          "title": "FLUX.2 klein 4B (fp8) model files",
+          "url": "https://huggingface.co/black-forest-labs/FLUX.2-klein-4b-fp8",
+          "kind": "model"
+        },
+        {
+          "title": "Real-ESRGAN for classic upscaling",
+          "url": "https://github.com/xinntao/Real-ESRGAN",
+          "kind": "repo"
+        }
+      ],
+      "related": [
+        "image-generation",
+        "remove-background",
+        "image-to-video"
+      ],
+      "demo": {}
+    },
+    {
+      "id": "meaning-search",
+      "hall": "language",
+      "title": "Search by meaning",
+      "engine": "tfjs",
+      "variant": "embed",
+      "runs": "browser",
+      "level": "download",
+      "tagline": "Finds the note you meant, even when you use none of the same words.",
+      "chore": "Finding an old note when you forget the wording",
+      "before": "5 min",
+      "after": "2 s",
+      "story": "Aisha keeps hundreds of short notes on her phone. She knows she wrote down when her passport runs out, but searching 'expiry' finds nothing because she wrote 'renew before the summer trip'. Searching by meaning puts that note at the top on the first try.",
+      "size": "About 23 MB model (8-bit), loads once",
+      "tech": "all-MiniLM-L6-v2 sentence embeddings, run by Transformers.js in the browser",
+      "privacy": "Your notes and searches are processed inside your browser tab, so nothing leaves your device.",
+      "steps": [
+        {
+          "t": "Turn each note into numbers",
+          "d": "The model reads each note and outputs one vector per word piece. Averaging them (mean pooling) gives one list of 384 numbers per note: its embedding."
+        },
+        {
+          "t": "Normalise the vectors",
+          "d": "Each vector is scaled to length 1, so comparing two of them only measures direction, which stands for meaning."
+        },
+        {
+          "t": "Embed the question",
+          "d": "Your search goes through the same model, landing near notes that say similar things in other words."
+        },
+        {
+          "t": "Rank by similarity",
+          "d": "A dot product between the question and every note gives a score from about -1 to 1. The highest scores come first."
+        },
+        {
+          "t": "Store, do not recompute",
+          "d": "Note vectors are worked out once and saved, so each search only embeds the short question."
+        }
+      ],
+      "uses": [
+        "Searching your own notes, bookmarks or recipes",
+        "'More like this' suggestions on a blog or shop",
+        "Grouping similar support questions together",
+        "Spotting duplicate tickets or posts before they pile up",
+        "The retrieval step behind a chatbot that answers from your documents"
+      ],
+      "tips": [
+        "It is weak at exact things: part numbers, names and codes. Combine it with keyword search (hybrid search).",
+        "all-MiniLM-L6-v2 was trained mostly on English. For other languages pick a multilingual embedding model.",
+        "Long texts get blurred into one vector. Cut documents into paragraphs before embedding them.",
+        "Scores are relative. 0.5 can be a good match in one collection and a poor one in another."
+      ],
+      "install": {
+        "where": "browser",
+        "hardware": "Any laptop or recent phone.",
+        "time": "5 min",
+        "steps": [
+          {
+            "t": "Save the starter below as search.html"
+          },
+          {
+            "t": "Serve the folder locally",
+            "code": "python -m http.server 8000"
+          },
+          {
+            "t": "Open http://localhost:8000/search.html and try your own questions"
+          },
+          {
+            "t": "The same model in Python, for bigger collections",
+            "code": "pip install sentence-transformers"
+          }
+        ],
+        "script": {
+          "file": "search.html",
+          "lang": "html",
+          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Search by meaning</title>\n<style>\n  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; }\n  li { margin: .4rem 0; } small { color: #666; }\n</style>\n</head>\n<body>\n<h1>Search by meaning</h1>\n<p><input id=\"q\" size=\"50\" value=\"when does my travel document run out?\"> <button id=\"go\" disabled>Search</button>\n<span id=\"status\">Loading the model...</span></p>\n<ol id=\"results\"></ol>\n<script type=\"module\">\nimport { pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.1';\n\nconst notes = [\n  'Passport expires in August, renew it before the summer trip',\n  'Boiler service booked with Fictive Heating for 3 April',\n  'Guest Wi-Fi password is on the fridge door',\n  'Dentist moved my check-up to Thursday at 10',\n  'Car insurance renews on 1 June, compare quotes first',\n  'Lent the big ladder to the neighbours at number 14',\n  'Recipe: lentil soup with smoked paprika and lemon',\n  'Bike lock code is the same as the shed',\n  'Library books due back on the 18th',\n  'Spare house key is with Aunt Rosa'\n];\nconst status = document.getElementById('status');\nconst embed = await pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2');\n// One vector of 384 numbers per note; normalised, so a dot product is the cosine similarity.\nconst noteVecs = (await embed(notes, { pooling: 'mean', normalize: true })).tolist();\nstatus.textContent = notes.length + ' notes ready.';\ndocument.getElementById('go').disabled = false;\n\nconst dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);\n\nasync function search() {\n  const query = document.getElementById('q').value;\n  const [qVec] = (await embed([query], { pooling: 'mean', normalize: true })).tolist();\n  const ranked = notes.map((text, i) => ({ text, score: dot(qVec, noteVecs[i]) }))\n                      .sort((a, b) => b.score - a.score).slice(0, 3);\n  const list = document.getElementById('results');\n  list.replaceChildren();\n  for (const r of ranked) {\n    const li = document.createElement('li');\n    li.innerHTML = r.text + ' <small>(' + r.score.toFixed(2) + ')</small>';\n    list.appendChild(li);\n  }\n}\ndocument.getElementById('go').addEventListener('click', search);\ndocument.getElementById('q').addEventListener('keydown', e => { if (e.key === 'Enter') search(); });\n</script>\n</body>\n</html>"
+        }
+      },
+      "learn": [
+        {
+          "title": "all-MiniLM-L6-v2 model card",
+          "url": "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2",
+          "kind": "model"
+        },
+        {
+          "title": "Sentence-BERT (paper)",
+          "url": "https://arxiv.org/abs/1908.10084",
+          "kind": "paper"
+        },
+        {
+          "title": "Sentence Transformers documentation",
+          "url": "https://www.sbert.net",
+          "kind": "docs"
+        }
+      ],
+      "aiexpert": {
+        "title": "Hybrid search",
+        "url": "https://aiexpert.yourupskill.com/#module/rag-hybrid"
+      },
+      "related": [
+        "hybrid-search",
+        "inbox-sorter",
+        "chunking",
+        "rag-citations"
+      ],
+      "demo": {}
+    },
+    {
+      "id": "review-triage",
+      "hall": "language",
+      "title": "Sort reviews by mood",
+      "engine": "tfjs",
+      "variant": "sentiment",
+      "runs": "browser",
+      "level": "download",
+      "tagline": "Puts the angriest reviews at the top, so they get a reply first.",
+      "chore": "Reading every review to find the unhappy ones",
+      "before": "20 min",
+      "after": "10 s",
+      "story": "Every Monday, Marco reads the weekend's reviews for his small restaurant. Most are kind, but last month he missed a furious one for four days. Now he pastes them all in, the unhappy ones rise to the top, and he answers those before lunch service.",
+      "size": "About 70 MB model (8-bit), loads once",
+      "tech": "DistilBERT fine-tuned on SST-2, run by Transformers.js in the browser",
+      "privacy": "The reviews are processed inside your browser tab, so nothing leaves your device.",
+      "steps": [
+        {
+          "t": "Split into word pieces",
+          "d": "Each review is lower-cased and cut into word pieces the model knows, up to 512 pieces per review."
+        },
+        {
+          "t": "Read in context",
+          "d": "DistilBERT, a smaller and faster copy of BERT, reads all the pieces at once so 'not good' and 'good' come out differently."
+        },
+        {
+          "t": "Score positive or negative",
+          "d": "A small classifier on top was trained on movie review sentences (the SST-2 set) and outputs a probability for POSITIVE and for NEGATIVE."
+        },
+        {
+          "t": "Sort",
+          "d": "Reviews are sorted by their negative probability, so the ones most likely to be complaints come first."
+        }
+      ],
+      "uses": [
+        "Flagging unhappy support emails for a faster reply",
+        "Tracking the mood of feedback week by week",
+        "Finding the complaints in a pile of survey answers",
+        "Checking the tone of a reply before you send it"
+      ],
+      "tips": [
+        "Only two moods: positive or negative. Mixed reviews ('cold soup, great dessert') get forced into one.",
+        "English only, and it learned from movie reviews. Sarcasm and domain words like 'sick' or 'killer' fool it.",
+        "Scores near 99% are common even when it is wrong. Treat them as a ranking, not a certainty.",
+        "For reasons, not just mood, ask a language model to list what the reviewer liked and disliked."
+      ],
+      "install": {
+        "where": "browser",
+        "hardware": "Any laptop or recent phone.",
+        "time": "5 min",
+        "steps": [
+          {
+            "t": "Save the starter below as reviews.html"
+          },
+          {
+            "t": "Serve the folder locally",
+            "code": "python -m http.server 8000"
+          },
+          {
+            "t": "Open http://localhost:8000/reviews.html, paste reviews one per line, press Sort"
+          },
+          {
+            "t": "The same model in Python",
+            "code": "pip install transformers torch"
+          }
+        ],
+        "script": {
+          "file": "reviews.html",
+          "lang": "html",
+          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Sort reviews by mood</title>\n<style>\n  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; }\n  textarea { width: 100%; height: 10rem; }\n  .neg { border-left: 4px solid #c0392b; } .pos { border-left: 4px solid #2e8b57; }\n  li { list-style: none; padding: .3rem .6rem; margin: .3rem 0; background: #f6f6f6; }\n</style>\n</head>\n<body>\n<h1>Sort reviews by mood</h1>\n<p>One review per line:</p>\n<textarea id=\"reviews\">Lovely staff and the room was spotless.\nWaited 40 minutes for a table and nobody said sorry.\nThe soup was cold but the dessert saved the evening.\nWill never order delivery from here again.\nGreat value, we will be back next month.</textarea>\n<p><button id=\"go\">Sort them</button> <span id=\"status\"></span></p>\n<ul id=\"out\"></ul>\n<script type=\"module\">\nimport { pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.1';\n\nlet classify = null;\ndocument.getElementById('go').addEventListener('click', async () => {\n  const status = document.getElementById('status');\n  if (!classify) {\n    status.textContent = 'Downloading the model (once)...';\n    classify = await pipeline('sentiment-analysis', 'Xenova/distilbert-base-uncased-finetuned-sst-2-english');\n  }\n  const lines = document.getElementById('reviews').value.split('\\n').map(s => s.trim()).filter(Boolean);\n  const results = await classify(lines);          // [{label: 'POSITIVE' | 'NEGATIVE', score}]\n  const rows = lines.map((text, i) => {\n    const r = results[i];\n    const negative = r.label === 'NEGATIVE' ? r.score : 1 - r.score;\n    return { text, negative };\n  }).sort((a, b) => b.negative - a.negative);    // most upset customers first\n  const out = document.getElementById('out');\n  out.replaceChildren();\n  for (const row of rows) {\n    const li = document.createElement('li');\n    li.className = row.negative > 0.5 ? 'neg' : 'pos';\n    li.textContent = Math.round(row.negative * 100) + '% negative: ' + row.text;\n    out.appendChild(li);\n  }\n  status.textContent = rows.filter(r => r.negative > 0.5).length + ' need a reply first.';\n});\n</script>\n</body>\n</html>"
+        }
+      },
+      "learn": [
+        {
+          "title": "DistilBERT (paper)",
+          "url": "https://arxiv.org/abs/1910.01108",
+          "kind": "paper"
+        },
+        {
+          "title": "distilbert-base-uncased-finetuned-sst-2-english",
+          "url": "https://huggingface.co/distilbert/distilbert-base-uncased-finetuned-sst-2-english",
+          "kind": "model"
+        },
+        {
+          "title": "Transformers.js documentation",
+          "url": "https://huggingface.co/docs/transformers.js",
+          "kind": "docs"
+        }
+      ],
+      "aiexpert": {
+        "title": "Synthetic data and distillation",
+        "url": "https://aiexpert.yourupskill.com/#module/adt-synthetic"
+      },
+      "related": [
+        "inbox-sorter",
+        "reply-drafter",
+        "summarise"
+      ],
+      "demo": {}
+    },
+    {
+      "id": "inbox-sorter",
+      "hall": "language",
+      "title": "Sort the inbox without rules",
+      "engine": "tfjs",
+      "variant": "zeroshot",
+      "runs": "browser",
+      "level": "download",
+      "tagline": "Describe your folders in plain words and each email finds its own way there.",
+      "chore": "Filing emails into folders",
+      "before": "15 min a day",
+      "after": "seconds",
+      "story": "Joanna's inbox mixes school notices, bills, trip bookings and newsletters. Mail rules kept breaking whenever a sender changed address. Now each folder has a one-line description, and new emails go to the closest one. The odd few that match nothing well land in 'Not sure' for her to check.",
+      "size": "About 23 MB model (8-bit), loads once",
+      "tech": "all-MiniLM-L6-v2 embeddings compared with folder descriptions, Transformers.js",
+      "privacy": "The emails are processed inside your browser tab, so nothing leaves your device.",
+      "steps": [
+        {
+          "t": "Describe each folder",
+          "d": "You write one plain sentence per folder, such as 'flights, trains, hotel bookings and trip plans'. No keywords, rules or training examples."
+        },
+        {
+          "t": "Embed the descriptions",
+          "d": "A small sentence embedding model turns each description into 384 numbers that capture its meaning."
+        },
+        {
+          "t": "Embed each email",
+          "d": "The subject and first lines of each email go through the same model, so emails and folders share one space."
+        },
+        {
+          "t": "Pick the closest folder",
+          "d": "The email goes to the folder whose description is most similar. If even the best score is low, it goes to 'Not sure'."
+        }
+      ],
+      "uses": [
+        "Routing support messages to the right team",
+        "Tagging saved articles by topic",
+        "Sorting survey answers into themes you name",
+        "Sending form submissions to the right person"
+      ],
+      "tips": [
+        "Descriptions matter more than names. 'Bills' alone works worse than a sentence listing what bills look like.",
+        "Two folders with overlapping descriptions will fight. Keep them clearly different.",
+        "The 'Not sure' threshold needs tuning on your own mail. Start around 0.2 to 0.3 and adjust.",
+        "It reads meaning, not senders. A real rule (all mail from your bank goes to Bills) is still more reliable."
+      ],
+      "install": {
+        "where": "browser",
+        "hardware": "Any laptop or recent phone.",
+        "time": "5 min",
+        "steps": [
+          {
+            "t": "Save the starter below as inbox.html and edit the folders and emails"
+          },
+          {
+            "t": "Serve the folder locally",
+            "code": "python -m http.server 8000"
+          },
+          {
+            "t": "Open http://localhost:8000/inbox.html"
+          }
+        ],
+        "script": {
+          "file": "inbox.html",
+          "lang": "html",
+          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Sort the inbox without rules</title>\n<style>\n  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; }\n  td { padding: .3rem .6rem; border-bottom: 1px solid #ddd; vertical-align: top; }\n</style>\n</head>\n<body>\n<h1>Sort the inbox without rules</h1>\n<p id=\"status\">Loading the model...</p>\n<table id=\"out\"></table>\n<script type=\"module\">\nimport { pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.1';\n\n// Folders are described in plain words. Change these to fit your own inbox.\nconst folders = {\n  'Bills': 'an invoice, a bill, a payment due or a receipt for money paid',\n  'Travel': 'flights, trains, hotel bookings, boarding passes and trip plans',\n  'School': 'messages from a school or teacher about children, homework or events',\n  'Newsletters': 'marketing emails, sales, offers and weekly newsletters',\n  'Friends': 'personal messages from friends and family making plans'\n};\nconst emails = [\n  'Your electricity statement for March is ready. Amount due: 64.20 by 15 April.',\n  'Booking confirmed: Riga to Montreal, seat 23C, check in opens 24 hours before.',\n  'Reminder from Ms Okafor: the Year 4 museum trip needs a signed form by Friday.',\n  'Flash sale! 30% off all garden furniture this weekend only.',\n  'Are you free for a barbecue on Saturday? Bring the kids!'\n];\n\nconst embed = await pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2');\nconst opts = { pooling: 'mean', normalize: true };\nconst names = Object.keys(folders);\nconst folderVecs = (await embed(Object.values(folders), opts)).tolist();\nconst emailVecs = (await embed(emails, opts)).tolist();\nconst dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);\n\nconst table = document.getElementById('out');\nemails.forEach((text, i) => {\n  const scores = folderVecs.map(v => dot(emailVecs[i], v));\n  const best = scores.indexOf(Math.max(...scores));\n  const folder = scores[best] < 0.2 ? 'Not sure' : names[best];  // too far from every folder\n  const row = table.insertRow();\n  row.insertCell().textContent = folder;\n  row.insertCell().textContent = scores[best].toFixed(2);\n  row.insertCell().textContent = text;\n});\ndocument.getElementById('status').textContent = 'Sorted ' + emails.length + ' emails with no rules and no training.';\n</script>\n</body>\n</html>"
+        }
+      },
+      "learn": [
+        {
+          "title": "all-MiniLM-L6-v2 model card",
+          "url": "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2",
+          "kind": "model"
+        },
+        {
+          "title": "Sentence Transformers documentation",
+          "url": "https://www.sbert.net",
+          "kind": "docs"
+        }
+      ],
+      "aiexpert": {
+        "title": "Choosing and routing models",
+        "url": "https://aiexpert.yourupskill.com/#module/core-models"
+      },
+      "related": [
+        "meaning-search",
+        "photo-sorter",
+        "review-triage",
+        "reply-drafter"
+      ],
+      "demo": {}
+    },
+    {
+      "id": "language-detect",
+      "hall": "language",
+      "title": "Which language is this?",
+      "engine": "lab",
+      "variant": "langid",
+      "runs": "browser",
+      "level": "ready",
+      "tagline": "Names the language of a message from a single sentence.",
+      "chore": "Working out which language a message is in",
+      "before": "2 min",
+      "after": "instant",
+      "story": "A small guesthouse gets booking requests in six languages. Before a reply goes out, Elena needs to know which language to answer in and which translator to open. The detector names it the moment she pastes the message, even for Latvian and Lithuanian, which she cannot tell apart.",
+      "size": "nothing (the demo is a few KB of letter statistics)",
+      "tech": "Character trigram profiles in plain JavaScript, plus Chrome's LanguageDetector API",
+      "privacy": "The text is checked inside your browser tab, so nothing leaves your device.",
+      "steps": [
+        {
+          "t": "Cut the text into trigrams",
+          "d": "The text is lower-cased and cut into overlapping groups of three characters: 'the cat' gives 'the', 'he ', 'e c' and so on."
+        },
+        {
+          "t": "Compare with language profiles",
+          "d": "Each language has a profile of its most common trigrams, counted from real text. 'ij ' suggests Dutch, 'ļļ' or 'ā' point towards Latvian."
+        },
+        {
+          "t": "Score every language",
+          "d": "The detector counts how well the text's trigrams match each profile and turns the counts into scores."
+        },
+        {
+          "t": "Ask Chrome too",
+          "d": "Where the browser has it (desktop Chrome 138 and later), the built-in LanguageDetector API gives its own guess and confidence, using a model Chrome downloads once."
+        },
+        {
+          "t": "Say how sure it is",
+          "d": "The top language is shown with its score. If two languages are close, both are shown instead of pretending to know."
+        }
+      ],
+      "uses": [
+        "Choosing the reply language for a customer message",
+        "Routing support tickets to the right team",
+        "Picking the right speech or OCR language model",
+        "Filtering a dataset down to one language"
+      ],
+      "tips": [
+        "One or two words are not enough. 'ok', 'hotel' and names look the same in many languages.",
+        "Close relatives get mixed up: Danish and Norwegian, Spanish and Galician, Serbian and Croatian.",
+        "Mixed-language messages get one label. Check sentence by sentence if that matters.",
+        "Chrome's built-in API is desktop Chrome only, so always keep a fallback like the trigram detector."
+      ],
+      "install": {
+        "where": "python",
+        "hardware": "Any computer.",
+        "time": "2 min",
+        "steps": [
+          {
+            "t": "Install Lingua, an accurate detector for 75 languages that works offline",
+            "code": "pip install lingua-language-detector"
+          },
+          {
+            "t": "Save the starter below and run it",
+            "code": "python which_language.py \"Kur ir tuvākā dzelzceļa stacija?\""
+          },
+          {
+            "t": "Alternative: fastText's lid.176 model knows 176 languages (.ftz file under 1 MB)",
+            "code": "pip install fasttext-wheel\ncurl -O https://dl.fbaipublicfiles.com/fasttext/supervised-models/lid.176.ftz"
+          },
+          {
+            "t": "In the browser: Chrome 138+ desktop has LanguageDetector.create() built in"
+          }
+        ],
+        "script": {
+          "file": "which_language.py",
+          "lang": "python",
+          "code": "\"\"\"Which language is this? pip install lingua-language-detector\nUsage: python which_language.py \"Labdien, kā jums klājas?\" \"\"\"\nimport sys\n\nfrom lingua import LanguageDetectorBuilder\n\n# All 75 languages Lingua knows. For speed and accuracy, list only the ones you expect, e.g.\n# LanguageDetectorBuilder.from_languages(Language.ENGLISH, Language.FRENCH, Language.LATVIAN)\ndetector = (\n    LanguageDetectorBuilder.from_all_languages()\n    .with_preloaded_language_models()\n    .build()\n)\n\nsamples = sys.argv[1:] or [\n    \"Where is the nearest train station?\",\n    \"Où se trouve la gare la plus proche ?\",\n    \"¿Dónde está la estación de tren más cercana?\",\n    \"Kur ir tuvākā dzelzceļa stacija?\",\n    \"Wo ist der nächste Bahnhof?\",\n    \"ok\",\n]\n\nfor text in samples:\n    language = detector.detect_language_of(text)\n    if language is None:\n        print(f\"{text!r}: not sure\")\n        continue\n    top = detector.compute_language_confidence_values(text)[:3]\n    others = \", \".join(f\"{c.language.name.title()} {c.value:.2f}\" for c in top)\n    print(f\"{text!r}: {language.name.title()} ({language.iso_code_639_1.name.lower()})  [{others}]\")\n"
+        }
+      },
+      "learn": [
+        {
+          "title": "Lingua for Python",
+          "url": "https://github.com/pemistahl/lingua-py",
+          "kind": "repo"
+        },
+        {
+          "title": "fastText language identification",
+          "url": "https://fasttext.cc/docs/en/language-identification.html",
+          "kind": "docs"
+        },
+        {
+          "title": "Chrome built-in AI APIs",
+          "url": "https://developer.chrome.com/docs/ai/built-in-apis",
+          "kind": "docs"
+        }
+      ],
+      "related": [
+        "translate",
+        "browser-check",
+        "live-captions"
+      ],
+      "demo": {}
+    },
+    {
+      "id": "translate",
+      "hall": "language",
+      "title": "Translate a message",
+      "engine": "llm",
+      "variant": "translate",
+      "runs": "cloud",
+      "level": "ready",
+      "tagline": "Translates a message into the language you pick, keeping its tone and idioms.",
+      "chore": "Replying to a message in a language you do not speak",
+      "before": "15 min",
+      "after": "10 s",
+      "story": "Lucía moved to Riga and the notice on her building door is in Latvian. She pastes it in, picks English, and learns the water is off on Thursday. When her Spanish friends' group chat fills with slang, she uses the same page the other way round to answer her new French colleague.",
+      "size": "nothing",
+      "tech": "Claude (Anthropic) through the Messages API, JSON output",
+      "privacy": "The text is sent to Anthropic with your own API key; the sample runs on this page send nothing.",
+      "steps": [
+        {
+          "t": "Name the target",
+          "d": "The first line says which language you want. The model works out the source language itself, so you can paste anything."
+        },
+        {
+          "t": "Translate for meaning",
+          "d": "The system prompt asks for meaning and tone, not word for word: idioms become natural local ones, while names, numbers and dates stay exactly as written."
+        },
+        {
+          "t": "Explain the choices",
+          "d": "Notes point out slang, idioms and choices like formal or informal address, so you know what was adapted."
+        },
+        {
+          "t": "Fill a fixed shape",
+          "d": "A JSON schema returns source language, target language, translation and notes as separate fields the page can show."
+        }
+      ],
+      "uses": [
+        "Reading notices and letters from a landlord or school abroad",
+        "Answering customers in their own language",
+        "Checking a translation someone else made",
+        "Understanding a group chat full of slang"
+      ],
+      "tips": [
+        "Free and private option: desktop Chrome 138+ has a built-in Translator API that runs on your device, with simpler output.",
+        "For legal, medical or official documents, use a certified human translator. Errors there have consequences.",
+        "Less common languages and dialects get less accurate. Ask a native speaker before anything important.",
+        "Personal messages go to the API provider. Hide names and numbers first if that matters (see Hide personal details)."
+      ],
+      "install": {
+        "where": "python",
+        "hardware": "Any computer; the model runs on Anthropic's servers.",
+        "time": "5 min",
+        "steps": [
+          {
+            "t": "Install the Anthropic Python package",
+            "code": "pip install anthropic"
+          },
+          {
+            "t": "Set your API key (PowerShell: $env:ANTHROPIC_API_KEY = \"sk-ant-...\")",
+            "code": "export ANTHROPIC_API_KEY=sk-ant-..."
+          },
+          {
+            "t": "Write the message in a file, first line 'Target: French', then run the starter",
+            "code": "python translate.py message.txt"
+          },
+          {
+            "t": "Free in-browser option, desktop Chrome 138+: Translator.create(), translate()"
+          }
+        ],
+        "script": {
+          "file": "translate.py",
+          "lang": "python",
+          "code": "\"\"\"Translate a message with Claude. The first line of the input is 'Target: <language>'.\npip install anthropic; set ANTHROPIC_API_KEY.\nUsage: python translate.py input.txt   (or pipe text in)\"\"\"\nimport json\nimport sys\n\nimport anthropic\n\nSYSTEM = \"You translate short messages. The first line of the input says 'Target: <language>'; translate everything after that line into the target language. Detect the source language yourself and name both languages in English. Keep the meaning, tone and level of formality, replace idioms with natural equivalents instead of translating them word for word, and keep names, numbers, dates and addresses unchanged. Use notes for anything the reader should know, such as slang, idioms or a choice of formal or informal address, and give an empty list if there is nothing. Reply only with JSON that follows the given schema.\"\n\nSCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\n        \"source_language\": {\"type\": \"string\"},\n        \"target_language\": {\"type\": \"string\"},\n        \"translation\": {\"type\": \"string\"},\n        \"notes\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}\n    },\n    \"required\": [\"source_language\", \"target_language\", \"translation\", \"notes\"],\n    \"additionalProperties\": False,\n}\n\ntext = open(sys.argv[1], encoding=\"utf-8\").read() if len(sys.argv) > 1 else sys.stdin.read()\n\nclient = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY\nresponse = client.messages.create(\n    model=\"claude-opus-5-5\",\n    max_tokens=4000,\n    system=SYSTEM,\n    output_config={\"format\": {\"type\": \"json_schema\", \"schema\": SCHEMA}},\n    messages=[{\"role\": \"user\", \"content\": text}],\n)\nif response.stop_reason == \"refusal\":\n    sys.exit(\"The model declined this text.\")\nresult = json.loads(next(b.text for b in response.content if b.type == \"text\"))\nprint(result[\"source_language\"], \"->\", result[\"target_language\"])\nprint()\nprint(result[\"translation\"])\nfor note in result[\"notes\"]:\n    print(\"Note:\", note)\n"
+        }
+      },
+      "learn": [
+        {
+          "title": "Chrome Translator API",
+          "url": "https://developer.chrome.com/docs/ai/translator-api",
+          "kind": "docs"
+        },
+        {
+          "title": "Claude structured outputs",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+          "kind": "docs"
+        }
+      ],
+      "aiexpert": {
+        "title": "Non-determinism and structured output",
+        "url": "https://aiexpert.yourupskill.com/#module/core-output"
+      },
+      "related": [
+        "language-detect",
+        "summarise",
+        "reply-drafter",
+        "redact"
+      ],
+      "demo": {
+        "input_label": "First line 'Target: <language>', then the message",
+        "system": "You translate short messages. The first line of the input says 'Target: <language>'; translate everything after that line into the target language. Detect the source language yourself and name both languages in English. Keep the meaning, tone and level of formality, replace idioms with natural equivalents instead of translating them word for word, and keep names, numbers, dates and addresses unchanged. Use notes for anything the reader should know, such as slang, idioms or a choice of formal or informal address, and give an empty list if there is nothing. Reply only with JSON that follows the given schema.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "source_language": {
+              "type": "string"
+            },
+            "target_language": {
+              "type": "string"
+            },
+            "translation": {
+              "type": "string"
+            },
+            "notes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "source_language",
+            "target_language",
+            "translation",
+            "notes"
+          ],
+          "additionalProperties": false
+        },
+        "samples": [
+          {
+            "label": "Latvian notice to English",
+            "input": "Target: English\nLabdien, kaimiņi! Ceturtdien, 14. martā, no plkst. 9.00 līdz 15.00 mājā nebūs aukstā un karstā ūdens, jo pagrabā tiks mainīti stāvvadi. Lūdzu, iepriekš sagatavojiet ūdeni dzeršanai un ēdiena gatavošanai. Ja kādam vajadzīga palīdzība ar ūdens nešanu, zvaniet man pa tālruni +371 2000 0142. Paldies par sapratni! Mājas apsaimniekotāja Inese, Fiktīvā iela 12",
+            "output": {
+              "source_language": "Latvian",
+              "target_language": "English",
+              "translation": "Hello, neighbours! On Thursday 14 March, from 9.00 to 15.00, there will be no cold or hot water in the building, because the risers in the basement are being replaced. Please set aside water for drinking and cooking in advance. If anyone needs help carrying water, call me on +371 2000 0142. Thank you for your understanding! Inese, building manager, Fiktīvā iela 12",
+              "notes": [
+                "'Stāvvadi' are risers: the vertical pipes that carry water up through the building.",
+                "'Labdien' is a neutral greeting used at any time of day, so 'Hello' fits better than 'Good afternoon'.",
+                "The address is kept in Latvian, as it is a street name."
+              ]
+            }
+          },
+          {
+            "label": "Messy Spanish chat",
+            "input": "Target: English\noye q tal!! mañana no puedo ir a la quedada del parque, se me ha liado el curro y salgo tardísimo :( pero el sábado sí q me apunto fijo. llevo yo la tortilla y unas birras? x cierto dile a Nacho q me devuelva el cargador, q se lo llevó hace 2 semanas jaja. y si veis q llueve lo movemos a mi casa, q tengo sitio de sobra. besos!!",
+            "output": {
+              "source_language": "Spanish (informal, from Spain)",
+              "target_language": "English",
+              "translation": "Hey, how's it going!! I can't make the meet-up at the park tomorrow, work has got crazy and I'm finishing really late :( but I'm definitely in for Saturday. Shall I bring the tortilla and a few beers? By the way, tell Nacho to give me my charger back, he took it 2 weeks ago haha. And if it looks like rain, we'll move it to my place, I've got loads of room. Love!!",
+              "notes": [
+                "Casual Spain Spanish: 'curro' means work, 'birras' means beers and 'quedada' means a meet-up.",
+                "'Tortilla' here is the Spanish potato omelette, so it is left as it is.",
+                "'q' and 'x' are texting shortcuts for 'que' and 'por'; 'besos' (kisses) is a friendly sign-off, given as 'Love'."
+              ]
+            }
+          },
+          {
+            "label": "English idioms to French",
+            "input": "Target: French\nHi Claire, quick one before Friday. The client loved the draft, but they want us to pull out all the stops for the launch, so I'm afraid the weekend is off the table. I know it's a big ask. Lunch on Monday is on me, and if it rains cats and dogs again we'll order in. Also, could you touch base with Northwind Cafe about the catering? They were a bit up in the air last time. Break a leg at the presentation tomorrow! Tom",
+            "output": {
+              "source_language": "English",
+              "target_language": "French",
+              "translation": "Salut Claire, un petit mot avant vendredi. Le client a adoré le brouillon, mais il veut qu'on mette le paquet pour le lancement, alors j'ai bien peur que le week-end tombe à l'eau. Je sais que je t'en demande beaucoup. Lundi, le déjeuner, c'est moi qui invite, et s'il pleut encore des cordes, on se fera livrer. Est-ce que tu pourrais aussi reprendre contact avec Northwind Cafe pour le traiteur ? La dernière fois, ils n'avaient encore rien décidé. Merde pour ta présentation demain ! Tom",
+              "notes": [
+                "Idioms were swapped for French ones: 'pull out all the stops' became 'mettre le paquet', 'rains cats and dogs' became 'pleuvoir des cordes'.",
+                "'Break a leg' became 'Merde', the usual French way to wish luck before a performance. Use 'Bonne chance' if that feels too familiar.",
+                "Used 'tu' because the message is informal between colleagues. Switch to 'vous' for a client or a manager you do not know well."
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "summarise",
+      "hall": "language",
+      "title": "The short version",
+      "engine": "llm",
+      "variant": "summarise",
+      "runs": "cloud",
+      "level": "ready",
+      "tagline": "Turns a long text into a headline, a few key points and the dates you must not miss.",
+      "chore": "Reading long emails and newsletters to find what matters",
+      "before": "10 min",
+      "after": "15 s",
+      "story": "Every Friday, Kwame gets a two-page school newsletter, a building committee email and a dozen product reviews he meant to read. He pastes each into the page and gets the headline and the deadlines first. The trip payment due next Friday goes straight into his calendar.",
+      "size": "nothing",
+      "tech": "Claude (Anthropic) through the Messages API, JSON output",
+      "privacy": "The text is sent to Anthropic with your own API key; the sample runs on this page send nothing.",
+      "steps": [
+        {
+          "t": "Read the whole text",
+          "d": "The full text goes to the model in one request. Modern models read tens of thousands of words at once, so there is no need to cut it up."
+        },
+        {
+          "t": "Stay grounded",
+          "d": "The system prompt forbids adding facts, advice or dates that are not in the text, and asks it to keep the writer's own caveats."
+        },
+        {
+          "t": "Pull out the deadlines",
+          "d": "Actions and dates go in their own list, with the date exactly as written, so nothing is lost in the summary."
+        },
+        {
+          "t": "Fill a fixed shape",
+          "d": "A JSON schema returns headline, summary, key points and deadlines as separate fields the page can lay out."
+        }
+      ],
+      "uses": [
+        "School and club newsletters",
+        "Long email threads you were copied into",
+        "Terms and conditions before you sign up",
+        "Piles of product reviews before you buy",
+        "Meeting minutes for people who missed the meeting"
+      ],
+      "tips": [
+        "Free and private option: desktop Chrome 138+ has a built-in Summarizer API that runs on your device.",
+        "Summaries drop detail by design. Read the original for anything legal, medical or financial.",
+        "Models can still miss a date buried in a long text. Check the deadlines list against the original.",
+        "Cost grows with length: a 50-page document costs far more to summarise than an email."
+      ],
+      "install": {
+        "where": "python",
+        "hardware": "Any computer; the model runs on Anthropic's servers.",
+        "time": "5 min",
+        "steps": [
+          {
+            "t": "Install the Anthropic Python package",
+            "code": "pip install anthropic"
+          },
+          {
+            "t": "Set your API key (PowerShell: $env:ANTHROPIC_API_KEY = \"sk-ant-...\")",
+            "code": "export ANTHROPIC_API_KEY=sk-ant-..."
+          },
+          {
+            "t": "Save the text in a file and run the starter",
+            "code": "python summarise.py newsletter.txt"
+          },
+          {
+            "t": "Free in-browser option, desktop Chrome 138+: Summarizer.create(), summarize()"
+          }
+        ],
+        "script": {
+          "file": "summarise.py",
+          "lang": "python",
+          "code": "\"\"\"The short version: summarise a long text with Claude.\npip install anthropic; set ANTHROPIC_API_KEY.\nUsage: python summarise.py input.txt   (or pipe text in)\"\"\"\nimport json\nimport sys\n\nimport anthropic\n\nSYSTEM = \"You summarise text for a busy reader in plain British English. Use only facts stated in the text: never add advice, facts or dates that are not there, and keep the writer's own caveats. Write a one-sentence headline, a summary of 2 to 4 sentences, up to 5 key points that the summary does not already cover, and every action, date or deadline the reader must not miss, with the date exactly as written. Give an empty deadlines list if there are none. Reply only with JSON that follows the given schema.\"\n\nSCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\n        \"headline\": {\"type\": \"string\"},\n        \"summary\": {\"type\": \"string\"},\n        \"key_points\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}},\n        \"deadlines\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"what\": {\"type\": \"string\"}, \"when\": {\"type\": \"string\"}}, \"required\": [\"what\", \"when\"], \"additionalProperties\": False}}\n    },\n    \"required\": [\"headline\", \"summary\", \"key_points\", \"deadlines\"],\n    \"additionalProperties\": False,\n}\n\ntext = open(sys.argv[1], encoding=\"utf-8\").read() if len(sys.argv) > 1 else sys.stdin.read()\n\nclient = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY\nresponse = client.messages.create(\n    model=\"claude-opus-5-5\",\n    max_tokens=4000,\n    system=SYSTEM,\n    output_config={\"format\": {\"type\": \"json_schema\", \"schema\": SCHEMA}},\n    messages=[{\"role\": \"user\", \"content\": text}],\n)\nif response.stop_reason == \"refusal\":\n    sys.exit(\"The model declined this text.\")\nresult = json.loads(next(b.text for b in response.content if b.type == \"text\"))\nprint(result[\"headline\"])\nprint()\nprint(result[\"summary\"])\nfor point in result[\"key_points\"]:\n    print(\" -\", point)\nfor d in result[\"deadlines\"]:\n    print(\"DUE\", d[\"when\"] + \":\", d[\"what\"])\n"
+        }
+      },
+      "learn": [
+        {
+          "title": "Chrome Summarizer API",
+          "url": "https://developer.chrome.com/docs/ai/summarizer-api",
+          "kind": "docs"
+        },
+        {
+          "title": "Claude structured outputs",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+          "kind": "docs"
+        }
+      ],
+      "aiexpert": {
+        "title": "Tokens, context windows and cost",
+        "url": "https://aiexpert.yourupskill.com/#module/core-tokens"
+      },
+      "related": [
+        "meeting-actions",
+        "translate",
+        "token-costs"
+      ],
+      "demo": {
+        "input_label": "Paste a long text",
+        "system": "You summarise text for a busy reader in plain British English. Use only facts stated in the text: never add advice, facts or dates that are not there, and keep the writer's own caveats. Write a one-sentence headline, a summary of 2 to 4 sentences, up to 5 key points that the summary does not already cover, and every action, date or deadline the reader must not miss, with the date exactly as written. Give an empty deadlines list if there are none. Reply only with JSON that follows the given schema.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "headline": {
+              "type": "string"
+            },
+            "summary": {
+              "type": "string"
+            },
+            "key_points": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "deadlines": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "what": {
+                    "type": "string"
+                  },
+                  "when": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "what",
+                  "when"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "headline",
+            "summary",
+            "key_points",
+            "deadlines"
+          ],
+          "additionalProperties": false
+        },
+        "samples": [
+          {
+            "label": "School newsletter",
+            "input": "Dear families, what a busy half term it has been! Year 4 loved their trip to the science museum, and thank you to all the parents who helped with the bake sale, which raised £412 for new library books. A few reminders for the weeks ahead. The Year 5 residential trip to Fictive Woods runs from Wednesday 6 May to Friday 8 May; the final payment of £85 and the medical form are due by Friday 24 April. School photos are on Tuesday 21 April, so please send children in full uniform. From Monday 20 April, the school gate on Example Lane will open at 8.30 instead of 8.40, because of new staffing on the crossing. Finally, our summer fair needs volunteers: if you can help for an hour on Saturday 13 June, please reply to the office. Have a lovely weekend, Ms Okafor, Head Teacher, Northwind Primary",
+            "output": {
+              "headline": "Year 5 trip payment and medical form are due on 24 April, and the gate opens earlier from 20 April.",
+              "summary": "The head teacher thanks families for a busy half term, including a bake sale that raised £412 for library books. The newsletter then lists dates for the Year 5 residential trip, school photos, an earlier gate opening and the summer fair.",
+              "key_points": [
+                "The Year 5 residential trip to Fictive Woods runs from Wednesday 6 May to Friday 8 May.",
+                "From Monday 20 April the Example Lane gate opens at 8.30 instead of 8.40, because of new staffing on the crossing.",
+                "The summer fair on Saturday 13 June needs volunteers for an hour."
+              ],
+              "deadlines": [
+                {
+                  "what": "Final Year 5 trip payment of £85 and the medical form",
+                  "when": "Friday 24 April"
+                },
+                {
+                  "what": "Send children in full uniform for school photos",
+                  "when": "Tuesday 21 April"
+                },
+                {
+                  "what": "Reply to the office if you can volunteer at the summer fair",
+                  "when": "Before Saturday 13 June (no reply date given)"
+                }
+              ]
+            }
+          },
+          {
+            "label": "Rambling committee email",
+            "input": "Hi all, sorry for the long one, lots going on. So the lift. As some of you know it broke again last Tuesday and the engineer from Fictive Lifts came Thursday, they say the motor controller needs replacing and the part takes 3 to 4 weeks, so realistically we are looking at early next month, I'll confirm the exact date when I have it. In the meantime if anyone on floors 5 to 8 needs help with shopping, Dev in 6B kindly offered, just knock. Also, totally separate, the bike room: we are clearing it out on the 30th, anything without a name tag will go to the charity shop, so please tag your bike before then, tags are in the box by the post boxes. Oh and the AGM, it was going to be the 12th but the hall is booked so it moves to the 19th, same time 7pm, same place. Minutes from the last one are attached. Thanks for your patience everyone, Sam (building committee)",
+            "output": {
+              "headline": "The lift is out for about 3 to 4 more weeks, bikes need name tags before the 30th, and the AGM moves to the 19th.",
+              "summary": "The lift broke last Tuesday and needs a new motor controller; the part takes 3 to 4 weeks, so the repair is expected early next month, with the exact date to follow. Untagged bikes will be cleared from the bike room on the 30th, and the AGM has moved because the hall is booked.",
+              "key_points": [
+                "Dev in 6B has offered to help residents on floors 5 to 8 with shopping while the lift is out.",
+                "Name tags for bikes are in the box by the post boxes; untagged bikes go to the charity shop.",
+                "The AGM keeps the same time (7pm) and place; the last meeting's minutes are attached."
+              ],
+              "deadlines": [
+                {
+                  "what": "Put a name tag on your bike",
+                  "when": "Before the 30th"
+                },
+                {
+                  "what": "Annual general meeting",
+                  "when": "The 19th at 7pm (moved from the 12th)"
+                }
+              ]
+            }
+          },
+          {
+            "label": "Mixed product review",
+            "input": "I've had the Northwind Breeze 300 air purifier for two months, so here's an honest take. The good: it's genuinely quiet on the lowest setting, quiet enough to sleep next to, and the app is simple. My partner's hay fever seems better in the bedroom, though that could be the weather, so don't take that as proof. The bad: the auto mode is twitchy. Cooking anything sets it to maximum, which is loud, and it takes ages to settle back down. Replacement filters cost 49 dollars and the app says to change them every six months, which adds up. The light ring can't be fully switched off, only dimmed, which bugs me at night. Would I buy it again? Probably yes, at the sale price I paid, but not at full price. If you're sensitive to light at night, look elsewhere.",
+            "output": {
+              "headline": "Quiet and simple, but a jumpy auto mode, pricey filters and a light that never goes off: worth it on sale only.",
+              "summary": "After two months, the reviewer finds the purifier quiet on its lowest setting and its app simple. The downsides are an auto mode that jumps to a loud maximum when cooking, filters at 49 dollars every six months, and a light ring that can only be dimmed. They would buy it again at the sale price they paid, but not at full price.",
+              "key_points": [
+                "Quiet enough to sleep next to on the lowest setting.",
+                "The partner's hay fever seemed better, but the reviewer says this could be the weather and is not proof.",
+                "Auto mode is slow to settle back down after cooking.",
+                "Not recommended for people sensitive to light at night."
+              ],
+              "deadlines": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "redact",
+      "hall": "language",
+      "title": "Hide personal details",
+      "engine": "llm",
+      "variant": "redact",
+      "runs": "cloud",
+      "level": "ready",
+      "tagline": "Swaps names, emails, phone numbers, addresses and account numbers for placeholders.",
+      "chore": "Blanking out personal details before sharing a text",
+      "before": "10 min",
+      "after": "15 s",
+      "story": "Daniel wants to share a tricky customer email with his team and ask for advice, but it is full of the customer's details. He runs it through the page, checks the list of what was replaced, and posts a copy with [NAME] and [PHONE] where the details were.",
+      "size": "nothing",
+      "tech": "Claude (Anthropic) through the Messages API, JSON output",
+      "privacy": "The original text is sent to Anthropic with your own API key; the sample runs on this page send nothing.",
+      "steps": [
+        {
+          "t": "Define the five types",
+          "d": "The system prompt names exactly what to hide: names, emails, phone numbers, home addresses, and account-style numbers, each with its own placeholder."
+        },
+        {
+          "t": "Read for context",
+          "d": "Unlike a pattern search, the model can tell a person called Rose from a rose, and a home address from a street named in a meeting."
+        },
+        {
+          "t": "Replace and keep the rest",
+          "d": "Each detail becomes [NAME], [EMAIL], [PHONE], [ADDRESS] or [ACCOUNT]. Everything else, dates, amounts and wording, stays exactly as written."
+        },
+        {
+          "t": "Show what changed",
+          "d": "The output lists every replaced item with its type and a count, plus notes on judgement calls, so a person can check before sharing."
+        }
+      ],
+      "uses": [
+        "Sharing a customer email with colleagues for advice",
+        "Cleaning support tickets before using them as examples",
+        "Preparing documents for a public report",
+        "Removing details from notes before pasting them into another AI tool"
+      ],
+      "tips": [
+        "This sends the original to an API provider. For truly sensitive data, run a local tool such as Microsoft Presidio instead.",
+        "No redaction is perfect. Always read the result before sharing: a missed detail can still identify someone.",
+        "Context can identify people too ('the only nurse on the night shift'). Placeholders do not fix that.",
+        "Dates of birth and health details are not among the five types. The notes flag them, but remove them yourself."
+      ],
+      "install": {
+        "where": "python",
+        "hardware": "Any computer; the model runs on Anthropic's servers.",
+        "time": "5 min",
+        "steps": [
+          {
+            "t": "Install the Anthropic Python package",
+            "code": "pip install anthropic"
+          },
+          {
+            "t": "Set your API key (PowerShell: $env:ANTHROPIC_API_KEY = \"sk-ant-...\")",
+            "code": "export ANTHROPIC_API_KEY=sk-ant-..."
+          },
+          {
+            "t": "Save the text in a file and run the starter",
+            "code": "python redact.py email.txt"
+          },
+          {
+            "t": "Fully offline alternative: Microsoft Presidio with a spaCy model",
+            "code": "pip install presidio-analyzer presidio-anonymizer\npython -m spacy download en_core_web_lg"
+          }
+        ],
+        "script": {
+          "file": "redact.py",
+          "lang": "python",
+          "code": "\"\"\"Hide personal details with Claude before sharing a text.\npip install anthropic; set ANTHROPIC_API_KEY.\nUsage: python redact.py input.txt   (or pipe text in)\"\"\"\nimport json\nimport sys\n\nimport anthropic\n\nSYSTEM = \"You remove personal details from text before it is shared. Replace each person's name, nickname or initials with [NAME], email addresses with [EMAIL], phone numbers and extensions with [PHONE], home or postal addresses with [ADDRESS], and bank, card, account, customer, payroll or patient numbers with [ACCOUNT]. Keep everything else exactly as written, including dates, amounts, product names, job titles, place names, and the public contact details of organisations such as a main switchboard or a shared mailbox. List every replaced item in order with its type, give the count, and use notes to explain judgement calls or personal details that do not fit the five types. Reply only with JSON that follows the given schema.\"\n\nSCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\n        \"redacted_text\": {\"type\": \"string\"},\n        \"found\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"type\": {\"type\": \"string\", \"enum\": [\"NAME\", \"EMAIL\", \"PHONE\", \"ADDRESS\", \"ACCOUNT\"]}, \"text\": {\"type\": \"string\"}}, \"required\": [\"type\", \"text\"], \"additionalProperties\": False}},\n        \"count\": {\"type\": \"integer\"},\n        \"notes\": {\"type\": \"string\"}\n    },\n    \"required\": [\"redacted_text\", \"found\", \"count\", \"notes\"],\n    \"additionalProperties\": False,\n}\n\ntext = open(sys.argv[1], encoding=\"utf-8\").read() if len(sys.argv) > 1 else sys.stdin.read()\n\nclient = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY\nresponse = client.messages.create(\n    model=\"claude-opus-5-5\",\n    max_tokens=4000,\n    system=SYSTEM,\n    output_config={\"format\": {\"type\": \"json_schema\", \"schema\": SCHEMA}},\n    messages=[{\"role\": \"user\", \"content\": text}],\n)\nif response.stop_reason == \"refusal\":\n    sys.exit(\"The model declined this text.\")\nresult = json.loads(next(b.text for b in response.content if b.type == \"text\"))\nprint(result[\"redacted_text\"])\nprint()\nprint(result[\"count\"], \"items replaced:\")\nfor item in result[\"found\"]:\n    print(\" \", item[\"type\"], item[\"text\"])\nif result[\"notes\"]:\n    print(\"Notes:\", result[\"notes\"])\n"
+        }
+      },
+      "learn": [
+        {
+          "title": "Microsoft Presidio",
+          "url": "https://github.com/microsoft/presidio",
+          "kind": "repo"
+        },
+        {
+          "title": "Claude structured outputs",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+          "kind": "docs"
+        }
+      ],
+      "aiexpert": {
+        "title": "Privacy, governance and regulation",
+        "url": "https://aiexpert.yourupskill.com/#module/sec-govern"
+      },
+      "related": [
+        "injection-guard",
+        "form-filler",
+        "translate"
+      ],
+      "demo": {
+        "input_label": "Paste text with personal details",
+        "system": "You remove personal details from text before it is shared. Replace each person's name, nickname or initials with [NAME], email addresses with [EMAIL], phone numbers and extensions with [PHONE], home or postal addresses with [ADDRESS], and bank, card, account, customer, payroll or patient numbers with [ACCOUNT]. Keep everything else exactly as written, including dates, amounts, product names, job titles, place names, and the public contact details of organisations such as a main switchboard or a shared mailbox. List every replaced item in order with its type, give the count, and use notes to explain judgement calls or personal details that do not fit the five types. Reply only with JSON that follows the given schema.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "redacted_text": {
+              "type": "string"
+            },
+            "found": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "NAME",
+                      "EMAIL",
+                      "PHONE",
+                      "ADDRESS",
+                      "ACCOUNT"
+                    ]
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type",
+                  "text"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "count": {
+              "type": "integer"
+            },
+            "notes": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "redacted_text",
+            "found",
+            "count",
+            "notes"
+          ],
+          "additionalProperties": false
+        },
+        "samples": [
+          {
+            "label": "Customer email",
+            "input": "Hello, my name is Ana Silva and I'm writing about my broken kettle. I bought it on 3 March and it stopped working last week. My customer number is NW-448210. You can reach me at ana.silva@example.com or on +1 555 0142 during the day. Please send the replacement to 12 Rue Fictive, Apartment 4, Montreal. If you need to refund me instead, my bank account ends in 7731. Thanks, Ana",
+            "output": {
+              "redacted_text": "Hello, my name is [NAME] and I'm writing about my broken kettle. I bought it on 3 March and it stopped working last week. My customer number is [ACCOUNT]. You can reach me at [EMAIL] or on [PHONE] during the day. Please send the replacement to [ADDRESS]. If you need to refund me instead, my bank account ends in [ACCOUNT]. Thanks, [NAME]",
+              "found": [
+                {
+                  "type": "NAME",
+                  "text": "Ana Silva"
+                },
+                {
+                  "type": "ACCOUNT",
+                  "text": "NW-448210"
+                },
+                {
+                  "type": "EMAIL",
+                  "text": "ana.silva@example.com"
+                },
+                {
+                  "type": "PHONE",
+                  "text": "+1 555 0142"
+                },
+                {
+                  "type": "ADDRESS",
+                  "text": "12 Rue Fictive, Apartment 4, Montreal"
+                },
+                {
+                  "type": "ACCOUNT",
+                  "text": "7731"
+                },
+                {
+                  "type": "NAME",
+                  "text": "Ana"
+                }
+              ],
+              "count": 7,
+              "notes": "The last four digits of the bank account were replaced too, because together with the name they help identify the account."
+            }
+          },
+          {
+            "label": "Messy HR call notes",
+            "input": "notes from call w/ jordan baker re: sick leave. jb off since mon, doctor's note to follow. his manager is priya n. (ext 2231, or mobile 555-0187). send the forms to his home addr 48 example lane, flat 2, springfield, not the office. payroll ref for him is EMP-20931, his partner mia called too from mia.baker@example.org asking about the policy. told her we can only talk to jordan directly. follow up thursday. also remind facilities the 3rd floor printer is broken again",
+            "output": {
+              "redacted_text": "notes from call w/ [NAME] re: sick leave. [NAME] off since mon, doctor's note to follow. his manager is [NAME] (ext [PHONE], or mobile [PHONE]). send the forms to his home addr [ADDRESS], not the office. payroll ref for him is [ACCOUNT], his partner [NAME] called too from [EMAIL] asking about the policy. told her we can only talk to [NAME] directly. follow up thursday. also remind facilities the 3rd floor printer is broken again",
+              "found": [
+                {
+                  "type": "NAME",
+                  "text": "jordan baker"
+                },
+                {
+                  "type": "NAME",
+                  "text": "jb"
+                },
+                {
+                  "type": "NAME",
+                  "text": "priya n."
+                },
+                {
+                  "type": "PHONE",
+                  "text": "2231"
+                },
+                {
+                  "type": "PHONE",
+                  "text": "555-0187"
+                },
+                {
+                  "type": "ADDRESS",
+                  "text": "48 example lane, flat 2, springfield"
+                },
+                {
+                  "type": "ACCOUNT",
+                  "text": "EMP-20931"
+                },
+                {
+                  "type": "NAME",
+                  "text": "mia"
+                },
+                {
+                  "type": "EMAIL",
+                  "text": "mia.baker@example.org"
+                },
+                {
+                  "type": "NAME",
+                  "text": "jordan"
+                }
+              ],
+              "count": 10,
+              "notes": "The initials 'jb' were treated as a name. The note still says the employee is on sick leave, which is health information: consider removing it if the note is shared outside HR."
+            }
+          },
+          {
+            "label": "Tricky: places like names",
+            "input": "Meeting summary, 14 May. Dr Rose Patel from the Victoria Clinic presented the new booking rules. Patients will book through the clinic's main line, +1 555 0100, which is printed on every leaflet. Rose's direct number, +1 555 0163, is for staff only and should not go in the leaflet. The pilot starts at the Jordan Street site, then moves to Victoria Station's pop-up clinic in June. Contact for questions: bookings@example.com. Patient example used in the slides: Tom Reed, born 2 February 1987, patient number 943 476 5919, who missed two appointments in April.",
+            "output": {
+              "redacted_text": "Meeting summary, 14 May. Dr [NAME] from the Victoria Clinic presented the new booking rules. Patients will book through the clinic's main line, +1 555 0100, which is printed on every leaflet. [NAME]'s direct number, [PHONE], is for staff only and should not go in the leaflet. The pilot starts at the Jordan Street site, then moves to Victoria Station's pop-up clinic in June. Contact for questions: bookings@example.com. Patient example used in the slides: [NAME], born 2 February 1987, patient number [ACCOUNT], who missed two appointments in April.",
+              "found": [
+                {
+                  "type": "NAME",
+                  "text": "Rose Patel"
+                },
+                {
+                  "type": "NAME",
+                  "text": "Rose"
+                },
+                {
+                  "type": "PHONE",
+                  "text": "+1 555 0163"
+                },
+                {
+                  "type": "NAME",
+                  "text": "Tom Reed"
+                },
+                {
+                  "type": "ACCOUNT",
+                  "text": "943 476 5919"
+                }
+              ],
+              "count": 5,
+              "notes": "Kept the clinic's main line and the shared bookings mailbox, as they are public contact details, and kept Victoria Clinic, Jordan Street and Victoria Station, as they are places, not people. Tom Reed's date of birth is still in the text because it is not one of the five types; remove it by hand before the slides are shared."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "video-as-code",
+      "hall": "video",
+      "title": "A video written as data",
+      "engine": "lab",
+      "variant": "timeline",
+      "runs": "browser",
+      "level": "ready",
+      "tagline": "A language model writes the timeline as data and a renderer turns it into video.",
+      "chore": "Making a short promo or explainer video",
+      "before": "2 hours",
+      "after": "5 min",
+      "story": "Sofia runs a small bakery and wants a ten-second clip for opening week. She describes it in two sentences, a language model writes the scenes, words and timings as JSON, and the page plays it straight away. She changes one colour and one line by hand, then records it for her shop's page.",
+      "size": "nothing",
+      "tech": "JSON timeline drawn on a canvas, recorded with MediaRecorder; Remotion for real projects",
+      "privacy": "The live demo draws and records inside your browser tab, so nothing leaves your device.",
+      "steps": [
+        {
+          "t": "Describe the video",
+          "d": "You say what you want: three scenes, a shop name, an offer, a mood. A language model turns that into a JSON timeline."
+        },
+        {
+          "t": "One project file as data",
+          "d": "The timeline lists scenes with start time, duration, background, text and animation. Data with stable ids is easier to check and edit than free code."
+        },
+        {
+          "t": "Check before rendering",
+          "d": "Simple checks catch overlapping scenes, text too long for the frame or a scene shorter than reading time."
+        },
+        {
+          "t": "Draw every frame",
+          "d": "For each moment t, the renderer finds the active scene and draws it: colour, text, fade and movement worked out from t."
+        },
+        {
+          "t": "Record or render",
+          "d": "In the browser, MediaRecorder captures the canvas as it plays. Tools like Remotion render frame by frame with headless Chrome into an MP4."
+        }
+      ],
+      "uses": [
+        "Opening-hours or offer clips for a shop's social pages",
+        "The same video in five languages from one template",
+        "Weekly stats or sports results turned into a short video",
+        "Explainer animations for a lesson or a product feature",
+        "Personalised thank-you videos with each customer's first name"
+      ],
+      "tips": [
+        "Language models cannot see motion. Check stills or a contact sheet of frames; do not trust 'it looks good' from the model.",
+        "MediaRecorder records in real time, so a 30-second video takes 30 seconds, and it usually saves WebM rather than MP4.",
+        "Remotion is free for individuals and small teams, but companies above 3 people need a paid licence.",
+        "MoviePy 2 changed its API, and language models still write MoviePy 1 code. Check against the v2 docs."
+      ],
+      "install": {
+        "where": "node",
+        "hardware": "Any laptop with Node.js 18 or later; rendering long videos likes more processor cores.",
+        "time": "10 min",
+        "steps": [
+          {
+            "t": "No install: save the starter below as timeline.html and open it in a browser"
+          },
+          {
+            "t": "For real projects, create a Remotion project (video as React code)",
+            "code": "npx create-video@latest"
+          },
+          {
+            "t": "Open Remotion Studio to preview and tweak the video",
+            "code": "cd my-video\nnpm run dev"
+          },
+          {
+            "t": "Render an MP4 from the command line",
+            "code": "npx remotion render"
+          },
+          {
+            "t": "Prefer Python? MoviePy cuts, layers and captions clips",
+            "code": "pip install moviepy"
+          }
+        ],
+        "script": {
+          "file": "timeline.html",
+          "lang": "html",
+          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>A video written as data</title>\n<style>\n  body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; }\n  textarea { width: 100%; height: 11rem; font-family: monospace; } canvas { width: 100%; background: #000; }\n</style>\n</head>\n<body>\n<h1>A video written as data</h1>\n<p>Edit the timeline (an LLM can write this JSON for you), then play or record it.</p>\n<textarea id=\"tl\">{\"width\": 1280, \"height\": 720, \"scenes\": [\n  {\"start\": 0, \"duration\": 2.5, \"bg\": \"#1d3557\", \"text\": \"Northwind Cafe\", \"sub\": \"Now open on Example Street\", \"anim\": \"rise\"},\n  {\"start\": 2.5, \"duration\": 2.5, \"bg\": \"#e76f51\", \"text\": \"Fresh bread every morning\", \"sub\": \"From 7.30\", \"anim\": \"fade\"},\n  {\"start\": 5, \"duration\": 3, \"bg\": \"#2a9d8f\", \"text\": \"First coffee is on us\", \"sub\": \"Show this video at the till\", \"anim\": \"rise\"}\n]}</textarea>\n<p><button id=\"play\">Play</button> <button id=\"rec\">Record video</button> <span id=\"status\"></span></p>\n<canvas id=\"c\" width=\"1280\" height=\"720\"></canvas>\n<script>\nconst canvas = document.getElementById('c'), ctx = canvas.getContext('2d');\n\nfunction draw(tl, t) {\n  const scene = tl.scenes.find(s => t >= s.start && t < s.start + s.duration) || tl.scenes[tl.scenes.length - 1];\n  const local = t - scene.start;\n  const W = canvas.width, H = canvas.height;\n  ctx.globalAlpha = 1; ctx.fillStyle = scene.bg || '#000'; ctx.fillRect(0, 0, W, H);\n  ctx.globalAlpha = Math.max(0, Math.min(1, local / 0.5, (scene.duration - local) / 0.5));  // fade in and out\n  const lift = scene.anim === 'rise' ? (1 - Math.min(1, local / 0.6)) * 40 : 0;\n  ctx.fillStyle = scene.color || '#fff'; ctx.textAlign = 'center'; ctx.font = 'bold 72px system-ui, sans-serif';\n  ctx.fillText(scene.text, W / 2, H / 2 + lift);\n  if (scene.sub) {\n    ctx.font = '36px system-ui, sans-serif';\n    ctx.fillText(scene.sub, W / 2, H / 2 + 70 + lift);\n  }\n}\n\nfunction run(record) {\n  const tl = JSON.parse(document.getElementById('tl').value);\n  canvas.width = tl.width; canvas.height = tl.height;\n  const total = Math.max(...tl.scenes.map(s => s.start + s.duration));\n  let recorder = null, chunks = [];\n  if (record) {\n    const type = MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : 'video/mp4';\n    recorder = new MediaRecorder(canvas.captureStream(30), { mimeType: type });\n    recorder.ondataavailable = e => chunks.push(e.data);\n    recorder.onstop = () => {\n      const a = document.createElement('a');\n      a.href = URL.createObjectURL(new Blob(chunks, { type }));\n      a.download = 'video.' + type.split('/')[1];\n      a.click();\n      document.getElementById('status').textContent = 'Saved.';\n    };\n    recorder.start(); document.getElementById('status').textContent = 'Recording in real time...';\n  }\n  const t0 = performance.now();\n  function frame(now) {\n    const t = (now - t0) / 1000;\n    draw(tl, Math.min(t, total - 0.001));\n    if (t < total) requestAnimationFrame(frame);\n    else if (recorder) recorder.stop();\n  }\n  requestAnimationFrame(frame);\n}\ndocument.getElementById('play').onclick = () => run(false);\ndocument.getElementById('rec').onclick = () => run(true);\n</script>\n</body>\n</html>"
+        }
+      },
+      "learn": [
+        {
+          "title": "Remotion documentation",
+          "url": "https://www.remotion.dev/docs/",
+          "kind": "docs"
+        },
+        {
+          "title": "MoviePy: updating to v2",
+          "url": "https://zulko.github.io/moviepy/getting_started/updating_to_v2.html",
+          "kind": "docs"
+        },
+        {
+          "title": "OpenTimelineIO",
+          "url": "https://github.com/AcademySoftwareFoundation/OpenTimelineIO",
+          "kind": "repo"
+        },
+        {
+          "title": "MediaRecorder (MDN)",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/MediaRecorder",
+          "kind": "docs"
+        }
+      ],
+      "aiexpert": {
+        "title": "Non-determinism and structured output",
+        "url": "https://aiexpert.yourupskill.com/#module/core-output"
+      },
+      "related": [
+        "auto-captions",
+        "image-to-video",
+        "form-filler"
+      ],
+      "demo": {}
+    },
+    {
+      "id": "auto-captions",
+      "hall": "video",
+      "title": "Captions timed to the word",
+      "engine": "samples",
+      "variant": "captions",
+      "runs": "pc",
+      "level": "install",
+      "tagline": "Word-by-word captions for your videos, timed from the speech itself.",
+      "chore": "Typing and timing captions for a video",
+      "before": "1 hour",
+      "after": "2 min",
+      "story": "Kofi posts a one-minute cooking clip every week, and most people watch with the sound off. Timing captions by hand took him an hour per video. Now Whisper writes the words with their exact times on his own laptop, and he only fixes the spelling of 'jollof'.",
+      "size": "About 0.5 GB (small) to 3 GB (large-v3) of model files",
+      "tech": "Whisper via faster-whisper (CTranslate2) with word timestamps, Python",
+      "privacy": "Everything runs on your own computer; the audio never leaves it.",
+      "steps": [
+        {
+          "t": "Find the speech",
+          "d": "The audio is decoded and a voice activity detector (Silero VAD) skips silence and music-only parts, which also cuts down invented words."
+        },
+        {
+          "t": "Transcribe",
+          "d": "Whisper turns 30-second windows of audio into text, predicting word pieces one after another, and detects the language."
+        },
+        {
+          "t": "Time every word",
+          "d": "With word_timestamps=True, the model's attention over the audio is aligned to each word, giving a start and end time per word."
+        },
+        {
+          "t": "Group into captions",
+          "d": "Words are grouped into lines of one to three, breaking at pauses, so each caption appears as it is said."
+        },
+        {
+          "t": "Write and burn in",
+          "d": "The lines are saved as an SRT subtitle file. FFmpeg can burn them into the video, or an editor can style each word."
+        }
+      ],
+      "uses": [
+        "Captions for social videos people watch on mute",
+        "Searchable transcripts of lectures and meetings",
+        "Karaoke-style highlighting for language learners",
+        "Finding the exact moment a word was said in a long recording"
+      ],
+      "tips": [
+        "Word times can be off by a fraction of a second, more so over music or when people talk over each other.",
+        "Names and rare words get misspelled. Pass them in initial_prompt or fix the SRT before burning it in.",
+        "On the processor, the small model is the sensible size. large-v3 is more accurate but wants an NVIDIA card.",
+        "Whisper can invent text in long silences. Keep vad_filter on and check any caption that appears over silence."
+      ],
+      "install": {
+        "where": "python",
+        "hardware": "Any recent laptop works on the processor; an NVIDIA graphics card makes the large models fast.",
+        "time": "10 min",
+        "steps": [
+          {
+            "t": "Install faster-whisper (no separate FFmpeg needed to read audio)",
+            "code": "pip install faster-whisper"
+          },
+          {
+            "t": "Save the starter below and run it on a video or audio file",
+            "code": "python captions.py talk.mp4"
+          },
+          {
+            "t": "Optional: burn the captions into the video with FFmpeg",
+            "code": "ffmpeg -i talk.mp4 -vf subtitles=talk.srt talk_captioned.mp4"
+          }
+        ],
+        "script": {
+          "file": "captions.py",
+          "lang": "python",
+          "code": "\"\"\"Captions timed to the word with faster-whisper.  pip install faster-whisper\nUsage: python captions.py talk.mp4   -> talk.srt with 1 to 3 words per caption\nBurn them in:  ffmpeg -i talk.mp4 -vf subtitles=talk.srt talk_captioned.mp4\"\"\"\nimport sys\nfrom pathlib import Path\n\nfrom faster_whisper import WhisperModel\n\nMAX_WORDS = 3     # words per caption: short lines are easy to read on a phone\nMAX_GAP = 0.6     # a pause this long (seconds) starts a new caption\n\n\ndef stamp(t):\n    ms = int(round(t * 1000))\n    h, ms = divmod(ms, 3_600_000)\n    m, ms = divmod(ms, 60_000)\n    s, ms = divmod(ms, 1000)\n    return f\"{h:02}:{m:02}:{s:02},{ms:03}\"\n\n\nmedia = Path(sys.argv[1])\n# \"small\" is a good start; \"large-v3\" is more accurate and much slower on the processor.\n# device=\"auto\" uses an NVIDIA card when CUDA is set up, otherwise the processor.\nmodel = WhisperModel(\"small\", device=\"auto\", compute_type=\"auto\")\nsegments, info = model.transcribe(str(media), word_timestamps=True, vad_filter=True)\nprint(f\"Language: {info.language} ({info.language_probability:.0%})\")\n\nwords = [w for seg in segments for w in seg.words]\ngroups, current = [], []\nfor w in words:\n    if current and (len(current) == MAX_WORDS or w.start - current[-1].end > MAX_GAP):\n        groups.append(current)\n        current = []\n    current.append(w)\nif current:\n    groups.append(current)\n\nlines = []\nfor i, g in enumerate(groups, 1):\n    text = \"\".join(w.word for w in g).strip()\n    lines += [str(i), f\"{stamp(g[0].start)} --> {stamp(g[-1].end)}\", text, \"\"]\n\nout = media.with_suffix(\".srt\")\nout.write_text(\"\\n\".join(lines), encoding=\"utf-8\")\nprint(f\"Wrote {len(groups)} captions from {len(words)} words to {out}\")\n"
+        }
+      },
+      "learn": [
+        {
+          "title": "faster-whisper",
+          "url": "https://github.com/SYSTRAN/faster-whisper",
+          "kind": "repo"
+        },
+        {
+          "title": "Robust speech recognition via large-scale weak supervision (Whisper)",
+          "url": "https://arxiv.org/abs/2212.04356",
+          "kind": "paper"
+        },
+        {
+          "title": "OpenAI Whisper",
+          "url": "https://github.com/openai/whisper",
+          "kind": "repo"
+        }
+      ],
+      "aiexpert": {
+        "title": "Documents, images and audio as input",
+        "url": "https://aiexpert.yourupskill.com/#module/prd-multimodal"
+      },
+      "related": [
+        "whisper-transcribe",
+        "live-captions",
+        "video-as-code"
+      ],
+      "demo": {}
+    },
+    {
+      "id": "image-to-video",
+      "hall": "video",
+      "title": "A photo that moves",
+      "engine": "glass",
+      "variant": "img2video",
+      "runs": "pc",
+      "level": "install",
+      "tagline": "Gives a still photo a few seconds of movement on your own graphics card.",
+      "chore": "Turning a still photo into a short clip",
+      "before": "hours",
+      "after": "minutes",
+      "story": "Nadia has one good photo of the lake cabin she rents out, and listings with video get more clicks. She asks for 'gentle ripples on the water, the camera slowly pushes in', leaves her laptop working through lunch, and comes back to a five-second clip that looks like it was filmed.",
+      "size": "About 15 to 30 GB of model files, plus the app",
+      "tech": "Wan 2.2 TI2V-5B or FramePack, in Wan2GP or ComfyUI on an NVIDIA graphics card",
+      "privacy": "Everything runs on your own PC; your photos and clips never leave it.",
+      "steps": [
+        {
+          "t": "Encode the photo",
+          "d": "The photo is compressed by the video VAE into latents and becomes the first frame the model must start from."
+        },
+        {
+          "t": "Describe the motion",
+          "d": "A text encoder turns 'the waves roll in, the camera pushes in' into numbers that steer what moves and how."
+        },
+        {
+          "t": "Denoise all frames together",
+          "d": "The diffusion model starts from noise for every frame and removes it step by step, keeping frames consistent with each other and with the photo."
+        },
+        {
+          "t": "Fit on a small card",
+          "d": "Parts of the model wait in system memory and move to the graphics card when needed (offloading). FramePack goes further, making the clip section by section."
+        },
+        {
+          "t": "Decode and save",
+          "d": "The VAE turns the latents into frames, saved as an MP4. Wan 2.2 5B gives about 5 seconds at 720p and 24 frames a second."
+        }
+      ],
+      "uses": [
+        "Moving photos for rental, shop and event listings",
+        "Bringing an old family photo gently to life",
+        "Short loops and backgrounds for social posts",
+        "Animating a character drawing for a story or game pitch"
+      ],
+      "tips": [
+        "Clips are short (around 5 seconds) and each one takes minutes on an 8 GB card. Plan for a few tries per shot.",
+        "Faces, hands and text drift as things move. Gentle camera moves and simple motion work best.",
+        "32 GB of system memory matters as much as the graphics card, because offloaded parts wait there.",
+        "Animating real people can mislead. Ask permission, and never make someone appear to do what they did not."
+      ],
+      "install": {
+        "where": "app",
+        "hardware": "An NVIDIA graphics card with 8 GB or more (FramePack's minimum is 6 GB) and 32 GB of system memory.",
+        "time": "30 to 60 min",
+        "steps": [
+          {
+            "t": "Easiest: Wan2GP, a web app for small graphics cards (see its README for PyTorch)",
+            "code": "git clone https://github.com/deepbeepmeep/Wan2GP\ncd Wan2GP\npip install -r requirements.txt\npython wgp.py"
+          },
+          {
+            "t": "Pick Wan 2.2 TI2V-5B, add a photo and a motion prompt, start with 5 seconds"
+          },
+          {
+            "t": "Alternative: FramePack, with a one-click Windows package on its GitHub page"
+          },
+          {
+            "t": "For scripts: ComfyUI's Wan 2.2 5B template, saved with Workflow > Export (API)",
+            "code": "pip install requests\npython animate.py photo.jpg \"gentle ripples, slow push in\""
+          }
+        ],
+        "script": {
+          "file": "animate.py",
+          "lang": "python",
+          "code": "\"\"\"A photo that moves: send a still to the Wan 2.2 5B image-to-video workflow in your local ComfyUI.\n1. In ComfyUI, open the Wan 2.2 5B video template, switch it to image-to-video, run it once.\n2. Workflow menu > Export (API) > save as wan22_5b_i2v_api.json next to this script.\n3. pip install requests, then: python animate.py photo.jpg \"the waves roll in, the camera slowly pushes in\"\n\"\"\"\nimport json\nimport os\nimport sys\nimport time\n\nimport requests\n\nCOMFY = \"http://127.0.0.1:8188\"\nphoto, motion = sys.argv[1], sys.argv[2]\n\nwith open(photo, \"rb\") as f:\n    uploaded = requests.post(COMFY + \"/upload/image\", files={\"image\": (os.path.basename(photo), f)}).json()\n\nwith open(\"wan22_5b_i2v_api.json\", encoding=\"utf-8\") as f:\n    workflow = json.load(f)\n\nprompt_set = False\nfor node in workflow.values():\n    if node[\"class_type\"] == \"LoadImage\":\n        node[\"inputs\"][\"image\"] = uploaded[\"name\"]\n    elif node[\"class_type\"].startswith(\"CLIPTextEncode\") and not prompt_set:\n        node[\"inputs\"][\"text\"] = motion       # the first text node is the positive prompt\n        prompt_set = True\n\nprompt_id = requests.post(COMFY + \"/prompt\", json={\"prompt\": workflow}).json()[\"prompt_id\"]\nprint(\"Queued\", prompt_id, \"- a 5-second clip can take several minutes on an 8 GB card.\")\nstart = time.time()\nwhile True:\n    history = requests.get(COMFY + \"/history/\" + prompt_id).json()\n    if prompt_id in history:\n        break\n    time.sleep(5)\nprint(\"Finished in %.0f s\" % (time.time() - start))\n\n# Video nodes report their files under different keys, so collect anything with a filename.\nfor outputs in history[prompt_id][\"outputs\"].values():\n    for items in outputs.values():\n        for item in items if isinstance(items, list) else []:\n            if isinstance(item, dict) and \"filename\" in item:\n                params = {k: item[k] for k in (\"filename\", \"subfolder\", \"type\") if k in item}\n                with open(item[\"filename\"], \"wb\") as out:\n                    out.write(requests.get(COMFY + \"/view\", params=params).content)\n                print(\"Saved\", item[\"filename\"])\n"
+        }
+      },
+      "learn": [
+        {
+          "title": "Wan 2.2",
+          "url": "https://github.com/Wan-Video/Wan2.2",
+          "kind": "repo"
+        },
+        {
+          "title": "Wan2GP: video models for small graphics cards",
+          "url": "https://github.com/deepbeepmeep/Wan2GP",
+          "kind": "repo"
+        },
+        {
+          "title": "FramePack",
+          "url": "https://github.com/lllyasviel/FramePack",
+          "kind": "repo"
+        },
+        {
+          "title": "Wan2.2-TI2V-5B model card",
+          "url": "https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B",
+          "kind": "model"
+        }
+      ],
+      "aiexpert": {
+        "title": "Serving and self-hosting models",
+        "url": "https://aiexpert.yourupskill.com/#module/ops-serve"
+      },
+      "related": [
+        "image-generation",
+        "photo-restyle",
+        "will-it-fit",
+        "video-as-code"
+      ],
+      "demo": {}
+    },
+    {
+      "id": "browser-check",
+      "hall": "hood",
+      "title": "What can this browser run?",
+      "engine": "lab",
+      "variant": "probe",
+      "runs": "browser",
+      "level": "ready",
+      "tagline": "Checks which AI features your browser and device can run, before any big download.",
+      "chore": "Finding out why an AI web page will not run",
+      "before": "30 min",
+      "after": "2 s",
+      "story": "Raj's mother says the photo tool he recommended 'does nothing' on her laptop. He sends her this page, and the answer comes back in seconds: no WebGPU in her browser version, so the model was crawling along on the processor. One browser update later, it runs.",
+      "size": "nothing",
+      "tech": "Feature checks in plain JavaScript: WebGPU, WebGL, WebAssembly, media and built-in AI",
+      "privacy": "The checks run in your browser and the results are not sent anywhere.",
+      "steps": [
+        {
+          "t": "Ask for the graphics chip",
+          "d": "navigator.gpu.requestAdapter() tells whether WebGPU, the fast route to the graphics chip, is available, and reports the vendor and buffer limits."
+        },
+        {
+          "t": "Check the older routes",
+          "d": "A WebGL 2 context is created, and a tiny WebAssembly module tests SIMD. Threads need SharedArrayBuffer and cross-origin isolation."
+        },
+        {
+          "t": "List camera and microphone",
+          "d": "enumerateDevices() shows whether a camera and microphone exist, without asking permission or revealing their names."
+        },
+        {
+          "t": "Ask Chrome's built-in AI",
+          "d": "Each built-in API (LanguageDetector, Translator, Summarizer, LanguageModel) reports available, downloadable or unavailable."
+        },
+        {
+          "t": "Read memory and cores",
+          "d": "navigator.deviceMemory and hardwareConcurrency give a rough size of the machine, to choose a lite or full model."
+        }
+      ],
+      "uses": [
+        "Deciding between a lite and a full model before downloading",
+        "Adding device details to a bug report",
+        "Showing a fallback when WebGPU or built-in AI is missing",
+        "Checking a school or office laptop before a workshop"
+      ],
+      "tips": [
+        "WebGPU being present does not reveal how much graphics memory there is. Big models can still run out of memory.",
+        "deviceMemory is rounded and capped for privacy, and only Chromium browsers report it.",
+        "iPhones and iPads limit the memory one tab may use, so big models can crash there even with WebGPU.",
+        "Built-in AI saying 'downloadable' means Chrome still has to fetch the model, which needs plenty of free disk."
+      ],
+      "install": {
+        "where": "browser",
+        "hardware": "Any device with a modern browser.",
+        "time": "2 min",
+        "steps": [
+          {
+            "t": "Save the starter below as check.html"
+          },
+          {
+            "t": "Serve it locally: camera checks and some APIs need https or localhost",
+            "code": "python -m http.server 8000"
+          },
+          {
+            "t": "Open http://localhost:8000/check.html in each browser you want to test"
+          }
+        ],
+        "script": {
+          "file": "check.html",
+          "lang": "html",
+          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>What can this browser run?</title>\n<style>\n  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; }\n  td { padding: .35rem .6rem; border-bottom: 1px solid #ddd; } td:first-child { font-weight: 600; }\n</style>\n</head>\n<body>\n<h1>What can this browser run?</h1>\n<table id=\"out\"></table>\n<script type=\"module\">\nconst rows = [];\nconst add = (name, value, note = '') => rows.push([name, String(value), note]);\n\n// 1. WebGPU: the fast route to the graphics chip.\nif (navigator.gpu) {\n  const adapter = await navigator.gpu.requestAdapter().catch(() => null);\n  if (adapter) {\n    const info = adapter.info || {};\n    add('WebGPU', 'yes', [info.vendor, info.architecture].filter(Boolean).join(' ') +\n        ' | largest buffer ' + Math.round(adapter.limits.maxBufferSize / 1048576) + ' MB');\n  } else add('WebGPU', 'no adapter', 'the API exists but no graphics chip was offered');\n} else add('WebGPU', 'no', 'models fall back to WebAssembly on the processor');\n\n// 2. WebGL 2: the older graphics route most camera trackers use.\nconst gl = document.createElement('canvas').getContext('webgl2');\nadd('WebGL 2', gl ? 'yes' : 'no', gl ? gl.getParameter(gl.VERSION) : '');\n\n// 3. WebAssembly, SIMD and threads.\nadd('WebAssembly', typeof WebAssembly === 'object' ? 'yes' : 'no');\nconst simd = new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]);\nadd('WebAssembly SIMD', WebAssembly.validate(simd) ? 'yes' : 'no', 'several numbers per instruction');\nadd('WebAssembly threads', typeof SharedArrayBuffer !== 'undefined' && self.crossOriginIsolated ? 'yes' : 'not on this page',\n    'needs cross-origin isolation headers on the site');\n\n// 4. Camera and microphone (listed without asking for permission; labels stay hidden).\nif (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {\n  const devices = await navigator.mediaDevices.enumerateDevices();\n  add('Camera', devices.some(d => d.kind === 'videoinput') ? 'found' : 'none found');\n  add('Microphone', devices.some(d => d.kind === 'audioinput') ? 'found' : 'none found');\n} else add('Camera and microphone', 'unavailable', 'needs HTTPS or localhost');\n\n// 5. Chrome's built-in AI APIs (desktop Chrome only).\nfor (const name of ['LanguageDetector', 'Translator', 'Summarizer', 'LanguageModel']) {\n  if (!(name in self)) { add('Built-in ' + name, 'no'); continue; }\n  const opts = name === 'Translator' ? { sourceLanguage: 'en', targetLanguage: 'fr' } : undefined;\n  const state = await self[name].availability(opts).catch(e => 'error: ' + e.message);\n  add('Built-in ' + name, state, 'available = ready, downloadable = model not fetched yet');\n}\n\n// 6. Memory and cores.\nadd('Device memory', navigator.deviceMemory ? navigator.deviceMemory + ' GB' : 'not reported', 'rounded and capped for privacy');\nadd('Processor cores', navigator.hardwareConcurrency || 'not reported');\n\nconst table = document.getElementById('out');\nfor (const [name, value, note] of rows) {\n  const tr = table.insertRow();\n  tr.insertCell().textContent = name;\n  tr.insertCell().textContent = value;\n  tr.insertCell().textContent = note;\n}\n</script>\n</body>\n</html>"
+        }
+      },
+      "learn": [
+        {
+          "title": "WebGPU API (MDN)",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API",
+          "kind": "docs"
+        },
+        {
+          "title": "WebGPU implementation status",
+          "url": "https://github.com/gpuweb/gpuweb/wiki/implementation-status",
+          "kind": "docs"
+        },
+        {
+          "title": "Chrome built-in AI APIs",
+          "url": "https://developer.chrome.com/docs/ai/built-in-apis",
+          "kind": "docs"
+        }
+      ],
+      "aiexpert": {
+        "title": "Serving and self-hosting models",
+        "url": "https://aiexpert.yourupskill.com/#module/ops-serve"
+      },
+      "related": [
+        "will-it-fit",
+        "language-detect",
+        "remove-background"
+      ],
+      "demo": {}
+    },
+    {
+      "id": "will-it-fit",
+      "hall": "hood",
+      "title": "Will the model fit my graphics card?",
+      "engine": "lab",
+      "variant": "fit",
+      "runs": "browser",
+      "level": "ready",
+      "tagline": "Works out from a model's size whether it fits your graphics card, before you download.",
+      "chore": "Choosing a model file your computer can run",
+      "before": "1 hour",
+      "after": "10 s",
+      "story": "Chen wants a private chat model on her gaming laptop and finds files from 3 GB to 40 GB with names like Q4_K_M and FP16. Instead of downloading them one by one, she enters the size and her 8 GB card and sees at once that the 8B model at 4-bit fits, and the 16-bit one will not.",
+      "size": "nothing",
+      "tech": "Plain arithmetic in JavaScript: parameters x bytes per weight + overhead",
+      "privacy": "The sums run in your browser and nothing is sent anywhere.",
+      "steps": [
+        {
+          "t": "Count the weights",
+          "d": "A model's size is its number of parameters, for example 8 billion. Each one is a number the card must hold in memory."
+        },
+        {
+          "t": "Multiply by bytes per weight",
+          "d": "16-bit weights take 2 bytes, 8-bit take 1 and 4-bit about half a byte. So 8 billion at 4-bit is about 4 GB."
+        },
+        {
+          "t": "Add the overhead",
+          "d": "Running needs extra room: activations, buffers, the context cache for chat models, the frames being made for video. A rough rule adds about 20 percent plus the context."
+        },
+        {
+          "t": "Compare with the card",
+          "d": "If it fits in the card's memory with some room spare, it runs at full speed."
+        },
+        {
+          "t": "Or offload",
+          "d": "If not, parts can wait in system memory and move in when needed. It works, slowly, which is why 32 GB of system memory helps."
+        }
+      ],
+      "uses": [
+        "Picking which quantised file (Q4, Q8, FP16) to download",
+        "Choosing between an 8 GB and a 12 GB graphics card",
+        "Checking if a laptop can run a local chat or image model",
+        "Sizing a cloud GPU before renting one"
+      ],
+      "tips": [
+        "It is an estimate. Real use depends on the app, the context length and the picture or video size. Test before relying on it.",
+        "Image and video models load parts in turn: FLUX.2 klein's 4B model and its 8 GB text encoder share an 8 GB card.",
+        "Fewer bits means smaller and faster, with some quality loss. 4-bit is usually fine for chat; check results for images.",
+        "8-bit floating point (FP8) needs hardware support: newer NVIDIA cards have it, many older or AMD cards do not."
+      ],
+      "install": {
+        "where": "python",
+        "hardware": "Any computer.",
+        "time": "1 min",
+        "steps": [
+          {
+            "t": "Save the starter below; it needs only Python"
+          },
+          {
+            "t": "See a table for common models on 8 GB and 12 GB cards",
+            "code": "python will_it_fit.py"
+          },
+          {
+            "t": "Check one model: billions of parameters, bits, card GB, system RAM GB",
+            "code": "python will_it_fit.py 8 4 8 32"
+          },
+          {
+            "t": "Check your real graphics memory on an NVIDIA card",
+            "code": "nvidia-smi --query-gpu=name,memory.total --format=csv"
+          }
+        ],
+        "script": {
+          "file": "will_it_fit.py",
+          "lang": "python",
+          "code": "\"\"\"Will the model fit my graphics card?  A rough estimate, no install needed.\nUsage: python will_it_fit.py                      -> a table for common models\n       python will_it_fit.py 8 4 8 32             -> 8B parameters, 4-bit, 8 GB card, 32 GB RAM\n\"\"\"\nimport sys\n\nBYTES_PER_WEIGHT = {16: 2.0, 8: 1.0, 4: 0.5}   # 16-bit = 2 bytes, 8-bit = 1, 4-bit = 0.5\nOVERHEAD = 0.20                                 # rule of thumb: +20% for activations and buffers\n\n\ndef need_gb(params_billion, bits, extra_gb=0.0):\n    \"\"\"Weights (billions x bytes = GB) + overhead + extra (context cache, video frames...).\"\"\"\n    weights = params_billion * BYTES_PER_WEIGHT[bits]\n    return weights, weights * (1 + OVERHEAD) + extra_gb\n\n\ndef verdict(need, vram, ram):\n    if need <= vram * 0.9:                      # leave room for the screen and other apps\n        return \"fits\"\n    if need <= vram + ram * 0.5:\n        return \"runs with offloading (slower)\"\n    return \"out of reach\"\n\n\nEXAMPLES = [\n    # name, billions of parameters, bits, extra GB\n    (\"8B chat model, 4-bit, 8k context\", 8, 4, 1.0),\n    (\"8B chat model, 16-bit\", 8, 16, 1.0),\n    (\"FLUX.2 klein 4B image model, 8-bit\", 4, 8, 0.5),\n    (\"Qwen3 4B text encoder, 16-bit\", 4, 16, 0.0),\n    (\"Wan 2.2 TI2V-5B video, 16-bit\", 5, 16, 2.0),\n    (\"70B chat model, 4-bit\", 70, 4, 2.0),\n]\n\nif len(sys.argv) == 5:\n    p, b, v, r = (float(x) for x in sys.argv[1:])\n    w, n = need_gb(p, int(b))\n    print(f\"weights {w:.1f} GB, need about {n:.1f} GB: {verdict(n, v, r)}\")\n    sys.exit()\n\nfor vram, ram in ((8, 32), (12, 32)):\n    print(f\"\\nGraphics card with {vram} GB, system memory {ram} GB\")\n    for name, p, b, extra in EXAMPLES:\n        w, n = need_gb(p, b, extra)\n        print(f\"  {name:38} weights {w:5.1f} GB  need ~{n:5.1f} GB  {verdict(n, vram, ram)}\")\n"
+        }
+      },
+      "learn": [
+        {
+          "title": "GGUF on the Hugging Face Hub",
+          "url": "https://huggingface.co/docs/hub/gguf",
+          "kind": "docs"
+        },
+        {
+          "title": "llama.cpp",
+          "url": "https://github.com/ggml-org/llama.cpp",
+          "kind": "repo"
+        },
+        {
+          "title": "Wan2GP: video models for small graphics cards",
+          "url": "https://github.com/deepbeepmeep/Wan2GP",
+          "kind": "repo"
+        }
+      ],
+      "aiexpert": {
+        "title": "Serving and self-hosting models",
+        "url": "https://aiexpert.yourupskill.com/#module/ops-serve"
+      },
+      "related": [
+        "browser-check",
+        "image-generation",
+        "image-to-video",
+        "token-costs"
+      ],
+      "demo": {}
+    }
+  ]
+}

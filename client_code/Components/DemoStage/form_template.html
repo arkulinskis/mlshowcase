@@ -1,0 +1,19 @@
+---
+custom_component: true
+events:
+- default_event: true
+  description: The visitor ran the demo (event arg mode = "sample" or "live")
+  name: ran
+properties:
+- default_binding_prop: true
+  default_value: ''
+  description: The exhibit id from the catalogue (theme/assets/ml-catalog.js)
+  name: exhibit_id
+  type: string
+toolbox_item:
+  group: ML Showcase
+  title: Demo stage
+---
+<div class="mx-stage-outer">
+<div class="mx-stage" anvil:name="host"></div>
+</div>
