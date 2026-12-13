@@ -67,8 +67,8 @@ SEO = {
    "Yes. The demos, install steps and starter scripts are free."
   ]
  ],
- "site": "",
- "updated": "2026-12-12",
+ "site": "https://mlshowcase.anvil.app",
+ "updated": "2026-12-13",
  "icon": "icon-512.png",
  "colors": {
   "bg": "#f3f5f4",
