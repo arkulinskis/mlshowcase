@@ -9,7 +9,7 @@ guide (voice, TTS, 3D, video on your own PC) and the AI Expert course (RAG, agen
 RepeatingPanels).
 
 - **App repo:** github.com/arkulinskis/mlshowcase (branch `master`). Anvil pulls `master`.
-- **Live:** not published yet (the user publishes it from Anvil).
+- **Live:** https://mlshowcase.anvil.app (Anvil app 7MW7M5CEZ7RVAEB2)
 
 ## What it does
 
