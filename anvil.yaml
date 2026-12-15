@@ -514,7 +514,7 @@ metadata:
 name: ML Showcase
 native_deps:
   head_html: |
-    <script src="_/theme/legal-kit.js?v=904341b70a"></script>
+    <script src="_/theme/legal-kit.js?v=4f5303b707"></script>
     <!-- seo:start (APP_MAKER/seo: edit seo/apps/mlshowcase.json and run seo.py, not here) -->
     <link rel="canonical" href="https://mlshowcase.anvil.app/">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
