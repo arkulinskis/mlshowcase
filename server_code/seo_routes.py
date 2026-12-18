@@ -67,7 +67,7 @@ SEO = {
    "Yes. The demos, install steps and starter scripts are free."
   ]
  ],
- "site": "https://mlshowcase.anvil.app",
+ "site": "https://ml.arvioffice.com",
  "updated": "2026-12-13",
  "icon": "icon-512.png",
  "colors": {
