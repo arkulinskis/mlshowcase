@@ -68,7 +68,7 @@ SEO = {
   ]
  ],
  "site": "https://ml.arvioffice.com",
- "updated": "2026-12-13",
+ "updated": "2026-12-18",
  "icon": "icon-512.png",
  "colors": {
   "bg": "#f3f5f4",
