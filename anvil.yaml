@@ -508,13 +508,14 @@ db_schema:
     server: full
     title: Users
 metadata:
-  description: "52 working AI demos: face tracking, private transcripts, voices, background removal, receipt reading, meaning search and Claude agents, with install steps."
-  logo_img: "asset:icon-512.png"
-  title: "ML Showcase: 52 machine learning demos to try in a browser"
+  description: '52 working AI demos: face tracking, private transcripts, voices, background removal, receipt reading, meaning
+    search and Claude agents, with install steps.'
+  logo_img: asset:icon-512.png
+  title: 'ML Showcase: 52 machine learning demos to try in a browser'
 name: ML Showcase
 native_deps:
   head_html: |
-    <script src="_/theme/legal-kit.js?v=8887793140"></script>
+    <script src="_/theme/legal-kit.js?v=69bef47cd6"></script>
     <!-- seo:start (APP_MAKER/seo: edit seo/apps/mlshowcase.json and run seo.py, not here) -->
     <link rel="canonical" href="https://ml.arvioffice.com/">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
@@ -571,7 +572,7 @@ native_deps:
     <!-- Prepsto feedback panel: every "Submit feedback" link and button opens it (it is the only feedback channel). No floating button, no cookies, nothing loads until it is opened. Codes: APP_MAKER/prepsto-links.json -->
     <script src="https://prepsto.com/_/theme/widget.js" data-prepsto="3hrddc3" data-button="false" data-label="Submit feedback" async></script>
     <link rel="stylesheet" href="_/theme/icons.css?v=43f164b370">
-    <link rel="stylesheet" href="_/theme/app.css?v=80c9c599f8">
+    <link rel="stylesheet" href="_/theme/app.css?v=4b1ceef7c9">
     <script src="_/theme/app-kit.js?v=0bbe50f314"></script>
     <script src="_/theme/ml-catalog.js?v=1529d44968"></script>
     <script src="_/theme/ml-core.js?v=4dd28f56bd"></script>
