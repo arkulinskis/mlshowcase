@@ -160,3 +160,4 @@ HALLS: list = [
   "What your device can run, and what fits where."
  ]
 ]
+LAB: dict = {"lab-descent": "Walking downhill", "lab-network": "Inside a small network", "lab-overfit": "Memorising or learning", "lab-threshold": "Where to draw the line", "lab-meaning": "Words as places", "lab-chance": "Picking the next word"}  # the Lab's experiments (theme/assets/ml-lab.js): their runs are kept as tries 'lab-<id>'

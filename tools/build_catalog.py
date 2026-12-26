@@ -3,7 +3,9 @@
     python -I tools/build_catalog.py
 
 Reads   content/_skeleton.json (halls, order), content/<hall files>.json (exhibits, written to content/BRIEF.md and
-        checked by tools/content_check.py), content/_tours.json, content/_samples.json (pre-computed sample runs)
+        checked by tools/content_check.py), content/_tours.json, content/_samples.json (pre-computed sample runs),
+        content/_asks.json (the everyday question each exhibit answers), content/_labdata.json (real model numbers for
+        the Lab, made by tools/samples/lab_data.py)
 Writes  theme/assets/ml-catalog.js   window.MLC = {halls, exhibits, tours, samples, version}  (the browser's copy)
         server_code/catalog_index.py IDS, TITLES, TAGLINES, HALLS (the server only needs ids and titles)
 Then run `python tools/assets.py` so the ?v= hash in anvil.yaml changes.
@@ -12,6 +14,7 @@ Exhibits not written yet get a placeholder so the app still runs (the checker's 
 import hashlib
 import json
 import os
+import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 C = os.path.join(ROOT, "content")
@@ -25,6 +28,12 @@ def load(name, default=None):
         return json.load(f)
 
 
+def lab_titles():
+    """{'lab-descent': 'Walking downhill', ...} read from the experiment list in theme/assets/ml-lab.js."""
+    with open(os.path.join(ROOT, "theme", "assets", "ml-lab.js"), encoding="utf-8") as f:
+        return {"lab-" + i: t for i, t in re.findall(r"\{ id: '(\w+)', run: .*?title: '([^']+)'", f.read())}
+
+
 def main():
     skel = load("_skeleton.json")
     written = {}
@@ -32,6 +41,10 @@ def main():
         if f.endswith(".json") and not f.startswith("_"):
             for e in (load(f) or {}).get("exhibits", []):
                 written[e["id"]] = e
+    asks = load("_asks.json", {})
+    missing = [s["id"] for s in skel["exhibits"] if not asks.get(s["id"])]
+    if missing:
+        raise SystemExit("content/_asks.json has no question for: " + ", ".join(missing))
     exhibits = []
     for n, s in enumerate(skel["exhibits"], 1):
         e = dict(written.get(s["id"]) or {})
@@ -44,9 +57,10 @@ def main():
             e[k] = s[k]
         e.setdefault("title", s["title"])
         e["no"] = n
+        e["ask"] = asks[s["id"]]
         exhibits.append(e)
     data = {"halls": skel["halls"], "exhibits": exhibits, "tours": load("_tours.json", {"tours": []})["tours"],
-            "samples": load("_samples.json", {})}
+            "samples": load("_samples.json", {}), "lab": load("_labdata.json", {})}
     body = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     version = hashlib.sha1(body.encode("utf-8")).hexdigest()[:10]
     js = ("/* ml-catalog.js: made by tools/build_catalog.py from content/*.json. Don't edit by hand. */\n"
@@ -59,6 +73,7 @@ def main():
           "TITLES: dict = %s" % json.dumps({e["id"]: e["title"] for e in exhibits}, ensure_ascii=False, indent=1),
           "TAGLINES: dict = %s" % json.dumps({e["id"]: e["tagline"] for e in exhibits}, ensure_ascii=False, indent=1),
           "HALLS: list = %s" % json.dumps([[h["id"], h["title"], h["line"]] for h in skel["halls"]], ensure_ascii=False, indent=1),
+          "LAB: dict = %s  # the Lab's experiments (theme/assets/ml-lab.js): their runs are kept as tries 'lab-<id>'" % json.dumps(lab_titles(), ensure_ascii=False),
           ""]
     with open(os.path.join(ROOT, "server_code", "catalog_index.py"), "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(py))
