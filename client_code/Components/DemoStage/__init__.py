@@ -11,6 +11,7 @@ class DemoStage(DemoStageTemplate):
 
     def __init__(self, **properties):
         self._id = ""
+        self.settings = ""  # from a shared link ("size-80_overlap-0"), set before the page is shown
         self._inst = None
         self._shown = False
         self._on_run = anvil.js.report_exceptions(self._ran)
@@ -29,7 +30,7 @@ class DemoStage(DemoStageTemplate):
     def _mount(self):
         self._unmount()
         if self._id:
-            self._inst = window.MLX.mount(anvil.js.get_dom_node(self.host), self._id, self._on_run)
+            self._inst = window.MLX.mount(anvil.js.get_dom_node(self.host), self._id, self._on_run, self.settings)
 
     def _unmount(self):
         if self._inst is not None:

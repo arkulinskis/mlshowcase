@@ -1173,7 +1173,72 @@
      }
     ]
    }
-  ]
+  ],
+  "search": {
+   "note": "Extra questions for the hybrid-search exhibit (same all-MiniLM-L6-v2 run) and the note that answers each saved question.",
+   "queries": [
+    {
+     "q": "what starts at half past four",
+     "top": [
+      {
+       "id": "n3",
+       "score": 0.2098
+      },
+      {
+       "id": "n12",
+       "score": 0.1953
+      },
+      {
+       "id": "n15",
+       "score": 0.1745
+      },
+      {
+       "id": "n36",
+       "score": 0.1567
+      },
+      {
+       "id": "n9",
+       "score": 0.1556
+      }
+     ]
+    },
+    {
+     "q": "what ends in March",
+     "top": [
+      {
+       "id": "n8",
+       "score": 0.3083
+      },
+      {
+       "id": "n40",
+       "score": 0.3068
+      },
+      {
+       "id": "n20",
+       "score": 0.2717
+      },
+      {
+       "id": "n14",
+       "score": 0.252
+      },
+      {
+       "id": "n6",
+       "score": 0.2499
+      }
+     ]
+    }
+   ],
+   "answers": [
+    "n2",
+    "n9",
+    "n13",
+    "n30",
+    "n16",
+    "n11",
+    "n15",
+    "n6"
+   ]
+  }
  },
  "inbox": {
   "model": "all-MiniLM-L6-v2 (mean pooling, normalised; cosine with 'This email is about ' + description)",

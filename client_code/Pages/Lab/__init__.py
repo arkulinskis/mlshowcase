@@ -84,6 +84,7 @@ class Lab(LabTemplate):
         self.back_button.visible = self.q > 0
         last = self.q == len(cs) - 1
         self.next_button.visible = not last
+        self.next_button.role = ["btn", "btn-primary"] if done else ["btn"]
         self.next_button.text = "Next question" if done else "Skip this one"
         nxt = self.x.get("next")
         self.finish_box.visible = last and done

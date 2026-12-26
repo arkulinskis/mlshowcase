@@ -114,3 +114,11 @@
   .lab-quiz { position: static; }
 }
 @media (max-width: 620px) { .lab-row { grid-template-columns: 26px 1fr; } .anvil-role-lab-row-status { grid-column: 2; text-align: left; } }
+
+/* "Break it on purpose" on the workbench exhibits (ml-labs.js knobs) */
+.dm-knobs { display: grid; gap: 14px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--c-line); }
+.dm-knobs .dm-h { margin: 0; }
+.dm-breaks { display: flex; flex-wrap: wrap; gap: 8px; }
+.dm-knobs .dm-btn { min-height: 44px; }
+.dm-why { margin: 0; font: 400 1.3rem/1.35 var(--font-display); max-width: 36em; text-wrap: pretty; }
+.dm-why:empty { display: none; }

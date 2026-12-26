@@ -12,7 +12,7 @@ TABS = ["how", "install", "learn", "privacy"]
 
 
 class Exhibit(ExhibitTemplate):
-    """#exhibit/<id>: the label (what it is, where it runs), Try it (the live demo with a saved sample run), the
+    """#exhibit/<id>[/<settings>]: the label (what it is, where it runs), Try it (the live demo with a saved sample run), the
     chore it removes, how it works, how to install it at home, where to learn more and the privacy note."""
 
     def __init__(self, args=(), **properties):
@@ -51,6 +51,7 @@ class Exhibit(ExhibitTemplate):
         self.needs.visible = bool(needs)
         self.key_button.visible = e.get("engine") == "llm"
         self._key_label()
+        self.stage.settings = args[1] if len(args) > 1 else ""
         self.stage.exhibit_id = e["id"]
         self.chore.text = e.get("chore") or ""
         self.before.text = e.get("before") or ""

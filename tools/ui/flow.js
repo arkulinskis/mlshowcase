@@ -114,6 +114,47 @@
     await until(() => byText('.mx-label-side button', 'Saved to your bench'), 'saved');
     ok(true, 'exhibit: guests can save to this browser');
 
+    // ---- the Lab: a guess runs the change, the page compares, the address keeps the run, every question has a real answer
+    await page('#lab', () => $$('.lab-row').length === 6, 'the Lab');
+    ok(true, 'lab: six experiments');
+    for (const id of ['descent', 'network', 'overfit', 'threshold', 'meaning', 'chance']) {
+      await page('#lab/' + id, () => $('.lab-say') && $('.lab-say').textContent && $$('.lab-option').length > 1, 'experiment ' + id);
+      const total = JSON.parse(MLX.lab.get(id)).challenges;
+      for (let q = 0; q < total.length; q++) {
+        await until(() => $('.anvil-role-lab-question').textContent.trim() === total[q].ask, id + ' question ' + (q + 1));
+        const j = JSON.parse(MLX.lab.judge(id, total[q].id));
+        const pick = q % 2 ? j.right : (j.right + 1) % total[q].options.length;        // half right, half wrong on purpose
+        $$('.lab-option')[pick].click();
+        await until(() => $('.lab-option.is-right') && $('.anvil-role-lab-verdict-t').offsetParent, id + ' verdict');
+        if ($$('.lab-option').findIndex((o) => o.classList.contains('is-right')) !== j.right) throw new Error(id + ': wrong option marked');
+        if (/called it/.test($('.anvil-role-lab-verdict-t').textContent) !== (pick === j.right)) throw new Error(id + ': verdict text');
+        if ($('.lab-say').textContent !== j.said) throw new Error(id + ': the picture shows another run than the verdict');
+        if (location.hash !== '#lab/' + id + '/' + total[q].set + (total[q].vs ? '/' + total[q].vs : '')) throw new Error(id + ': address ' + location.hash);
+        if (q < total.length - 1) await click('.lab-quiz-foot button', 'Next question');
+      }
+      ok($('.lab-quiz-foot a.ui-btn').offsetParent, 'lab: ' + id + ', ' + total.length + ' guesses answered by the real run');
+    }
+    await page('#lab/threshold/line-70_rare-1/rare-1', () => /65 payments were flagged/.test(($('.lab-say') || {}).textContent || ''), 'a shared link');
+    ok($$('.lab-table tbody tr td').length === 10, 'lab: a shared link opens its settings with the kept run beside it');
+
+    // ---- "break it on purpose" on the workbench exhibits: what the sentence says is what the numbers show
+    const BREAKS = {
+      'will-it-fit': [['Give it a very long chat', ['6.4 GB', '21.4 GB', '1.0 GB', '16.0 GB']], ['Use the 16-bit file', ['4.5 GB', '16.0 GB']], ['Try the 70B model', ['39.2 GB']]],
+      'token-costs': [['Answers ten times longer', ['40%', '87%']], ['Turn the cache off', ['$34.03', '$74.93']], ['Send a book every time', ['$240']]],
+      'judge-calibration': [['Use a judge that always says pass', ['58%', '0 of 5', '0.00']], ['Use a judge that always says fail', ['5 of 5', '0 of 7']]],
+      chunking: [['Cut it very small', ['16', '12', 'o not text)']], ['Make the pieces huge', ['2']], ['Split at the headings', ['5', '0']]],
+      'hybrid-search': [['Ask about an exact time', ['3rd', '1st', '7 of 8 questions', '8 of 8 questions']], ['Count the little words', ['8 of 8 questions', '7 of 8 questions']], ['Change k to 1', ['8 of 8 questions']]]
+    };
+    for (const id of Object.keys(BREAKS)) {
+      await page('#exhibit/' + id, () => $('.dm-knobs'), id);
+      for (const [label, want] of BREAKS[id]) {
+        await click('.dm-breaks button', label);
+        const cells = $$('.dm-knobs td').map((c) => c.textContent);
+        for (const w of want) if (!cells.some((c) => c === w || (w.length > 5 && c.indexOf(w) === 0))) throw new Error(id + ', ' + label + ': no ' + w + ' in ' + cells.join(' | '));
+      }
+      ok(true, id + ': the break-it buttons do what they say');
+    }
+
     // ---- tours + bench (guest)
     await page('#tours', () => $$('.mx-tour').length === 5, 'tours');
     await page('#tours/a-day', () => $$('.mx-stop').length >= 8, 'a tour');

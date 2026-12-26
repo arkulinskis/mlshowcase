@@ -313,7 +313,7 @@ html.ui-modal-open { overflow: hidden; }
 .lp-hero h1 em { font-style: normal; color: var(--c-brand); }
 .lp-lead { font-size: 1.2rem; color: var(--c-muted); max-width: 34em; margin-bottom: 28px; }
 .lp-cta { display: flex; gap: 12px; flex-wrap: wrap; }
-.lp-free { margin: 20px 0 0; color: var(--c-muted); }
+.lp-free { margin: 0; padding-top: 20px; color: var(--c-muted); }
 .lp-proof { margin-top: 22px; display: flex; gap: 18px; flex-wrap: wrap; color: var(--c-muted); font-size: .92rem; }
 .lp-proof span { display: inline-flex; gap: 6px; align-items: center; }
 .lp-proof .ui-ic { color: var(--c-good); }
@@ -738,15 +738,15 @@ anvil-dropzone { display: contents; }
 
 /* bench */
 .mx-benchstats { display: grid; grid-template-columns: repeat(3, auto) 1fr; gap: 10px 32px; align-items: end; padding: 18px 0 22px; border-top: 1px solid var(--c-line); border-bottom: 1px solid var(--c-line); margin-bottom: 30px; }
-.mx-stat { display: grid; gap: 2px; }
+.mx-stat { display: flex; align-items: baseline; gap: 6px; }
 .mx-stat > span, .anvil-role-mx-stat-sub { color: var(--c-muted); font-size: .9rem; }
-.anvil-role-mx-stat-n { font: 400 2.6rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.anvil-role-mx-stat-n { font: 400 1.5rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
 .mx-meter { height: 6px; background: var(--c-surface-2); align-self: center; overflow: hidden; }
 .mx-meter > i { display: block; height: 100%; background: var(--c-brand); transform-origin: left; transform: scaleX(0); }
 .mx-benchsec { margin-bottom: 34px; }
 .mx-benchsec h2 { font-size: 1.7rem; }
 .mx-benchgrid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 32px; }
-.mx-triedlist { border-top: 1px solid var(--c-line); }
+.mx-triedlist:has(.mx-tried-row) { border-top: 1px solid var(--c-line); }
 .mx-tried-row { display: grid; grid-template-columns: 22px 1fr auto; gap: 12px; align-items: center; padding: 12px 4px; border-bottom: 1px solid var(--c-line); color: var(--c-ink) !important; text-decoration: none; }
 .mx-tried-row:hover { background: var(--c-surface); }
 .mx-tried-row > .ic { color: var(--c-brand); }

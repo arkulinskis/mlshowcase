@@ -91,7 +91,7 @@
     var T = ctx.THREE, C = { brand: ctx.color('--c-brand', '#0f6a55'), hi: ctx.color('--c-surface', '#fff'), line: ctx.color('--c-line', '#d3dbd7'), ink: ctx.color('--c-ink', '#17211d'), accent: ctx.color('--c-accent', '#e2552d'), deep: new T.Color('#17352d'), wall: new T.Color('#1c5546') };
     var root = new T.Group(), land = null, runs = new T.Group(), S = null, prog = 1, dur = 3, ball, live = null;
     ctx.scene.add(root); root.add(runs); lights(ctx); blob(ctx, W * 1.35, D * 1.45, -0.62);
-    var orb = orbit(ctx, { angle: first.angle == null ? 0.62 : first.angle, tilt: 0.7, dist: first.dist || 11.9, look: [0, -0.1, 0], aspect: 1.5 });
+    var orb = orbit(ctx, { angle: first.angle == null ? 0.62 : first.angle, tilt: 0.7, dist: first.dist || 12.6, look: [0, -0.2, 0], aspect: 1.5 });
     var edge = new T.Mesh(rounded(T, W + 0.5, D + 0.5, 0.18, 0.2), new T.MeshStandardMaterial({ color: C.deep, roughness: 0.55 })); edge.position.y = -0.42; root.add(edge);
     ball = new T.Mesh(new T.SphereGeometry(0.13, 28, 20), new T.MeshStandardMaterial({ color: C.accent, roughness: 0.28, metalness: 0.05 })); root.add(ball);
     function build(s) {
@@ -118,7 +118,7 @@
       // a pin at the lowest point
       var bp = LAB.best(S), px = toX(S, bp.w), pz = toZ(S, bp.b), py = hgt(bp.w, bp.b), pin = new T.Group();
       var stem = new T.Mesh(new T.CylinderGeometry(0.02, 0.02, 0.9, 10), new T.MeshStandardMaterial({ color: C.ink })); stem.position.y = 0.45; pin.add(stem);
-      var tag = label(ctx, 'lowest', { size: 0.3, color: css(ctx.el, '--c-surface', '#fff'), plate: css(ctx.el, '--c-ink', '#17211d') }); tag.position.y = 1.02; pin.add(tag);
+      var tag = label(ctx, 'lowest', { size: ctx.small ? 0.42 : 0.3, color: css(ctx.el, '--c-surface', '#fff'), plate: css(ctx.el, '--c-ink', '#17211d') }); tag.position.y = 1.02; pin.add(tag);
       pin.position.set(px, py, pz); land.add(pin);
     }
     function track(run, color, solid) {
@@ -163,7 +163,8 @@
   function networkScene(ctx, first) {
     var T = ctx.THREE, P = pal(ctx.el), C = { brand: ctx.color('--c-brand', '#0f6a55'), accent: ctx.color('--c-accent', '#e2552d'), mid: ctx.color('--c-surface', '#fff'), ink: ctx.color('--c-ink', '#17211d'), line: ctx.color('--c-line', '#d3dbd7') };
     var root = new T.Group(), run = null, probe = [0.55, 0.5], tiles = [], pulses = [], beat = 1; ctx.scene.add(root); lights(ctx); blob(ctx, 11.5, 2.6, -2.95);
-    var orb = orbit(ctx, { angle: 0.42, tilt: 0.16, dist: 12.6, look: [0, 0, 0], aspect: 1.95, max: 0.8 });
+    var sm = ctx.small, XO = sm ? 2.75 : 4.5, XI = sm ? 1.2 : 2.5, XE = XO - 1.2, LB = sm ? 1.6 : 1;
+    var orb = orbit(ctx, { angle: sm ? 0.3 : 0.42, tilt: 0.16, dist: sm ? 13.4 : 12.6, look: [0, 0, 0], aspect: sm ? 1.18 : 1.95, max: 0.8 });
     function shade(ctx2, px, fn) {                  // fn(x, y) in -1..1 -> green, neutral, orange
       var im = ctx2.createImageData(px, px), a = C.brand.clone().convertLinearToSRGB(), b = C.accent.clone().convertLinearToSRGB(), m = C.mid.clone().convertLinearToSRGB();
       for (var j = 0; j < px; j++) for (var i = 0; i < px; i++) {
@@ -185,26 +186,26 @@
     function wire(a, b, w, big) {
       var t = Math.min(1, Math.abs(w) / big), curve = new T.CubicBezierCurve3(new T.Vector3(a[0], a[1], -0.05), new T.Vector3(a[0] + (b[0] - a[0]) * 0.45, a[1], -0.05), new T.Vector3(a[0] + (b[0] - a[0]) * 0.55, b[1], -0.05), new T.Vector3(b[0], b[1], -0.05));
       root.add(new T.Mesh(new T.TubeGeometry(curve, 28, 0.012 + 0.062 * t, 8), new T.MeshStandardMaterial({ color: w >= 0 ? C.accent : C.brand, roughness: 0.55, transparent: true, opacity: 0.35 + 0.6 * t })));
-      var s = new T.Mesh(new T.SphereGeometry(0.07, 12, 10), new T.MeshStandardMaterial({ color: C.ink, roughness: 0.3 })); s.visible = false; root.add(s); pulses.push({ m: s, c: curve, late: a[0] > -2 });
+      var s = new T.Mesh(new T.SphereGeometry(0.07, 12, 10), new T.MeshStandardMaterial({ color: C.ink, roughness: 0.3 })); s.visible = false; root.add(s); pulses.push({ m: s, c: curve, late: a[0] > -0.9 });
     }
-    function text(t, x, y, size, plate) { var s = label(ctx, t, { size: size || 0.36, color: plate ? P.surface : P.ink, plate: plate ? P.ink : null }); s.position.set(x, y, 0.3); root.add(s); return s; }
+    function text(t, x, y, size, plate) { var s = label(ctx, t, { size: (size || 0.36) * LB, color: plate ? P.surface : P.ink, plate: plate ? P.ink : null }); s.position.set(x, y, 0.3); root.add(s); return s; }
     var shown = [];
     function build(r) {
       run = r; ctx.pickables.length = 0; tiles = []; pulses = []; shown = [];
       while (root.children.length) { var o = root.children[0]; root.remove(o); o.traverse(function (x) { if (x.geometry) x.geometry.dispose(); if (x.material) { if (x.material.map) x.material.map.dispose(); x.material.dispose(); } }); }
       var H = r.units, p = r.params, i, big = 0.001;
       for (i = 0; i < H; i++) big = Math.max(big, Math.abs(p[3 * i]), Math.abs(p[3 * i + 1])); var bigO = 0.001; for (i = 0; i < H; i++) bigO = Math.max(bigO, Math.abs(p[3 * H + i])); if (!H) big = Math.max(big, Math.abs(p[0]), Math.abs(p[1]));
-      tile(2.3, -4.5, 0, function () { return 0; }, true); tile(2.3, 4.5, 0, function (x, y) { return 2 * r.out(x, y) - 1; }, true);
-      text('one input = one place', -4.5, 1.5); text('the answer', 4.5, 1.5);
-      var ins = [[-2.5, 0.75], [-2.5, -0.75]]; ins.forEach(function (q, k) { var k1 = new T.Mesh(new T.SphereGeometry(0.15, 20, 14), new T.MeshStandardMaterial({ color: C.ink, roughness: 0.4 })); k1.position.set(q[0], q[1], 0); root.add(k1); text(k ? 'up' : 'across', q[0], q[1] + (k ? -0.36 : 0.36), 0.32); });
+      tile(2.3, -XO, 0, function () { return 0; }, true); tile(2.3, XO, 0, function (x, y) { return 2 * r.out(x, y) - 1; }, true);
+      text(sm ? 'input' : 'one input = one place', -XO, 1.55); text('the answer', XO, 1.55);
+      var ins = [[-XI, 0.75], [-XI, -0.75]]; ins.forEach(function (q, k) { var k1 = new T.Mesh(new T.SphereGeometry(0.15, 20, 14), new T.MeshStandardMaterial({ color: C.ink, roughness: 0.4 })); k1.position.set(q[0], q[1], 0); root.add(k1); text(k ? 'up' : 'across', q[0], q[1] + (k ? -0.4 : 0.4), 0.3); });
       var size = H ? Math.min(1.25, 5.3 / H - 0.24) : 0, gap = size + 0.24;
       for (i = 0; i < H; i++) (function (u) {
         var y = ((H - 1) / 2 - u) * gap; tile(size, 0, y, function (a, b) { var v = r.act(a, b)[u]; return r.settings.bend === 'yes' ? v : v / 3; });
-        wire(ins[0], [-size / 2 - 0.05, y], p[3 * u], big); wire(ins[1], [-size / 2 - 0.05, y], p[3 * u + 1], big); wire([size / 2 + 0.05, y], [3.3, 0], p[3 * H + u], bigO);
-        shown.push(text('0', size / 2 + 0.36, y + size * 0.3, 0.3, true));
+        wire(ins[0], [-size / 2 - 0.05, y], p[3 * u], big); wire(ins[1], [-size / 2 - 0.05, y], p[3 * u + 1], big); wire([size / 2 + 0.05, y], [XE, 0], p[3 * H + u], bigO);
+        shown.push(text('0', size / 2 + (sm ? 0.1 : 0.36), y + size * 0.3, sm ? 0.24 : 0.3, true));
       })(i);
-      if (!H) { wire(ins[0], [3.3, 0], p[0], big); wire(ins[1], [3.3, 0], p[1], big); }
-      shown.push(text('0', 4.5, -1.55, 0.42, true)); mark(probe[0], probe[1]);
+      if (!H) { wire(ins[0], [XE, 0], p[0], big); wire(ins[1], [XE, 0], p[1], big); }
+      shown.push(text('0', XO, -1.65, 0.42, true)); mark(probe[0], probe[1]);
     }
     function mark(x, y) {
       probe = [x, y]; tiles.forEach(function (t) { t.dot.position.set(x * t.size / 2, y * t.size / 2, 0.03); t.rim.position.set(x * t.size / 2, y * t.size / 2, 0.03); });
@@ -232,7 +233,7 @@
     var orb = orbit(ctx, { angle: 0.5, tilt: 0.24, dist: 10.4, look: [0, 0, 0], aspect: 1.35 });
     D3.words.forEach(function (w, i) {
       var m = new T.Mesh(new T.SphereGeometry(0.1, 18, 14), new T.MeshStandardMaterial({ color: GROUP[D3.group[i]][dk], roughness: 0.4 })); m.userData.word = w; root.add(m); ctx.pickables.push(m);
-      var s = label(ctx, w, { size: 0.32, color: GROUP[D3.group[i]][dk] }); s.userData.word = w; root.add(s); ctx.pickables.push(s); balls.push({ m: m, s: s, i: i });
+      var s = label(ctx, w, { size: ctx.small ? 0.5 : 0.32, color: GROUP[D3.group[i]][dk] }); s.userData.word = w; root.add(s); ctx.pickables.push(s); balls.push({ m: m, s: s, i: i });
     });
     function pos(i) { var p = D3.pos[i]; return new T.Vector3((p[0] - mid[0]) * K, (p[1] - mid[1]) * K - 0.1, (p[2] - mid[2]) * K * (1 - flat)); }
     function place() {

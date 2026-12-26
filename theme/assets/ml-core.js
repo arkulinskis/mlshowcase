@@ -282,12 +282,12 @@
   };
 
   /* ---------------------------------------------------------------- mounting an exhibit's demo */
-  MLX.mount = function (el, id, onRun) {
+  MLX.mount = function (el, id, onRun, settings) {
     var e = byId(id);
     el.textContent = '';
     if (!e) { el.appendChild(h('p', { class: 'dm-note', text: 'This exhibit is not in the catalogue.' })); return { destroy: function () {} }; }
     var ctx = {
-      ex: e, samples: MLX.samples(),
+      ex: e, settings: settings || '', samples: MLX.samples(),
       ran: function (mode) {
         MLX.local.markTried(e.id);
         try { if (onRun) onRun(mode); } catch (err) { console.error(err); }

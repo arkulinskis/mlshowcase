@@ -1804,11 +1804,11 @@
    "variant": "hybrid",
    "runs": "browser",
    "level": "ready",
-   "tagline": "Keyword search and meaning search, fused and reranked. Watch the right answer climb.",
+   "tagline": "Keyword search and meaning search, fused. See which one finds the right note.",
    "chore": "Finding the one page that answers a question",
    "before": "10 min",
    "after": "1 s",
-   "story": "A technician types 'HX-220B gasket torque' into the manual search and gets pages about similar-sounding parts. Meaning search blurs exact part numbers; keyword search misses that 'weak water flow' means low pressure. In this lab you run both on ten test questions, fuse the rankings, add a reranker, and try to push recall@3 to 90% or more.",
+   "story": "A technician types 'HX-220B gasket torque' into the manual search and gets pages about similar-sounding parts. Meaning search blurs exact part numbers; keyword search misses that 'weak water flow' means low pressure. In this lab you run both over forty household notes with eight saved questions, fuse the two rankings, and count how often the right note lands in the top three.",
    "size": "nothing; the lab runs in your browser",
    "tech": "BM25 keyword scoring, vector-style similarity, Reciprocal Rank Fusion and a reranker",
    "privacy": "Everything runs on this page; nothing is sent anywhere.",
@@ -1827,7 +1827,7 @@
     },
     {
      "t": "Rerank the shortlist",
-     "d": "A reranker reads the question and each candidate together and reorders the top few. It is too slow for the whole collection, so it only sees the shortlist."
+     "d": "A reranker reads the question and each candidate together and reorders the top few. It is too slow for the whole collection, so it only sees the shortlist. The lab stops before this step; the starter script includes it."
     },
     {
      "t": "Measure recall@3 and MRR",
@@ -2296,7 +2296,7 @@
     },
     {
      "t": "Pull the levers",
-     "d": "Shorter outputs, trimmed inputs, cached prompt prefixes, batch processing for work that can wait (typically about half price) and smaller models for easy steps."
+     "d": "Shorter outputs, trimmed inputs, cached prompt prefixes, batch processing for work that can wait (half price at Anthropic) and smaller models for easy steps."
     },
     {
      "t": "Report cost per result",
@@ -2380,11 +2380,11 @@
    "variant": "judge",
    "runs": "browser",
    "level": "ready",
-   "tagline": "Grade 16 answers yourself, then see how often an AI judge agrees, and where it fails.",
+   "tagline": "Grade 12 answers yourself, then see how often an AI judge agrees, and where it fails.",
    "chore": "Checking the quality of hundreds of chatbot answers",
    "before": "2 days",
    "after": "1 h",
-   "story": "A support team lets an AI judge grade its chatbot, and the dashboard says 97% good. Is it? In this lab you label 16 answers yourself, pass or fail, and compare them with the judge's verdicts. You get its true positive rate, true negative rate and Cohen's kappa, and see how a judge that misses failures can still score high accuracy.",
+   "story": "A support team lets an AI judge grade its chatbot, and the dashboard says 97% good. Is it? In this lab you check twelve answers, pass or fail, and compare them with the judge's verdicts. You get its true positive rate, true negative rate and Cohen's kappa, and see how a judge that misses failures can still score high accuracy.",
    "size": "nothing; the lab runs in your browser",
    "tech": "Confusion matrix, true positive and negative rates and Cohen's kappa, in JavaScript",
    "privacy": "Everything runs on this page; nothing is sent anywhere.",

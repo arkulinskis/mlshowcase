@@ -25,7 +25,7 @@
     log.push((w > vw + 1 ? 'WIDE ' : 'ok   ') + hash + ' (' + w + ')');
   }
   try {
-    for (const h of ['#landing', '#auth', '#auth/signup', '#collection', '#collection/sight', '#exhibit/face-mesh', '#exhibit/translate', '#exhibit/chunking', '#exhibit/voice-casting', '#exhibit/image-generation', '#exhibit/trip-agent', '#tours', '#tours/a-day', '#bench']) await check(h);  // add the app's public pages
+    for (const h of ['#landing', '#auth', '#auth/signup', '#collection', '#collection/sight', '#exhibit/face-mesh', '#exhibit/translate', '#exhibit/chunking', '#exhibit/voice-casting', '#exhibit/image-generation', '#exhibit/trip-agent', '#lab', '#lab/descent', '#lab/network', '#lab/overfit', '#lab/threshold', '#lab/meaning', '#lab/chance', '#tours', '#tours/a-day', '#bench']) await check(h);  // add the app's public pages
     // sign up so the member pages can be checked too
     location.hash = '#auth/signup';
     await until(() => window.UI_READY && $$('.au-card input').length >= 3, 'sign-up form');

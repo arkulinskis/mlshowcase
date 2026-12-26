@@ -9,7 +9,7 @@
    Resolves to {ok, log}. Keep log lines ASCII (the Windows console). */
 (async function () {
   /*AXE*/
-  const PUBLIC = ['#landing', '#auth', '#auth/signup', '#collection', '#collection/sight', '#exhibit/face-mesh', '#exhibit/translate', '#exhibit/chunking', '#exhibit/voice-casting', '#exhibit/image-generation', '#exhibit/trip-agent', '#tours', '#tours/a-day', '#bench'];  // add the app's public pages
+  const PUBLIC = ['#landing', '#auth', '#auth/signup', '#collection', '#collection/sight', '#exhibit/face-mesh', '#exhibit/translate', '#exhibit/chunking', '#exhibit/voice-casting', '#exhibit/image-generation', '#exhibit/trip-agent', '#lab', '#lab/descent', '#lab/network', '#lab/overfit', '#lab/threshold', '#lab/meaning', '#lab/chance', '#tours', '#tours/a-day', '#bench'];  // add the app's public pages
   const MEMBER = ['#bench', '#profile', '#exhibit/receipt-reader'];                  // add every member page
   const log = [], bad = [];
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

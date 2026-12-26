@@ -17,6 +17,54 @@
     return f(el, ex, ctx, ctx.samples || {}) || {};
   };
   var LAB = {};
+  /* Each button changes the starting settings; `why` describes what then really happens (checked by tools/ui/flow.js). */
+  var HYBREAK = [
+    { label: 'Ask about an exact time', set: { ask: 6 }, why: 'Meaning search blurs exact words and times, so the swimming lesson slips to third. Keyword search puts it first, and fusing keeps it there.' },
+    { label: 'Count the little words', set: { little: 'count' }, why: 'Now "do", "I" and "the" match notes that have nothing to do with the question. Over all the saved questions the fused list drops from 8 right to 7, no better than meaning search alone. A weak list can drag down a good one.' },
+    { label: 'Change k to 1', set: { k: 1 }, why: 'Nothing moves. k sets how much first place counts over second, and the paper behind the method found the exact value is not critical.' }];
+  var CHBREAK = [
+    { label: 'Cut it very small', set: { how: 'fixed', size: 80, overlap: 0 }, why: 'Most pieces now break mid-sentence. The search still finds the sick-day rule, but the start is gone: "Phone (do not text)" became "o not text)". A model reading only this piece can miss who to phone and how.' },
+    { label: 'Make the pieces huge', set: { how: 'fixed', size: 800 }, why: 'Two pieces. The answer is in there, along with holidays and staff discounts, and the model has to read all of it every time.' },
+    { label: 'Split at the headings', set: { how: 'heading' }, why: 'Five pieces, none cut, and each one carries the title of the document. When a text has headings, start here.' }];
+  var COBREAK = [
+    { label: 'Answers ten times longer', set: { out: 600 }, why: 'On these models a token written costs five times a token read. With long answers, most of the bill is answers.' },
+    { label: 'Turn the cache off', set: { cache: 0 }, why: 'The same instructions are now read at full price on every request. Here that roughly doubles the bill.' },
+    { label: 'Send a book every time', set: { sys: 120000 }, why: 'Each request now carries 120,000 tokens of instructions. That is past the 100,000 mark where Haiku costs five times more, so its bill grows far faster than the other two.' }];
+  var JUBREAK = [
+    { label: 'Use a judge that always says pass', set: { who: 'pass' }, why: 'It agrees with people 58% of the time without reading a word, and catches none of the bad answers. Kappa is 0, no better than luck. If only 5 answers in 100 were bad, the same judge would agree 95% of the time.' },
+    { label: 'Use a judge that always says fail', set: { who: 'fail' }, why: 'It catches every bad answer and fails every good one. That is why you need both rates, not just one.' }];
+  var FIBREAK = [
+    { label: 'Give it a very long chat', set: { ctx: 128 }, why: 'The weights did not change. The chat memory grew from 1 GB to 16 GB, so a model that fitted an 8 GB card now needs a 24 GB one.' },
+    { label: 'Use the 16-bit file', set: { bits: 2 }, why: 'The weights take about three and a half times the room of the 4-bit file. The chat memory stays the same.' },
+    { label: 'Try the 70B model', set: { model: 'big70' }, why: 'Even at 4-bit, 39 GB of weights is more than any card in this list can hold.' }];
+
+  /* The settings of a workbench exhibit: "break it on purpose" buttons, one kept run to compare with, and a link that carries
+     the settings (never typed text). dials = {name: {el, label}}, sum() -> [[what, text]], breaks = [{label, set, why}]. */
+  function knobs(st, ex, ctx, dials, calc, sum, breaks) {
+    var names = Object.keys(dials), first = {}, kept = null, why = h('p', { class: 'dm-why', role: 'status', 'aria-live': 'polite' }), table = h('div', { class: 'lab-table' });
+    function get(n) { var e = dials[n].el; return e.type === 'checkbox' ? (e.checked ? '1' : '0') : e.value; }
+    function put(n, v) { var e = dials[n].el; if (e.type === 'checkbox') e.checked = String(v) === '1'; else if (e.tagName === 'SELECT') { if ([].some.call(e.options, function (o) { return o.value === String(v); })) e.value = String(v); } else if (isFinite(parseFloat(v))) { v = parseFloat(v); if (e.min !== '') v = Math.max(+e.min, v); if (e.max !== '') v = Math.min(+e.max, v); e.value = String(v); } }
+    function all() { var o = {}; names.forEach(function (n) { o[n] = get(n); }); return o; }
+    function pack() { return names.filter(function (n) { return get(n) !== first[n]; }).map(function (n) { return n + '-' + get(n); }).join('_'); }
+    function said(o) { return names.filter(function (n) { return o[n] !== first[n]; }).map(function (n) { var e = dials[n].el, v = o[n]; if (e.tagName === 'SELECT') v = [].filter.call(e.options, function (x) { return x.value === v; })[0].text; else if (e.type === 'checkbox') v = v === '1' ? 'yes' : 'no'; return dials[n].label + ': ' + v; }).join(', ') || 'Starting settings'; }
+    function draw() {
+      table.textContent = ''; keep.lastChild.textContent = kept ? 'Stop comparing' : 'Keep this run to compare'; if (!kept) return;
+      var now = sum(), set = all();
+      table.appendChild(h('table', {}, [h('thead', {}, [h('tr', {}, [h('th', { scope: 'col', text: 'What was measured' }), h('th', { scope: 'col' }, [h('b', { text: 'Kept run' }), h('small', { text: said(kept.set) })]), h('th', { scope: 'col' }, [h('b', { text: 'This run' }), h('small', { text: said(set) })])])]),
+        h('tbody', {}, now.map(function (row, i) { return h('tr', {}, [h('th', { scope: 'row', text: row[0] }), h('td', { text: kept.rows[i][1] }), h('td', { class: kept.rows[i][1] === row[1] ? '' : 'diff', text: row[1] })]); }))]));
+    }
+    var keep = MLX.btn('Keep this run to compare', 'bookmark', '', function () { kept = kept ? null : { rows: sum(), set: all() }; why.textContent = ''; draw(); });
+    names.forEach(function (n) { first[n] = get(n); });
+    var row = h('div', { class: 'dm-breaks' }, breaks.map(function (b) { return MLX.btn(b.label, '', '', function () {
+      names.forEach(function (n) { put(n, first[n]); }); calc(); kept = { rows: sum(), set: all() }; Object.keys(b.set).forEach(function (n) { put(n, b.set[n]); }); calc(); why.textContent = b.why; draw(); }); }));
+    var link = MLX.btn('Copy a link to these settings', 'copy', '', function () {
+      var p = pack(); MLX.copy(location.origin + location.pathname + '#exhibit/' + ex.id + (p ? '/' + p : '')).then(function (ok) { st.status.set(ok ? 'Link copied. It opens this exhibit with these settings. Text you typed is not in it.' : 'Copying did not work here.', ok ? 'ok' : 'err'); }); });
+    var reset = MLX.btn('Reset', 'refresh', '', function () { names.forEach(function (n) { put(n, first[n]); }); kept = null; why.textContent = ''; calc(); draw(); });
+    st.body.appendChild(h('section', { class: 'dm-knobs', 'aria-label': 'Break it on purpose' }, [h('h4', { class: 'dm-h', text: 'Break it on purpose' }), row, why, table, h('div', { class: 'lab-acts' }, [keep, link, reset])]));
+    names.forEach(function (n) { ['input', 'change'].forEach(function (ev) { dials[n].el.addEventListener(ev, function () { setTimeout(draw, 0); }); }); });
+    String(ctx.settings || '').split('_').forEach(function (x) { var i = x.indexOf('-'), n = x.slice(0, i); if (i > 0 && dials[n]) put(n, x.slice(i + 1)); });
+    if (ctx.settings) calc();
+  }
 
   /* ================================================================== langid: character trigrams */
   var LANGS = {
@@ -83,13 +131,14 @@
 
   /* ================================================================== hybrid search: keyword + meaning, fused with RRF */
   LAB.hybrid = function (el, ex, ctx, S) {
-    var N = S.notes || { items: [], queries: [] }, notes = N.items || [];
+    var N = S.notes || { items: [], queries: [] }, notes = N.items || [], X = N.search || { queries: [], answers: [] }, QS = (N.queries || []).concat(X.queries);
+    var LITTLE = ' a an and are at be by can do does for from how i in is it my not of on or that the this to what when where which who with you ';
     var st = MLX.stage(el, { note: 'Keyword ranking is BM25, run here. Meaning ranking comes from the saved embedding run (or a live one with ' + 'all-MiniLM-L6-v2, 23 MB). Fusion is Reciprocal Rank Fusion: score = sum of 1 / (60 + rank).' });
     var q = h('input', { type: 'search', class: 'dm-input', 'aria-label': 'Search the notes' });
     var go = MLX.btn('Search live', 'search', 'primary', function () { live(q.value); });
     q.addEventListener('keydown', function (e) { if (e.key === 'Enter') live(q.value); });
     var chips = h('div', { class: 'dm-chips' });
-    (N.queries || []).forEach(function (x) { chips.appendChild(h('button', { type: 'button', class: 'dm-chip', text: x.q, onclick: function () { q.value = x.q; saved(x); } })); });
+    QS.forEach(function (x) { chips.appendChild(h('button', { type: 'button', class: 'dm-chip', text: x.q, onclick: function () { q.value = x.q; saved(x); } })); });
     var k = range(1, 120, 1, 60, 'RRF constant k');
     var kLabel = h('b', { text: '60' });
     k.addEventListener('input', function () { kLabel.textContent = k.value; if (last) fuse(last.kw, last.mn); });
@@ -97,7 +146,7 @@
     st.body.appendChild(h('div', { class: 'dm-row' }, [h('label', { class: 'dm-inline' }, [document.createTextNode('k = '), kLabel, k])]));
     var cols = h('div', { class: 'dm-three' }); st.body.appendChild(cols);
     var byId = {}; notes.forEach(function (n) { byId[n.id] = n; });
-    var last = null, vecs = null;
+    var last = null, vecs = null, top = [[], [], []];
     function col(title, rows) {
       var c = h('div', { class: 'dm-col' }, [h('h4', { class: 'dm-h', text: title })]);
       var ol = h('ol', { class: 'dm-rank' });
@@ -110,16 +159,20 @@
       var K = +k.value, sc = {};
       kw.forEach(function (r, i) { sc[r.id] = (sc[r.id] || 0) + 1 / (K + i + 1); });
       mn.forEach(function (r, i) { sc[r.id] = (sc[r.id] || 0) + 1 / (K + i + 1); });
-      var fused = Object.keys(sc).map(function (id) { return { id: id, why: 'RRF ' + sc[id].toFixed(4) }; }).sort(function (a, b) { return parseFloat(b.why.slice(4)) - parseFloat(a.why.slice(4)); });
+      var fused = Object.keys(sc).map(function (id) { return { id: id, s: sc[id], why: 'RRF ' + sc[id].toFixed(4) }; }).sort(function (a, b) { return b.s - a.s; });
+      top = [kw, mn, fused];
       cols.textContent = '';
       cols.appendChild(col('Keyword (BM25)', kw)); cols.appendChild(col('Meaning (vectors)', mn)); cols.appendChild(col('Hybrid (fused)', fused));
     }
+    var little = select([['skip', 'Ignored'], ['count', 'Counted']], 'skip', 'Little words such as the and to');
     function keyword(text) {
+      if (little.value === 'skip') text = text.split(/\s+/).filter(function (w) { return LITTLE.indexOf(' ' + w.toLowerCase().replace(/[?.,!]/g, '') + ' ') < 0; }).join(' ');
       return MLX.bm25(notes.map(function (n) { return { id: n.id, title: '', text: n.text }; }), text).filter(function (r) { return r.score > 0; })
         .map(function (r) { return { id: r.doc.id, why: 'BM25 ' + r.score.toFixed(2) }; });
     }
+    function saveds(x) { return (x.top || []).map(function (t) { return { id: t.id, why: 'cosine ' + (+t.score).toFixed(2) }; }); }
     function saved(x) {
-      fuse(keyword(x.q), (x.top || []).map(function (t) { return { id: t.id, why: 'cosine ' + (+t.score).toFixed(2) }; }));
+      fuse(keyword(x.q), saveds(x));
       st.status.set('Meaning column: saved embedding run. Keyword and fusion: computed now.', 'ok'); ctx.ran('sample');
     }
     function live(text) {
@@ -134,7 +187,22 @@
         fuse(keyword(text), mn); st.status.set('All three columns computed in this browser.', 'ok'); ctx.ran('live');
       }).catch(function (e) { st.status.set('The model did not run: ' + MLX.err(e), 'err'); }).then(function () { MLX.busy(go, false); });
     }
-    if (N.queries && N.queries[0]) { q.value = N.queries[0].q; saved(N.queries[0]); }
+    if (!QS.length) return;
+    var ask = select(QS.map(function (x, i) { return [String(i), x.q]; }), '0', 'A saved question');
+    function pick() { q.value = QS[+ask.value].q; kLabel.textContent = k.value; saved(QS[+ask.value]); }
+    [ask, little].forEach(function (x) { x.addEventListener('change', pick); });
+    chips.replaceWith(h('div', { class: 'dm-row' }, [field('Or pick a saved question', ask), field('Little words (the, to, my) in keyword search', little)]));
+    pick();
+    /* where the note that answers the saved question lands, and how often it is in the top three over all the saved questions */
+    function place(l, i) { var n = l.map(function (x) { return x.id; }).indexOf(X.answers[i]) + 1; return n && n <= 5 ? n : 0; }
+    function tell() {
+      var now = top.slice(), i = +ask.value, hits = [0, 0, 0], words = ['', '1st', '2nd', '3rd', '4th', '5th'];
+      QS.forEach(function (x, j) { fuse(keyword(x.q), saveds(x)); top.forEach(function (l, c) { var p = place(l, j); if (p && p <= 3) hits[c]++; }); });
+      fuse(keyword(QS[i].q), saveds(QS[i]));
+      return [['Keyword search', 0], ['Meaning search', 1], ['Fused', 2]].map(function (c) { return [c[0] + ' puts the right note', words[place(now[c[1]], i)] || 'below 5th']; })
+        .concat([['Keyword', 0], ['Meaning', 1], ['Fused', 2]].map(function (c) { return [c[0] + ': right note in the top 3', hits[c[1]] + ' of ' + QS.length + ' questions']; }));
+    }
+    knobs(st, ex, ctx, { ask: { el: ask, label: 'Question' }, little: { el: little, label: 'Little words' }, k: { el: k, label: 'k' } }, pick, tell, HYBREAK);
   };
 
   /* ================================================================== chunking */
@@ -166,7 +234,7 @@
     var stats = h('p', { class: 'dm-badge' }), view = h('div', { class: 'dm-chunks', tabindex: '0', role: 'region', 'aria-label': 'Chunks' });
     st.body.appendChild(h('div', { class: 'dm-row' }, [field('Split by', how), field('Size', h('span', { class: 'dm-inline' }, [size, sizeL])), field('Overlap', h('span', { class: 'dm-inline' }, [overlap, overL])), field('Test question', q)]));
     st.body.appendChild(stats); st.body.appendChild(h('div', { class: 'dm-two' }, [ta, view]));
-    var first = true;
+    var first = true, got = [];
     function draw() {
       sizeL.textContent = size.value; overL.textContent = overlap.value;
       var ch = chunkText(ta.value, how.value, +size.value, +overlap.value);
@@ -177,17 +245,19 @@
         view.appendChild(h('div', { class: 'dm-chunk c' + (i % 4) + (i === best ? ' best' : '') }, [h('b', { text: '#' + (i + 1) + ' · ' + Math.ceil(c.length / 4) + ' tokens' + (i === best ? ' · best match' : '') }), h('p', { text: c })]));
       });
       var cut = ch.filter(function (c) { return /[a-z,]$/i.test(c.trim()); }).length;
+      got = [['Pieces', String(ch.length)], ['Average length', Math.round(ch.reduce(function (a, c) { return a + c.length; }, 0) / (ch.length || 1) / 4) + ' tokens'], ['Cut mid-sentence', String(cut)], ['What the search hands over', best < 0 ? 'nothing' : ch[best]]];
       stats.textContent = ch.length + ' chunks · average ' + Math.round(ch.reduce(function (a, c) { return a + c.length; }, 0) / (ch.length || 1) / 4) + ' tokens · ' + cut + ' cut mid-sentence';
       ctx.ran(first ? 'sample' : 'live'); first = false;
     }
     [how, size, overlap, ta, q].forEach(function (x) { x.addEventListener('input', draw); });
     draw();
+    knobs(st, ex, ctx, { how: { el: how, label: 'Split by' }, size: { el: size, label: 'Size' }, overlap: { el: overlap, label: 'Overlap' } }, draw, function () { return got; }, CHBREAK);
   };
 
   /* ================================================================== token costs */
   LAB.cost = function (el, ex, ctx) {
-    var MODELS = [['claude-opus-5-5', 'Claude Opus 5.5', 4, 20], ['claude-sonnet-5-5', 'Claude Sonnet 5.5', 2, 10], ['claude-haiku-5-5', 'Claude Haiku 5.5', 0.1, 0.5]];
-    var st = MLX.stage(el, { note: 'List prices per million tokens as of December 2026 (input / output). Cached input reads cost a tenth of normal input; batch jobs cost half. Check the current price list before you budget.' });
+    var MODELS = [['opus', 'Claude Opus 5.6 or 5.5', 4, 20, 0.05], ['sonnet', 'Claude Sonnet 5.6 or 5.5', 2, 10, 0.05], ['haiku', 'Claude Haiku 5.5', 0.1, 0.5, 0.1]];
+    var st = MLX.stage(el, { note: 'List prices per million tokens as of December 2026 (input / output). Reading instructions from the cache costs a twentieth of normal input on Opus and Sonnet and a tenth on Haiku; storing them costs a quarter extra each time they are not found there. Batch jobs cost half. Haiku costs five times more once a request passes 100,000 tokens. Very short instructions are not cached at all, and tokens here are a rough guess of four characters each. Check the current price list before you budget.' });
     var ta = h('textarea', { class: 'dm-input', rows: '4', 'aria-label': 'A typical prompt' });
     ta.value = 'You sort customer emails for a bakery into: order, complaint, allergy question, job application, other. Reply with the folder and a one-line reason.\n\nEmail: Hello, do your sourdough loaves contain any sesame? My son is allergic. Thanks, Ruth';
     var outTok = h('input', { type: 'number', min: '1', value: '60', class: 'dm-input dm-num', 'aria-label': 'Answer length in tokens' });
@@ -200,12 +270,14 @@
     st.body.appendChild(h('div', { class: 'dm-row' }, [field('Fixed instructions (tokens)', sys), field('Answer (tokens)', outTok), field('Requests a day', perDay),
       field('Cache hits', h('span', { class: 'dm-inline' }, [cache, cacheL])), h('label', { class: 'dm-inline' }, [batch, document.createTextNode(' Overnight batch (half price)')])]));
     st.body.appendChild(table); st.body.appendChild(note);
-    var first = true;
+    var first = true, bill = {}, share = 0;
     function calc() {
       cacheL.textContent = cache.value + '%';
       var inTok = Math.ceil(ta.value.length / 4), s = num(sys.value, 0), o = num(outTok.value, 1), n = num(perDay.value, 1), c = +cache.value / 100, b = batch.checked ? 0.5 : 1;
       var rows = MODELS.map(function (m) {
-        var per = ((inTok + s * (1 - c)) * m[2] + s * c * m[2] * 0.1 + o * m[3]) / 1e6 * b;
+        var up = m[0] === 'haiku' && inTok + s > 100000 ? 5 : 1;
+        var per = (inTok * m[2] + s * (1 - c) * m[2] * (c > 0 ? 1.25 : 1) + s * c * m[2] * m[4] + o * m[3]) * up / 1e6 * b;
+        bill[m[0]] = per * n * 30; share = o * m[3] / 1e6 * b * up / per;
         return { model: m[1], per_request: money(per), per_day: money(per * n), per_month: money(per * n * 30) };
       });
       MLX.render(table, rows);
@@ -214,6 +286,8 @@
     }
     [ta, outTok, perDay, sys, cache, batch].forEach(function (x) { x.addEventListener('input', calc); x.addEventListener('change', calc); });
     calc();
+    knobs(st, ex, ctx, { sys: { el: sys, label: 'Instructions' }, out: { el: outTok, label: 'Answer' }, day: { el: perDay, label: 'Requests a day' }, cache: { el: cache, label: 'Cache hits %' }, batch: { el: batch, label: 'Batch' } }, calc,
+      function () { return [['Opus, a month', money(bill.opus)], ['Sonnet, a month', money(bill.sonnet)], ['Haiku, a month', money(bill.haiku)], ['Share of the Haiku bill spent on answers', Math.round(100 * share) + '%']]; }, COBREAK);
   };
 
   /* ================================================================== judge calibration: does the AI grader agree with people? */
@@ -238,28 +312,33 @@
     return { agree: po, kappa: pe === 1 ? 1 : (po - pe) / (1 - pe) };
   }
   LAB.judge = function (el, ex, ctx) {
-    var st = MLX.stage(el, { note: 'Twelve made-up support answers, graded by a person and by an AI judge. Before you trust an AI grader you measure how often it agrees with people; Cohen\'s kappa corrects for lucky agreement (above 0.6 is usable, above 0.8 is good).' });
+    var st = MLX.stage(el, { note: 'Twelve made-up support answers, graded by a person and by an AI judge. Before you trust an AI grader you measure how often it agrees with people; Cohen\'s kappa corrects for lucky agreement: 0 is no better than luck, 1 is perfect, and many teams want 0.6 or more. Twelve answers are far too few for a real decision; use 100 or more.' });
     var human = JUDGED.map(function (r) { return r[2]; }), judge = JUDGED.map(function (r) { return r[3]; });
+    var who = select([['ai', 'The AI judge'], ['pass', 'A judge that always says pass'], ['fail', 'A judge that always says fail']], 'ai', 'Which judge'), got = [];
+    who.addEventListener('change', function () { draw(); ctx.ran('live'); }); st.body.appendChild(h('div', { class: 'dm-row' }, [field('Judge', who)]));
     var score = h('div', { class: 'dm-out' }), list = h('div', { class: 'dm-judged' });
-    st.body.appendChild(score); st.body.appendChild(h('p', { class: 'dm-lead', text: 'Click a person\'s grade to change it and watch the agreement move. The AI judge\'s grades stay fixed.' })); st.body.appendChild(list);
+    st.body.appendChild(score); st.body.appendChild(h('p', { class: 'dm-lead', text: 'Click a person\'s grade to change it and watch the numbers move. The judge\'s grades stay fixed.' })); st.body.appendChild(list);
     var first = true;
     function draw() {
-      list.textContent = '';
+      list.textContent = ''; judge = JUDGED.map(function (r) { return who.value === 'ai' ? r[3] : who.value; });
       JUDGED.forEach(function (r, i) {
         var b = h('button', { type: 'button', class: 'dm-grade ' + human[i], 'aria-label': 'Person\'s grade: ' + human[i] + '. Click to flip.', text: human[i] === 'pass' ? 'Person: pass' : 'Person: fail' });
         b.addEventListener('click', function () { human[i] = human[i] === 'pass' ? 'fail' : 'pass'; draw(); ctx.ran('live'); });
         list.appendChild(h('div', { class: 'dm-judgerow' + (human[i] !== judge[i] ? ' disagree' : '') }, [
-          h('div', {}, [h('b', { text: r[0] }), h('p', { text: r[1] })]), b, h('span', { class: 'dm-grade ' + judge[i], text: 'AI judge: ' + judge[i] })]));
+          h('div', {}, [h('b', { text: r[0] }), h('p', { text: r[1] })]), b, h('span', { class: 'dm-grade ' + judge[i], text: 'Judge: ' + judge[i] })]));
       });
       var k = kappa(human, judge), tp = 0, fp = 0, fn = 0, tn = 0;
       human.forEach(function (x, i) { if (x === 'pass' && judge[i] === 'pass') tp++; else if (x === 'fail' && judge[i] === 'pass') fp++; else if (x === 'pass') fn++; else tn++; });
+      var bad = tn + fp, good = tp + fn, caught = bad ? tn / bad : 0, kept = good ? tp / good : 0;     // "fail" is what the judge looks for: caught = true positive rate, kept = true negative rate
+      got = [['Raw agreement', Math.round(100 * k.agree) + '%'], ['Bad answers caught (true positive rate)', bad ? tn + ' of ' + bad : 'none to catch'], ['Good answers passed (true negative rate)', good ? tp + ' of ' + good : 'none to pass'], ['Cohen\'s kappa', k.kappa.toFixed(2)]];
       score.textContent = '';
-      var bars = h('div', {}); MLX.bars(bars, [{ label: 'Raw agreement', value: k.agree }, { label: 'Cohen\'s kappa', value: Math.max(0, k.kappa), text: k.kappa.toFixed(2), hot: true }]);
+      var bars = h('div', {}); MLX.bars(bars, [{ label: 'Raw agreement', value: k.agree }, { label: 'Bad answers caught', value: caught, text: got[1][1] }, { label: 'Good answers passed', value: kept, text: got[2][1] }, { label: 'Cohen\'s kappa', value: Math.max(0, k.kappa), text: k.kappa.toFixed(2), hot: true }]);
       score.appendChild(bars);
       score.appendChild(h('p', { class: 'dm-action', text: 'The judge let ' + fp + ' bad answer' + (fp === 1 ? '' : 's') + ' through and failed ' + fn + ' good one' + (fn === 1 ? '' : 's') + '. ' + (fp ? 'Letting wrong facts pass is the costly mistake: add those cases to the judge\'s instructions.' : 'No bad answers slipped through.') }));
       if (first) { ctx.ran('sample'); first = false; }
     }
     draw();
+    knobs(st, ex, ctx, { who: { el: who, label: 'Judge' } }, draw, function () { return got; }, JUBREAK);
   };
 
   /* ================================================================== prompt injection */
@@ -416,34 +495,39 @@
 
   /* ================================================================== will it fit on my graphics card? */
   var FIT_MODELS = [['kokoro', 'Kokoro 82M (voice)', 0.082, 0], ['whisper', 'Whisper large-v3 (speech to text)', 1.55, 0], ['sdxl', 'SDXL (pictures)', 3.5, 0], ['klein', 'FLUX.2 klein 4B (pictures)', 4, 0],
-    ['wan', 'Wan 2.2 5B (video)', 5, 0], ['llama8', 'An 8B chat model', 8, 1], ['qwen14', 'A 14B chat model', 14, 1], ['big32', 'A 32B chat model', 32, 1], ['big70', 'A 70B chat model', 70, 1]];
+    ['wan', 'Wan 2.2 5B (video)', 5, 0], ['llama8', 'An 8B chat model', 8, 32], ['qwen14', 'A 14B chat model', 14, 40], ['big32', 'A 32B chat model', 32, 64], ['big70', 'A 70B chat model', 70, 80]];
+  /* Last number: layers (Llama 3.1 8B, Qwen3 14B and 32B, Llama 3.3 70B, from their config.json). All four keep 8 key-value heads of 128
+     numbers, so one token of chat memory = 2 (key and value) x layers x 8 x 128 x 2 bytes: 128 KiB for the 8B, 1 GiB at 8k tokens. */
+  function chatMemory(layers, tokens) { return 2 * layers * 8 * 128 * 2 * tokens / 1073741824; }
   var CARDS = [['1070', 'GTX 1070 (8 GB)', 8], ['3060', 'RTX 3060 (12 GB)', 12], ['4070', 'RTX 4070 Ti Super (16 GB)', 16], ['4090', 'RTX 4090 (24 GB)', 24], ['m3', 'Mac with 36 GB unified memory', 27], ['cpu', 'No GPU, 32 GB RAM (slow)', 32]];
   LAB.fit = function (el, ex, ctx) {
-    var st = MLX.stage(el, { note: 'A rule of thumb, not a promise: weights x bytes per weight, plus about 20% for working memory, plus the chat memory (KV cache) for chat models. Real numbers vary by program.' });
+    var st = MLX.stage(el, { note: 'A rule of thumb, not a promise: weights x bytes per weight, plus about 20% for working memory, plus the chat memory (KV cache) for chat models. The chat memory is worked out from the layers of real models of that size (Llama 3.1 8B, Qwen3 14B and 32B, Llama 3.3 70B) with 16-bit numbers; some programs can shrink it. The two Qwen3 models stop at about 40k tokens unless stretched. Real numbers vary by program.' });
     var model = select(FIT_MODELS.map(function (m) { return [m[0], m[1]]; }), 'llama8', 'Model');
     var q = select([['2', '16-bit (full quality)'], ['1', '8-bit (near full)'], ['0.56', '4-bit (small, good)']], '0.56', 'Precision');
     var ctxL = range(2, 128, 2, 8, 'Context length in thousands of tokens'), ctxV = h('b', {});
     var out = h('div', { class: 'dm-out' }), note = h('p', { class: 'dm-action' });
     st.body.appendChild(h('div', { class: 'dm-row' }, [field('Model', model), field('Precision', q), field('Context (chat models)', h('span', { class: 'dm-inline' }, [ctxL, ctxV]))]));
     st.body.appendChild(out); st.body.appendChild(note);
-    var first = true;
+    var first = true, got = [];
     function calc() {
       ctxV.textContent = ctxL.value + 'k';
       var m = FIT_MODELS.filter(function (x) { return x[0] === model.value; })[0], bytes = +q.value;
-      var weights = m[2] * bytes, kv = m[3] ? (m[2] / 8) * 0.125 * (+ctxL.value / 8) * (bytes < 2 ? 0.6 : 1) : 0;
+      var weights = m[2] * bytes, kv = m[3] ? chatMemory(m[3], +ctxL.value * 1024) : 0;
       var need = weights * 1.2 + kv + (m[3] ? 0 : 1);
       var rows = CARDS.map(function (c) {
         var room = c[2] - need;
-        return { label: c[1], value: Math.min(1, need / c[2]), text: room >= 1 ? 'fits' : room >= -need * 0.3 && c[0] !== 'cpu' ? 'squeezes (offload)' : c[0] === 'cpu' && need < c[2] ? 'runs, slowly' : 'too big', hot: room >= 1 };
+        return { label: c[1], value: Math.min(1, need / c[2]), text: c[0] === 'cpu' ? (room >= 4 ? 'runs, slowly' : 'too big') : room >= 1 ? 'fits' : room >= -need * 0.3 ? 'squeezes (offload)' : 'too big', hot: room >= 1 && c[0] !== 'cpu' };
       });
+      got = [['Memory needed', need.toFixed(1) + ' GB'], ['Weights', weights.toFixed(1) + ' GB'], ['Chat memory', kv ? kv.toFixed(1) + ' GB' : 'none']].concat(rows.slice(0, 4).map(function (x) { return [x.label, x.text]; }));
       out.textContent = '';
       out.appendChild(h('div', { class: 'dm-big' }, [h('b', { text: need.toFixed(1) + ' GB' }), h('span', { text: 'about ' + weights.toFixed(1) + ' GB of weights' + (kv ? ' + ' + kv.toFixed(1) + ' GB chat memory' : '') })]));
       var b = h('div', {}); MLX.bars(b, rows); out.appendChild(b);
-      note.textContent = bytes > 1 ? 'Try 4-bit: about a quarter of the memory, and most people cannot hear or see the difference.' : 'If it does not fit, "offload" keeps some layers in normal RAM: it works, but each step is several times slower.';
+      note.textContent = bytes > 1 ? 'Try 4-bit: the weights take about a quarter of the memory, with some loss of quality. The chat memory does not shrink with it.' : 'If it does not fit, "offload" keeps some layers in normal RAM: it works, but each step is several times slower.';
       ctx.ran(first ? 'sample' : 'live'); first = false;
     }
     [model, q, ctxL].forEach(function (x) { x.addEventListener('input', calc); x.addEventListener('change', calc); });
     calc();
+    knobs(st, ex, ctx, { model: { el: model, label: 'Model' }, bits: { el: q, label: 'Precision' }, ctx: { el: ctxL, label: 'Context k' } }, calc, function () { return got; }, FIBREAK);
   };
 
   /* ================================================================== OCR: read a receipt with Tesseract.js */
