@@ -5,8 +5,8 @@ from ... import mlx, router, state
 
 
 class Collection(CollectionTemplate):
-    """#collection or #collection/<hall>: every exhibit as a card, filtered by hall (links), where it runs and a search.
-    The cards come from the catalogue in the browser (mlx.cards), so filtering needs no server call."""
+    """#collection or #collection/<hall>: every exhibit as the question it answers, filtered by hall (links), where it runs and a search.
+    The rows come from the catalogue in the browser (mlx.cards), so filtering needs no server call."""
 
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
@@ -28,7 +28,7 @@ class Collection(CollectionTemplate):
             self.heading.text = h["title"]
             self.intro.text = h["line"]
         else:
-            self.intro.text = ("%s things machine learning can do for you, in %s halls. %s run right here in your browser; "
+            self.intro.text = ("Find it by the question you have. %s exhibits in %s halls: %s run right here in your browser, "
                                "the rest have a saved sample run and an install guide.") % (c.get("total", 0), c.get("halls", 0),
                                                                                             c.get("browser", 0))
         state.set_control_attr(self.search_box, "aria-label", "Search the collection")

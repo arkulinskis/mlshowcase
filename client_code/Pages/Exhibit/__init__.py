@@ -38,7 +38,10 @@ class Exhibit(ExhibitTemplate):
         self.hall_icon.classes.add("ic-" + e["icon"])
         self.title.text = e["title"]
         state.heading(self.title, 1)
+        self.ask.text = e.get("ask") or ""
         self.tagline.text = e.get("tagline") or ""
+        self.lab_box.visible = bool(e.get("lab"))
+        self.lab_panel.items = e.get("lab") or []
         self.runs.text = e["runs_label"]
         self.level.text = e["level_label"]
         self.size.text = e.get("size") or ""

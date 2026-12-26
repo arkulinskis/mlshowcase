@@ -30,6 +30,11 @@ class Bench(BenchTemplate):
             self.intro.text = "Welcome back%s. Everything you saved and tried, on any device." % (", " + first if first else "")
         else:
             self.intro.text = "Kept in this browser. Make a free account to keep it everywhere."
+        if me:
+            lab = state.call_quiet("sync_lab", mlx.lab_answers())
+            if lab and lab.get("ok"):
+                mlx.lab_merge(lab["answers"])
+        self._lab()
         live = len([t for t in tried if t.get("live")])
         total = mlx.counts().get("total", 0)
         self.tried_count.text = str(len(tried))
@@ -52,6 +57,20 @@ class Bench(BenchTemplate):
         nxt = [x for x in SUGGEST if x not in done][:3]
         self.next_panel.items = mlx.cards(ids=nxt)
         self._key_line()
+
+    def _lab(self):
+        """The experiment to carry on with (or the first one), and how many guesses are made."""
+        p = mlx.lab_progress()
+        rows = mlx.labs()
+        left = [r for r in rows if r["done"] < r["total"]]
+        started = [r for r in left if r["done"]]
+        self.lab_panel.items = (started or left)[:1]
+        if not p["done"]:
+            self.lab_line.text = "Guess what a model will do, then watch it happen. A good first one:"
+        elif left:
+            self.lab_line.text = "%d of %d guesses made. Next:" % (p["done"], p["total"])
+        else:
+            self.lab_line.text = "All six experiments done."
 
     def _key_line(self):
         if mlx.has_key():

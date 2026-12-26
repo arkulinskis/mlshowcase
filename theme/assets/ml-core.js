@@ -32,7 +32,7 @@
 
   function card(e) {
     var h = hall(e.hall);
-    return { id: e.id, no: e.no, no_text: 'No. ' + pad(e.no), title: e.title, tagline: e.tagline || '', hall: e.hall,
+    return { id: e.id, no: e.no, ask: e.ask || '', no_text: 'No. ' + pad(e.no), title: e.title, tagline: e.tagline || '', hall: e.hall,
       hall_title: h.title, icon: HALL_ICON[e.hall] || 'sparkle', runs: e.runs, runs_label: RUNS[e.runs] || e.runs,
       level: e.level, level_label: LEVEL[e.level] || e.level, chore: e.chore || '', before: e.before || '',
       after: e.after || '', needs: needs(e).join(','), href: '#exhibit/' + e.id,
@@ -41,7 +41,7 @@
   MLX.card = function (id) { var e = byId(id); return JSON.stringify(e ? card(e) : null); };
 
   function words(e) {
-    return [e.title, e.tagline, e.chore, e.tech, e.story, (e.uses || []).join(' '), hall(e.hall).title].join(' ').toLowerCase();
+    return [e.ask, e.title, e.tagline, e.chore, e.tech, e.story, (e.uses || []).join(' '), hall(e.hall).title].join(' ').toLowerCase();
   }
 
   /* filter: {hall, runs, level, q, ids:[...]} */
@@ -92,6 +92,7 @@
     var ins = e.install || {};
     o.install_steps = (ins.steps || []).map(function (s, n) { return { n: n + 1, t: s.t, code: s.code || '' }; });
     o.learn = (e.learn || []).map(function (l) { return { title: l.title, url: l.url, kind: l.kind }; });
+    o.lab = MLX.lab ? JSON.parse(MLX.lab.list()).filter(function (x) { return MLX.lab.forExhibit(id).indexOf(x.id) >= 0; }) : [];
     if (o.demo) { delete o.demo.samples; delete o.demo.schema; delete o.demo.docs; }
     return JSON.stringify(o);
   };

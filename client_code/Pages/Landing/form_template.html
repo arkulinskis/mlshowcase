@@ -1,25 +1,39 @@
 <anvil-form layout="ML_Showcase.Layouts.Shell">
   <anvil-block slot="content">
     <div class="page-landing">
-      <!-- Persuade mode. The hero's one authored moment is the specimen case (Components/SpecimenCase, ml-hero.js).
-           Keep .lp-hero and the #auth/signup link inside it: tests and hero shots look for them. -->
+      <!-- Persuade mode. The hero's one authored moment is a model learning in front of you (Components/LabHero, ml-nd.js):
+           the Lab's first experiment with real numbers. Keep .lp-hero and the #auth/signup link inside it: tests look for them. -->
       <section class="lp-hero">
         <div class="ui-wrap">
           <div>
             <h1>Machine learning, out of the lab and <em>onto your desk</em></h1>
-            <p class="lp-lead">52 working exhibits of what AI can take off your hands: reading receipts, captioning a call, cutting out a photo, sorting an inbox, answering from your own documents. Try each one here, then take it home.</p>
+            <p class="lp-lead">52 working exhibits that read receipts, caption a call, cut out a photo and sort an inbox. And a Lab where you guess what a model will do, then watch it happen.</p>
             <div class="lp-cta">
-              <a class="ui-btn primary lg" href="#collection">Open the collection <i class="ic ic-arrow"></i></a>
-              <a class="ui-btn lg" href="#auth/signup" anvil:name="guest_cta">Make a free account</a>
-              <a class="ui-btn lg" href="#bench" anvil:name="member_cta">Your bench</a>
+              <a class="ui-btn primary lg" href="#lab/descent">Make your first guess <i class="ic ic-arrow"></i></a>
+              <a class="ui-btn lg" href="#collection">Open the collection</a>
             </div>
-            <div class="lp-proof">
-              <span><i class="ic ic-check"></i>Most run in your browser</span>
-              <span><i class="ic ic-check"></i>Your camera never leaves your device</span>
-              <span><i class="ic ic-check"></i>An install guide for every one</span>
-            </div>
+            <p class="lp-free">Free, no account needed. <a href="#auth/signup" anvil:name="guest_cta">Make an account</a><a href="#bench" anvil:name="member_cta">Open your bench</a> to keep your place on every device.</p>
           </div>
-          <anvil-component type="ML_Showcase.Components.SpecimenCase" name="specimen"></anvil-component>
+          <anvil-component type="ML_Showcase.Components.LabHero" name="hero"></anvil-component>
+        </div>
+      </section>
+
+      <section class="lp-section nd-tint" id="lab">
+        <div class="ui-wrap mx-halls-wrap">
+          <div class="mx-halls-head">
+            <h2>Six ideas, understood by breaking them</h2>
+            <p class="muted">Each experiment asks what will happen when you turn one dial. Commit to a guess, then the change runs for real and you see the two side by side.</p>
+            <p class="muted">Every run has a link that keeps its settings, so a class can open the same picture.</p>
+            <a class="ui-btn" href="#lab">Open the Lab</a>
+          </div>
+          <div class="lab-rows"><anvil-component type="RepeatingPanel" name="lab_panel" prop:item_template="ML_Showcase.Items.LabRow" prop:role='["contents"]'></anvil-component></div>
+        </div>
+      </section>
+
+      <section class="lp-section" id="questions">
+        <div class="ui-wrap">
+          <div class="lp-head"><h2>Start from a question you really have</h2><p>Every exhibit answers one. These six take under a minute each.</p></div>
+          <anvil-component type="RepeatingPanel" name="picks_panel" prop:item_template="ML_Showcase.Items.ExhibitCard" prop:role='["mx-grid"]'></anvil-component>
         </div>
       </section>
 
@@ -27,28 +41,22 @@
         <div class="ui-wrap mx-halls-wrap">
           <div class="mx-halls-head">
             <h2>Ten halls, one idea in each</h2>
-            <p class="muted">Seeing, hearing, speaking, pictures, language, assistants, building, motion, video and what is under the hood. Each hall holds exhibits that do one ordinary chore with a model.</p>
+            <p class="muted">Each hall holds exhibits that do one ordinary chore with a model.</p>
+            <anvil-component type="ML_Showcase.Components.SpecimenCase" name="specimen"></anvil-component>
             <a class="ui-btn" href="#collection">See every exhibit</a>
           </div>
           <div class="mx-hallrows"><anvil-component type="RepeatingPanel" name="halls_panel" prop:item_template="ML_Showcase.Items.HallCard" prop:role='["contents"]'></anvil-component></div>
         </div>
       </section>
 
-      <section class="lp-section" id="how">
+      <section class="lp-section nd-tint" id="how">
         <div class="ui-wrap">
           <div class="lp-head"><h2>How a visit works</h2><p>Every exhibit is built the same way, so the second one takes seconds.</p></div>
-          <div class="lp-steps">
-            <div class="ui-card lp-step"><h3>Read the label</h3><p class="muted">What it does, the chore it removes, where it runs and how big the download is. No surprises.</p></div>
-            <div class="ui-card lp-step"><h3>Try it here</h3><p class="muted">Each one opens on a real sample run. Then use your camera, your microphone, your photo, or your own Claude key.</p></div>
-            <div class="ui-card lp-step"><h3>Take it home</h3><p class="muted">Install steps and a starter script you can copy or download, plus where to learn how it works.</p></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="lp-section">
-        <div class="ui-wrap">
-          <div class="lp-head"><h2>Start with one of these</h2><p>Six favourites from different halls. Each takes under a minute.</p></div>
-          <anvil-component type="RepeatingPanel" name="picks_panel" prop:item_template="ML_Showcase.Items.ExhibitCard" prop:role='["mx-grid", "mx-grid-3"]'></anvil-component>
+          <ol class="lp-steps">
+            <li class="lp-step"><h3>Read the label</h3><p class="muted">What it does, the chore it removes, where it runs and how big the download is.</p></li>
+            <li class="lp-step"><h3>Try it here</h3><p class="muted">Each one opens on a real sample run. Then use your camera, your microphone, your photo, or your own Claude key.</p></li>
+            <li class="lp-step"><h3>Take it home</h3><p class="muted">Install steps and a starter script you can copy or download, plus where to learn how it works.</p></li>
+          </ol>
         </div>
       </section>
 
@@ -90,8 +98,8 @@
       <section class="lp-section">
         <div class="ui-wrap">
           <div class="lp-band">
-            <div><h2>Pick a case and press Try</h2><p>No sign-up needed. Most exhibits answer in seconds.</p></div>
-            <a class="ui-btn lg" href="#collection" anvil:name="band_link">Open the collection</a>
+            <h2>What do you think happens if the steps get bigger?</h2>
+            <a class="ui-btn primary lg" href="#lab/descent" anvil:name="band_link">Guess, then watch</a>
           </div>
         </div>
       </section>

@@ -1,0 +1,74 @@
+<anvil-form layout="ML_Showcase.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap page-lab">
+      <div anvil:name="list_view">
+        <div class="mx-pagehead">
+          <div>
+            <h1 class="mx-h1">The Lab</h1>
+            <p class="mx-lead">Six small experiments on the ideas behind every exhibit. Guess what a change will do, then watch it really run. Being wrong is the useful part.</p>
+          </div>
+          <a class="ui-btn primary" href="#lab/descent" anvil:name="start_link"><i class="ic ic-play"></i><anvil-component type="Label" name="start_text" prop:text="Start with the first one" prop:role='["contents"]'></anvil-component></a>
+        </div>
+        <anvil-component type="Label" name="path_count" prop:role='["mx-count"]'></anvil-component>
+        <div class="lab-rows"><anvil-component type="RepeatingPanel" name="path_panel" prop:item_template="ML_Showcase.Items.LabRow" prop:role='["contents"]'></anvil-component></div>
+        <div class="lab-teach">
+          <h2>Teaching with it</h2>
+          <p>Every experiment has a button that copies a link to the exact settings on screen, with the run you kept to compare. Send it to a class and everyone opens the same picture. No account needed, nothing to install, and the numbers are worked out in the browser.</p>
+        </div>
+      </div>
+
+      <div anvil:name="one_view">
+        <a href="#lab" class="mx-back"><i class="ic ic-back"></i><span>The Lab</span></a>
+        <div class="lab-head">
+          <anvil-component type="Label" name="ask_label" prop:role='["mx-h1"]'></anvil-component>
+          <anvil-component type="Label" name="line_label" prop:role='["mx-lead"]'></anvil-component>
+          <anvil-component type="Label" name="place" prop:role='["mx-count"]'></anvil-component>
+        </div>
+        <div class="lab-desk">
+          <anvil-component type="ML_Showcase.Components.LabStage" name="stage"></anvil-component>
+          <section class="lab-quiz" aria-label="Guess first">
+            <anvil-component type="Label" name="step" prop:role='["mx-count"]'></anvil-component>
+            <anvil-component type="Label" name="question" prop:role='["lab-question"]'></anvil-component>
+            <div class="lab-options"><anvil-component type="RepeatingPanel" name="options_panel" prop:item_template="ML_Showcase.Items.LabOption" prop:role='["contents"]'></anvil-component></div>
+            <anvil-component type="Label" name="hint" prop:role='["muted"]' prop:text="Pick one and the change runs in the picture."></anvil-component>
+            <div class="lab-verdict" anvil:name="verdict_box" role="status">
+              <anvil-component type="Label" name="verdict" prop:role='["lab-verdict-t"]'></anvil-component>
+              <anvil-component type="Label" name="said" prop:role='["lab-verdict-said"]'></anvil-component>
+              <anvil-component type="Label" name="why" prop:role='["lab-verdict-why"]'></anvil-component>
+            </div>
+            <div class="lab-quiz-foot">
+              <anvil-component type="Button" name="back_button" prop:text="Back" prop:role='["btn"]'></anvil-component>
+              <anvil-component type="Button" name="next_button" prop:text="Next question" prop:role='["btn", "btn-primary"]'></anvil-component>
+              <span anvil:name="finish_box"><a class="ui-btn primary" href="#lab" anvil:name="finish_link"><anvil-component type="Label" name="finish_text" prop:role='["contents"]'></anvil-component></a></span>
+            </div>
+          </section>
+        </div>
+        <div class="lab-notes">
+          <section>
+            <h2>In plain words</h2>
+            <div role="list"><anvil-component type="RepeatingPanel" name="words_panel" prop:item_template="ML_Showcase.Items.TermRow" prop:role='["contents"]'></anvil-component></div>
+          </section>
+          <section>
+            <h2>What is simplified here</h2>
+            <anvil-component type="Label" name="limits" prop:role='["mx-prose"]'></anvil-component>
+            <p><a href="#lab" target="_blank" rel="noopener" anvil:name="source_link">Read more: <anvil-component type="Label" name="source_text" prop:role='["contents"]'></anvil-component></a></p>
+          </section>
+        </div>
+        <section class="mx-related">
+          <h2>See the idea at work</h2>
+          <anvil-component type="RepeatingPanel" name="related_panel" prop:item_template="ML_Showcase.Items.ExhibitCard" prop:role='["mx-grid"]'></anvil-component>
+        </section>
+        <nav class="mx-pager" aria-label="Previous and next experiment">
+          <a href="#lab" anvil:name="prev_link" class="mx-pager-prev"><i class="ic ic-back"></i><span><small>Previous</small><anvil-component type="Label" name="prev_title"></anvil-component></span></a>
+          <a href="#lab" anvil:name="next_link" class="mx-pager-next"><span><small>Next</small><anvil-component type="Label" name="next_title"></anvil-component></span><i class="ic ic-arrow"></i></a>
+        </nav>
+      </div>
+
+      <div class="ui-empty" anvil:name="missing_box">
+        <i class="ic ic-sliders"></i>
+        <h2>That experiment does not exist</h2>
+        <a class="ui-btn primary" href="#lab">See all six</a>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

@@ -9,6 +9,7 @@
             <span class="mx-hall"><i class="ic" anvil:name="hall_icon"></i><anvil-component type="Label" name="hall" prop:role='["mx-hall-name"]'></anvil-component></span>
           </div>
           <anvil-component type="Label" name="title" prop:role='["mx-h1"]'></anvil-component>
+          <anvil-component type="Label" name="ask" prop:role='["mx-ask"]'></anvil-component>
           <anvil-component type="Label" name="tagline" prop:role='["mx-lead"]'></anvil-component>
           <div class="mx-tags">
             <anvil-component type="Label" name="runs" prop:role='["mx-tag"]'></anvil-component>
@@ -55,6 +56,10 @@
 
       <section class="mx-panel" anvil:name="panel_how" role="tabpanel">
         <anvil-component type="Label" name="tech" prop:role='["mx-tech"]'></anvil-component>
+        <div class="mx-labidea" anvil:name="lab_box">
+          <h3>Try the idea behind it in the Lab</h3>
+          <div class="lab-rows"><anvil-component type="RepeatingPanel" name="lab_panel" prop:item_template="ML_Showcase.Items.LabRow" prop:role='["contents"]'></anvil-component></div>
+        </div>
         <div class="mx-steps" role="list"><anvil-component type="RepeatingPanel" name="steps_panel" prop:item_template="ML_Showcase.Items.StepRow" prop:role='["contents"]'></anvil-component></div>
       </section>
 

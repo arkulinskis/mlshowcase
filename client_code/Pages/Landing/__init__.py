@@ -11,14 +11,15 @@ PICKS = ["face-mesh", "remove-background", "voice-casting", "receipt-reader", "m
 
 
 class Landing(LandingTemplate):
-    """#landing, the front page (Persuade): the specimen case hero, the Watch section (pitch + how-to videos), the ten halls, how a visit works, six picks,
-    the honest labels, the tours and the FAQ. Static copy lives in the template."""
+    """#landing, the front page (Persuade): a model learning as the hero (LabHero), the Lab's six experiments, six
+    questions, the ten halls with the specimen case, how a visit works, the honest labels, the tours, the FAQ and the videos. Static copy lives in the template."""
 
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
         me = state.me()
         self.guest_cta.visible = not me
         self.member_cta.visible = bool(me)
+        self.lab_panel.items = mlx.labs()
         self.halls_panel.items = mlx.halls()
         self.picks_panel.items = mlx.cards(ids=PICKS)
         self.tours_panel.items = mlx.tours()

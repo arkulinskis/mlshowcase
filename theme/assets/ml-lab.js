@@ -250,7 +250,7 @@
       limits: 'Simplified: one middle layer and two inputs. The training is real (all 160 points per round, the Adam method, learning rate 0.05). In big networks single units rarely have such a clear job.',
       source: ['Learning representations by back-propagating errors (Rumelhart, Hinton and Williams, 1986)', 'https://www.nature.com/articles/323533a0'], exhibits: ['photo-sorter', 'object-counter', 'face-mesh'] },
 
-    { id: 'overfit', run: overfit, scene: '2d', icon: 'chart', title: 'Memorising or learning', ask: 'Why does a model ace practice and fail on new data?', minutes: 4,
+    { id: 'overfit', run: overfit, scene: '2d', icon: 'wave', title: 'Memorising or learning', ask: 'Why does a model ace practice and fail on new data?', minutes: 4,
       line: 'The dots are measurements with some noise. The curve is the model. The dashed line is the real pattern, which the model never sees.',
       dials: [range('bends', 'Freedom to bend (degree)', 1, 14, 1, 4, '', '1 is a straight line, 14 can wiggle through 15 points.'), range('points', 'Practice points', 15, 120, 5, 15, '', 'How many examples the model learns from.'), range('noise', 'Noise in the data', 0, 0.5, 0.05, 0.25, '', 'How much each measurement is off at random.')],
       challenges: [
@@ -292,7 +292,7 @@
       limits: 'Real numbers from all-MiniLM-L6-v2, computed once and saved here. This model was made for sentences, and single words are its hardest case. Another model would place them differently.',
       source: ['The model card of all-MiniLM-L6-v2', 'https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2'], exhibits: ['meaning-search', 'hybrid-search', 'inbox-sorter'] },
 
-    { id: 'chance', run: chance, scene: '2d', icon: 'shuffle', title: 'Picking the next word', ask: 'Why does a chatbot answer differently each time?', minutes: 3,
+    { id: 'chance', run: chance, scene: '2d', icon: 'dice', title: 'Picking the next word', ask: 'Why does a chatbot answer differently each time?', minutes: 3,
       line: 'A language model gives every word in its vocabulary a score. Then one is drawn at random, weighted by the scores. These are real scores from GPT-2, a small model from 2019.',
       dials: [seg('text', 'The text so far', [['fact', 'The capital of France is'], ['story', 'Once upon a time there was a'], ['habit', 'I drink a cup of']], 'habit', 'What the model is asked to carry on.'), range('heat', 'Temperature', 0.1, 2, 0.1, 1, '', 'Below 1 sharpens the scores, above 1 flattens them.'), range('keep', 'Keep the top (top-p)', 10, 100, 5, 100, '%', 'Drop the unlikely words, keeping this share of the total chance.')],
       challenges: [
@@ -348,6 +348,11 @@
     },
     guess: function (id, cid, n) { var s = store(); (s[id] = s[id] || {})[cid] = n; try { localStorage.setItem('mlshowcase.lab', JSON.stringify(s)); } catch (e) { /* storage off: progress just isn't kept */ } },
     progress: function () { var t = 0, d = 0; LAB.forEach(function (e) { t += e.challenges.length; d += done(e.id); }); return JSON.stringify({ total: t, done: d, experiments: LAB.filter(function (e) { return done(e.id) >= e.challenges.length; }).map(function (e) { return e.id; }) }); },
-    reset: function (id) { var s = store(); delete s[id]; try { localStorage.setItem('mlshowcase.lab', JSON.stringify(s)); } catch (e) { /* storage off */ } }
+answers: function () { return JSON.stringify(store()); },
+    merge: function (json) {           // guesses from the visitor's account; a guess already made here stays
+      var s = store(), a = JSON.parse(json || '{}'); Object.keys(a).forEach(function (id) { if (!find(id)) return; s[id] = s[id] || {}; Object.keys(a[id]).forEach(function (c) { if (s[id][c] == null && challenge(find(id), c)) s[id][c] = a[id][c]; }); });
+      try { localStorage.setItem('mlshowcase.lab', JSON.stringify(s)); } catch (e) { /* storage off */ }
+    },
+    forExhibit: function (x) { return LAB.filter(function (e) { return e.exhibits.indexOf(x) >= 0; }).map(function (e) { return e.id; }); }
   };
 })();

@@ -17,13 +17,14 @@ PAGES = {
     "auth": ("guest", "Sign in"),
     "collection": (None, "The collection"),
     "exhibit": (None, "Exhibit"),
+    "lab": (None, "The Lab"),
     "tours": (None, "Guided tours"),
     "bench": (None, "Your bench"),
     "home": ("user", "Your bench"),
     "profile": ("user", "Your profile"),
     "admin": ("admin", "Admin"),
 }
-NAV = [("collection", "Collection", "grid"), ("tours", "Tours", "route"), ("bench", "Bench", "flask")]  # shown to everyone
+NAV = [("collection", "Collection", "grid"), ("lab", "Lab", "sliders"), ("tours", "Tours", "route"), ("bench", "Bench", "flask")]  # shown to everyone
 APP_NAME = "ML Showcase"
 _r: dict = {"after": "", "listening": False}
 
@@ -42,6 +43,9 @@ def _form(name):
     if name == "exhibit":
         from .Pages.Exhibit import Exhibit
         return Exhibit
+    if name == "lab":
+        from .Pages.Lab import Lab
+        return Lab
     if name == "tours":
         from .Pages.Tours import Tours
         return Tours

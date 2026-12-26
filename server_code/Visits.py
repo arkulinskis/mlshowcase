@@ -124,6 +124,54 @@ def merge_guest_bench(saved, tried):
     return C.ok(added=added)
 
 
+def _lab_clean(answers):
+    """Only known experiments, questions and option numbers; anything else a browser sends is dropped."""
+    out: dict = {}
+    for name, given in (answers.items() if isinstance(answers, dict) else []):
+        known = catalog_index.LAB_QUESTIONS.get(name)
+        if not known or not isinstance(given, dict):
+            continue
+        for q, n in given.items():
+            if q in known and type(n) in (int, float) and n == int(n) and 0 <= n < known[q]:
+                out.setdefault(name, {})[q] = int(n)
+    return out
+
+
+@anvil.server.callable(require_user=True)
+def sync_lab(answers):
+    """The Lab guesses of the signed-in visitor: what this browser has joins the account (the first guess stays), and the whole
+    set comes back. One `tries` row per question: exhibit 'lab-<experiment>', mode '<question>:<option>'."""
+    me = C.require_user()
+    new = _lab_clean(answers)
+    if C.rate_limited("lab", 200, 3600):
+        return C.fail("Too many guesses at once. They are kept in this browser.")
+    return C.ok(answers=_lab_merge(me, new))
+
+
+@tables.in_transaction
+def _lab_merge(me, new):
+    have = _lab_answers(me)
+    for name, given in new.items():
+        for q, n in given.items():
+            if q not in have.get(name, {}):
+                app_tables.tries.add_row(user=me, exhibit="lab-" + name, mode="%s:%d" % (q, n), count=1, first=C.now(),
+                                         last=C.now(), is_demo=False)
+                have.setdefault(name, {})[q] = n
+    return have
+
+
+def _lab_answers(me):
+    out: dict = {}
+    for r in app_tables.tries.search(user=me):
+        if (r["exhibit"] or "") not in catalog_index.LAB:
+            continue
+        q, _, n = (r["mode"] or "").partition(":")
+        name = r["exhibit"][4:]
+        if q in catalog_index.LAB_QUESTIONS.get(name, {}) and n.isdigit():
+            out.setdefault(name, {}).setdefault(q, int(n))
+    return out
+
+
 @anvil.server.callable(require_user=True)
 def admin_exhibit_stats():
     C.require_admin()

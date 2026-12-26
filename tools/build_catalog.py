@@ -34,6 +34,16 @@ def lab_titles():
         return {"lab-" + i: t for i, t in re.findall(r"\{ id: '(\w+)', run: .*?title: '([^']+)'", f.read())}
 
 
+def lab_questions():
+    """{'descent': {'small': 3, ...}}: every question id with its number of options, for checking what a browser sends."""
+    with open(os.path.join(ROOT, "theme", "assets", "ml-lab.js"), encoding="utf-8") as f:
+        parts = re.split(r"\{ id: '(\w+)', run: ", f.read())[1:]
+    out = {}
+    for name, body in zip(parts[::2], parts[1::2]):
+        out[name] = {c: len(re.findall(r"'(?:[^'\\\\]|\\\\.)*'", o)) for c, o in re.findall(r"\{ id: '(\w+)', ask: .*?options: \[(.*?)\],\n", body)}
+    return out
+
+
 def main():
     skel = load("_skeleton.json")
     written = {}
@@ -74,6 +84,7 @@ def main():
           "TAGLINES: dict = %s" % json.dumps({e["id"]: e["tagline"] for e in exhibits}, ensure_ascii=False, indent=1),
           "HALLS: list = %s" % json.dumps([[h["id"], h["title"], h["line"]] for h in skel["halls"]], ensure_ascii=False, indent=1),
           "LAB: dict = %s  # the Lab's experiments (theme/assets/ml-lab.js): their runs are kept as tries 'lab-<id>'" % json.dumps(lab_titles(), ensure_ascii=False),
+          "LAB_QUESTIONS: dict = %s  # question ids and how many options each has" % json.dumps(lab_questions()),
           ""]
     with open(os.path.join(ROOT, "server_code", "catalog_index.py"), "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(py))

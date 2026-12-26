@@ -16,6 +16,12 @@
       </div>
 
       <section class="mx-benchsec">
+        <h2>The Lab</h2>
+        <anvil-component type="Label" name="lab_line" prop:role='["muted"]'></anvil-component>
+        <div class="lab-rows"><anvil-component type="RepeatingPanel" name="lab_panel" prop:item_template="ML_Showcase.Items.LabRow" prop:role='["contents"]'></anvil-component></div>
+      </section>
+
+      <section class="mx-benchsec">
         <h2>Saved</h2>
         <anvil-component type="RepeatingPanel" name="saved_panel" prop:item_template="ML_Showcase.Items.ExhibitCard" prop:role='["mx-grid"]'></anvil-component>
         <div class="ui-empty" anvil:name="saved_empty">
@@ -35,7 +41,7 @@
         <section class="mx-benchsec">
           <h2>Try next</h2>
           <anvil-component type="RepeatingPanel" name="next_panel" prop:item_template="ML_Showcase.Items.ExhibitCard" prop:role='["mx-stack"]'></anvil-component>
-          <div class="ui-card mx-keycard">
+          <div class="mx-keycard">
             <h3><i class="ic ic-key"></i> Claude key</h3>
             <anvil-component type="Label" name="key_line" prop:role='["muted"]'></anvil-component>
             <anvil-component type="Button" name="key_button" prop:text="Key settings" prop:role='["btn"]'></anvil-component>

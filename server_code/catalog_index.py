@@ -161,3 +161,4 @@ HALLS: list = [
  ]
 ]
 LAB: dict = {"lab-descent": "Walking downhill", "lab-network": "Inside a small network", "lab-overfit": "Memorising or learning", "lab-threshold": "Where to draw the line", "lab-meaning": "Words as places", "lab-chance": "Picking the next word"}  # the Lab's experiments (theme/assets/ml-lab.js): their runs are kept as tries 'lab-<id>'
+LAB_QUESTIONS: dict = {"descent": {"small": 3, "big": 3, "edge": 3, "valley": 3}, "network": {"none": 3, "flat": 3, "zero": 3}, "overfit": {"free": 3, "more": 3, "clean": 2}, "threshold": {"lazy": 3, "rare": 3, "lower": 3}, "meaning": {"opposites": 3, "map": 3, "two": 3}, "chance": {"cold": 3, "hot": 3, "fact": 3}}  # question ids and how many options each has

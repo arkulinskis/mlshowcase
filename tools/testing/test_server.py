@@ -137,7 +137,7 @@ bad(call("exhibit_info", "no-such-exhibit"))
 ok(call("record_run", first, "sample"))
 info = ok(call("exhibit_info", first))
 assert info["runs"] == 1 and info["saves"] == 0 and info["saved"] is False and info["tried"] is False
-for fn, args in [("toggle_save", (first,)), ("get_bench", ()), ("merge_guest_bench", ([first], [first])), ("admin_exhibit_stats", ())]:
+for fn, args in [("sync_lab", ({},)), ("toggle_save", (first,)), ("get_bench", ()), ("merge_guest_bench", ([first], [first])), ("admin_exhibit_stats", ())]:
     assert denied(fn, *args), fn
 as_user(ana)
 bad(call("toggle_save", "nope"))
@@ -163,6 +163,14 @@ assert st["runs"] == 2 and st["live"] == 1 and st["rows"][0]["id"] == first
 assert M["DemoData"].state() == "loaded" and T.users.search(is_demo=True), "demo visitors load for the admin"
 ok(call("demo_remove"))
 assert M["DemoData"].state() == "removed" and not T.saves.search(is_demo=True) and not T.users.search(is_demo=True)
+# the Lab: guesses join the account, rubbish is dropped, the first guess stays, and they never count as exhibits
+before = len(call("get_bench")["tried"])
+r = ok(call("sync_lab", {"descent": {"small": 1, "big": 9, "nope": 0}, "x": {"y": 1}, "chance": "hack"}))
+assert r["answers"] == {"descent": {"small": 1}}, r
+r = ok(call("sync_lab", {"descent": {"small": 0, "big": 0}, "chance": {"hot": 2}}))
+assert r["answers"] == {"descent": {"small": 1, "big": 0}, "chance": {"hot": 2}}, r
+assert ok(call("sync_lab", None))["answers"] == r["answers"]
+assert len(call("get_bench")["tried"]) == before
 assert call("get_bench")["total"] == len(ids)
 assert set(call("admin_exhibit_stats")["rows"][0].keys()) >= {"id", "title", "runs", "saves"}
 assert M["DemoData"].state() == "removed", "removed demo data doesn't come back by itself"

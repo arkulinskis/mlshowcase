@@ -6,6 +6,7 @@ Python asks for small JSON slices of it, so the pages stay quick under Skulpt:
     mlx.cards(hall=, runs=, level=, q=, ids=)  list of card dicts for Items.ExhibitCard
     mlx.exhibit(id)                             one exhibit with links (prev, next, related_cards, tours, steps ...)
     mlx.halls() / mlx.tours() / mlx.tour(id)    the halls and the guided tours
+    mlx.labs() / mlx.lab(id)                    the Lab's experiments (ml-lab.js); lab_judge = what really happened
     mlx.counts()                                {total, browser, pc, cloud, halls, tours}
     mlx.local_*                                 the guest bench kept in this browser
     mlx.has_key() / mlx.key_masked()            the visitor's own Claude key (kept in this browser only)
@@ -56,6 +57,36 @@ def tours():
 
 def tour(tour_id):
     return _j(_mlx().tour(tour_id))
+
+
+def labs():
+    return _j(_mlx().lab.list()) or []
+
+
+def lab(experiment_id):
+    return _j(_mlx().lab.get(experiment_id))
+
+
+def lab_judge(experiment_id, challenge_id):
+    """{right: option number, said: one sentence}, read off the real run."""
+    return _j(_mlx().lab.judge(experiment_id, challenge_id))
+
+
+def lab_guess(experiment_id, challenge_id, n):
+    _mlx().lab.guess(experiment_id, challenge_id, n)
+
+
+def lab_progress():
+    return _j(_mlx().lab.progress())
+
+
+def lab_answers():
+    """{experiment: {question: option number}} guessed in this browser."""
+    return _j(_mlx().lab.answers()) or {}
+
+
+def lab_merge(answers):
+    _mlx().lab.merge(json.dumps(answers))
 
 
 def counts():
