@@ -87,6 +87,7 @@
 .lab-head .anvil-role-mx-count { margin: 12px 0 0; }
 .lab-desk { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(280px, 1fr); gap: 24px 56px; align-items: start; margin-bottom: 56px; }
 .lab-desk > * { min-width: 0; }
+.lab-stage { scroll-margin-top: calc(var(--header-h) + 8px); }
 .lab-quiz { position: sticky; top: calc(var(--header-h) + 20px); display: grid; gap: 14px; padding-top: 18px; }
 .lab-quiz .anvil-role-mx-count { margin: 0; }
 .anvil-role-lab-question { font-size: 1.2rem; line-height: 1.4; font-weight: 600; text-wrap: pretty; }
@@ -114,7 +115,6 @@
   .lab-desk, .lab-notes { grid-template-columns: minmax(0, 1fr); }
   .lab-quiz { position: static; padding-top: 0; }
   .lab-desk { gap: 8px; }
-  .lab-stage { scroll-margin-top: calc(var(--header-h) + 8px); }
 }
 @media (max-width: 620px) { .lab-row { grid-template-columns: 26px 1fr; } .anvil-role-lab-row-status { grid-column: 2; text-align: left; } }
 

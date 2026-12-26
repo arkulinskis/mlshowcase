@@ -28,9 +28,11 @@ class LabStage(LabStageTemplate):
             self._inst.show(settings, kept)
 
     def scroll_here(self):
-        """On a phone the picture is above the questions: bring it into view when a guess starts it."""
+        """After a guess: on a phone the picture is above the questions, on a low laptop screen the answer can end up
+        below the edge. In both cases put the picture right under the header."""
         node = anvil.js.get_dom_node(self.host)
-        if window.innerWidth < 900:
+        quiz = window.document.querySelector(".lab-quiz")
+        if window.innerWidth < 900 or (quiz and quiz.getBoundingClientRect().bottom > window.innerHeight):
             node.scrollIntoView({"behavior": "auto" if window.MLX.reduced() else "smooth", "block": "start"})
 
     def _mount(self):
