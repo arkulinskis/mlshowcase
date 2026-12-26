@@ -96,6 +96,8 @@ if __name__ == "__main__":
         near = [w["words"][j] + " %.2f" % C[i, j] for j in np.argsort(-C[i]) if j != i][:5]
         mapn = [w["words"][j] for j in np.argsort(((P - P[i]) ** 2).sum(1)) if j != i][:5]
         print(q, near, "| map:", mapn)
+    with open(os.path.join(ROOT, "content", "_labdata.json"), encoding="utf-8") as f:
+        d["langs"] = json.load(f)["langs"]   # written by lang_profiles.py: keep it
     with open(os.path.join(ROOT, "content", "_labdata.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(d, f, ensure_ascii=False, separators=(",", ":"))
     print(os.path.getsize(os.path.join(ROOT, "content", "_labdata.json")), "bytes")

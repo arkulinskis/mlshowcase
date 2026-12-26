@@ -207,7 +207,7 @@ Sign-up keeps the tick box (`legal.consent_field()` in Pages/Auth). Feedback = P
   `tools/testing/lab_test.py` (numpy + torch, "C:/Program Files/Python311/python.exe") after any edit, and re-read every `why`.
 - `theme/assets/ml-nd.js` draws them (`MLX.labStage`, `MLX.labHero`) and must never invent a number. 3D only where depth is a value.
 - New question: add it in ml-lab.js, then `tools/build_catalog.py` (the server checks ids against `catalog_index.LAB_QUESTIONS`).
-- Real model data: `tools/samples/lab_data.py` writes `content/_labdata.json`.
+- Real model data: `tools/samples/lab_data.py` writes `content/_labdata.json`. Its `langs` part (letter profiles of the language exhibit) comes from `tools/samples/lang_profiles.py`, which also prints the accuracy.
 - Every exhibit needs a question in `content/_asks.json`; the build stops without one.
 - "Break it on purpose" buttons live at the top of `ml-labs.js` (HYBREAK, CHBREAK, COBREAK, JUBREAK, FIBREAK). `tools/ui/flow.js` checks
   that the numbers match each sentence.

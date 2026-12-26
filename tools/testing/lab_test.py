@@ -22,12 +22,30 @@ o.net = ['cross', 'ring'].map(p => { const r = L.run('network', {pattern: p, rou
 o.next = []; ['fact', 'story', 'habit'].forEach(text => [.5, 1, 1.5].forEach(heat => [50, 90, 100].forEach(keep => { const r = L.run('chance', {text, heat, keep}); o.next.push([text, heat, keep, r.top, r.kept, r.tail]); })));
 o.judge = L.ids.map(id => JSON.parse(L.get(id)).challenges.map(c => [id + '/' + c.id, c.options[JSON.parse(L.judge(id, c.id)).right], c.guess]));
 o.safe = [L.pack('descent', {step: 'x<script>', moves: 1e9}), L.pack('descent', L.unpack('descent', 'step-0.28_surface-wave')), L.pack('meaning', {word: 'nonsense'})];
+const src = fs.readFileSync('theme/assets/ml-labs.js', 'utf8');
+o.lang = new Function('window', 'MLX', src.slice(src.indexOf('  function grams('), src.indexOf('  LAB.langid')) + '; return MLX.detectLanguage;')(globalThis, {});
+o.lang = SENTENCES.map(q => { const r = o.lang(q[1]); return [q[0], r.list[0].lang, r.list[0].p, r.weak]; });
 console.log(JSON.stringify(o));
 """
 EXPECT = {"descent/small": "runs out", "descent/big": "fewer moves", "descent/edge": "blows up", "descent/valley": "different valleys",
           "network/none": "fails", "network/flat": "fails like", "network/zero": "never move", "overfit/free": "new points goes up", "overfit/more": "improves",
           "overfit/clean": "No,", "threshold/lazy": "99%", "threshold/rare": "Mostly wrong", "threshold/lower": "More false alarms",
           "meaning/opposites": "Very close", "meaning/map": "Hardly any", "meaning/two": "Both", "chance/cold": "Nearly always", "chance/hot": "Mostly from outside", "chance/fact": "Something else"}
+LANG_SENTENCES = {
+    "English": ["Where is the train station?", "I would like a table for two please", "Can I pay by card here?", "The meeting starts at nine tomorrow"],
+    "French": ["Où se trouve la gare la plus proche ?", "Je voudrais une table pour deux personnes", "Est-ce que je peux payer par carte ?", "La réunion commence demain à neuf heures"],
+    "Spanish": ["¿Dónde está la estación de tren?", "Quisiera una mesa para dos personas", "¿Puedo pagar con tarjeta?", "La reunión empieza mañana a las nueve"],
+    "German": ["Wo ist der Bahnhof?", "Ich möchte einen Tisch für zwei Personen", "Kann ich mit Karte bezahlen?", "Die Besprechung beginnt morgen um neun Uhr"],
+    "Italian": ["Ciao, a che ora apre la farmacia domani?", "Vorrei un tavolo per due persone", "Posso pagare con la carta?", "La riunione comincia domani alle nove"],
+    "Portuguese": ["Onde fica a estação de trem?", "Eu queria uma mesa para duas pessoas", "Posso pagar com cartão?", "A reunião começa amanhã às nove horas"],
+    "Dutch": ["Waar is het station?", "Ik wil graag een tafel voor twee personen", "Kan ik met een kaart betalen?", "De vergadering begint morgen om negen uur"],
+    "Latvian": ["Labdien! Vai jums ir brīvs galdiņš diviem?", "Kur ir dzelzceļa stacija?", "Vai es varu maksāt ar karti?", "Sapulce sākas rīt deviņos no rīta"],
+    "Polish": ["Gdzie jest najbliższa apteka?", "Poproszę stolik dla dwóch osób", "Czy mogę zapłacić kartą?", "Spotkanie zaczyna się jutro o dziewiątej"],
+    "Swedish": ["Kan jag betala med kort här?", "Var ligger tågstationen?", "Jag skulle vilja ha ett bord för två", "Mötet börjar i morgon klockan nio"],
+    "Finnish": ["Hyvää huomenta, missä on bussipysäkki?", "Voinko maksaa kortilla?", "Haluaisin pöydän kahdelle", "Kokous alkaa huomenna kello yhdeksän"],
+    "Turkish": ["En yakın eczane nerede?", "Kartla ödeyebilir miyim?", "İki kişilik bir masa istiyorum", "Toplantı yarın saat dokuzda başlıyor"],
+    "Lithuanian": ["Kur yra traukinių stotis?", "Ar galiu mokėti kortele?", "Ar turite laisvą staliuką dviem?", "Susirinkimas prasideda rytoj devintą valandą"],
+    "": ["Hol van a legközelebbi vasútállomás?", "Kde je nejbližší nádraží, prosím?"]}  # never taught: must be flagged as weak
 n = 0
 
 
@@ -52,7 +70,7 @@ def mulberry(seed):
     return f
 
 
-o = json.loads(subprocess.run(["node", "-e", JS], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", check=True).stdout)
+o = json.loads(subprocess.run(["node", "-e", "const SENTENCES = " + json.dumps([[k, t] for k, ts in LANG_SENTENCES.items() for t in ts]) + ";" + JS], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", check=True).stdout)
 
 # 1 descent: least squares and the 2 / (largest curvature) limit
 x, y = np.array(o["line"]["x"]), np.array(o["line"]["y"])
@@ -130,4 +148,11 @@ if torch:
             opt.zero_grad(); loss.backward(); opt.step()
         ok("network weights", np.allclose(p.detach().numpy(), net["params"], atol=1e-5))
         ok("network loss", abs(loss.item() - net["loss"]) < 1e-8)
+# 7 language profiles: everyday sentences written for this test, none taken from the corpus
+known = [r for r in o["lang"] if r[0]]
+right = sum(r[0] == r[1] for r in known)
+print("languages: %d of %d right" % (right, len(known)), [r for r in known if r[0] != r[1]])
+ok("languages", right >= .9 * len(known))
+ok("no confident mistake", not [r for r in known if r[0] != r[1] and r[2] >= .9 and not r[3]])
+ok("unknown languages flagged", all(r[3] for r in o["lang"] if not r[0]))
 print("LAB: %d checks passed" % n)

@@ -24,7 +24,7 @@
    {"id": "review-triage", "note": "Sort feedback by mood without sending it anywhere."},
    {"id": "remove-background", "note": "Cut out a photo's subject in a second or two, locally."},
    {"id": "depth-from-photo", "note": "Depth from one photo, then tilt it like a window."},
-   {"id": "language-detect", "note": "A few kilobytes of letter statistics name the language."},
+   {"id": "language-detect", "note": "About 20 KB of letter statistics name the language."},
    {"id": "hum-to-notes", "note": "No model at all: plain maths hears the notes you hum."}
   ]},
  {"id": "production", "title": "From demo to production", "icon": "wrench",

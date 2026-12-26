@@ -1061,7 +1061,7 @@
       "before": "2 min",
       "after": "instant",
       "story": "A small guesthouse gets booking requests in six languages. Before a reply goes out, Elena needs to know which language to answer in and which translator to open. The detector names it the moment she pastes the message, even for Latvian and Lithuanian, which she cannot tell apart.",
-      "size": "nothing (the demo is a few KB of letter statistics)",
+      "size": "nothing (the demo is about 20 KB of letter statistics)",
       "tech": "Character trigram profiles in plain JavaScript, plus Chrome's LanguageDetector API",
       "privacy": "The text is checked inside your browser tab, so nothing leaves your device.",
       "steps": [
@@ -1071,19 +1071,19 @@
         },
         {
           "t": "Compare with language profiles",
-          "d": "Each language has a profile of its most common trigrams, counted from real text. 'ij ' suggests Dutch, 'ļļ' or 'ā' point towards Latvian."
+          "d": "Each language has a profile of its most common trigrams, counted from thousands of real sentences. 'ij ' suggests Dutch, 'ība' suggests Latvian."
         },
         {
           "t": "Score every language",
-          "d": "The detector counts how well the text's trigrams match each profile and turns the counts into scores."
+          "d": "Every trigram the text shares with a profile adds points, more for the common ones. The gaps between the totals become percentages."
         },
         {
           "t": "Ask Chrome too",
-          "d": "Where the browser has it (desktop Chrome 138 and later), the built-in LanguageDetector API gives its own guess and confidence, using a model Chrome downloads once."
+          "d": "Where the browser has it (Chrome 138 and later on computers, 157 and later on Android), the built-in LanguageDetector API gives its own guess and confidence, using a model Chrome downloads once."
         },
         {
           "t": "Say how sure it is",
-          "d": "The top language is shown with its score. If two languages are close, both are shown instead of pretending to know."
+          "d": "The percentages were tuned on real sentences: when it says 70 to 90%, it is right about 87% of the time. A weak match with every profile is reported as probably a language it was never taught."
         }
       ],
       "uses": [
@@ -1094,9 +1094,9 @@
       ],
       "tips": [
         "One or two words are not enough. 'ok', 'hotel' and names look the same in many languages.",
-        "Close relatives get mixed up: Danish and Norwegian, Spanish and Galician, Serbian and Croatian.",
+        "Close relatives get mixed up. In this demo most mistakes are short Spanish sentences taken for Portuguese or Italian.",
         "Mixed-language messages get one label. Check sentence by sentence if that matters.",
-        "Chrome's built-in API is desktop Chrome only, so always keep a fallback like the trigram detector."
+        "Not every browser has a built-in language API, so always keep a fallback like the trigram detector."
       ],
       "install": {
         "where": "python",
@@ -1116,7 +1116,7 @@
             "code": "pip install fasttext-wheel\ncurl -O https://dl.fbaipublicfiles.com/fasttext/supervised-models/lid.176.ftz"
           },
           {
-            "t": "In the browser: Chrome 138+ desktop has LanguageDetector.create() built in"
+            "t": "Built into Chrome 138+ (Android 157+): LanguageDetector.create()"
           }
         ],
         "script": {
@@ -1190,7 +1190,7 @@
         "Understanding a group chat full of slang"
       ],
       "tips": [
-        "Free and private option: desktop Chrome 138+ has a built-in Translator API that runs on your device, with simpler output.",
+        "Free and private option: Chrome 138+ (Android 161+) has a built-in Translator API that runs on your device, with simpler output.",
         "For legal, medical or official documents, use a certified human translator. Errors there have consequences.",
         "Less common languages and dialects get less accurate. Ask a native speaker before anything important.",
         "Personal messages go to the API provider. Hide names and numbers first if that matters (see Hide personal details)."
@@ -1213,7 +1213,7 @@
             "code": "python translate.py message.txt"
           },
           {
-            "t": "Free in-browser option, desktop Chrome 138+: Translator.create(), translate()"
+            "t": "Free in Chrome 138+ (Android 161+): Translator.create(), translate()"
           }
         ],
         "script": {
@@ -1362,7 +1362,7 @@
         "Meeting minutes for people who missed the meeting"
       ],
       "tips": [
-        "Free and private option: desktop Chrome 138+ has a built-in Summarizer API that runs on your device.",
+        "Free and private option: desktop Chrome 138+ has a Summarizer API that runs on your device. It needs 22 GB of free disk space.",
         "Summaries drop detail by design. Read the original for anything legal, medical or financial.",
         "Models can still miss a date buried in a long text. Check the deadlines list against the original.",
         "Cost grows with length: a 50-page document costs far more to summarise than an email."
@@ -2250,7 +2250,7 @@
         },
         {
           "t": "Multiply by bytes per weight",
-          "d": "16-bit weights take 2 bytes, 8-bit take 1 and 4-bit about half a byte. So 8 billion at 4-bit is about 4 GB."
+          "d": "16-bit weights take 2 bytes, 8-bit take 1 and 4-bit chat files about 0.56, because they also store scaling numbers. So 8 billion at 4-bit is about 4.5 GB."
         },
         {
           "t": "Add the overhead",
@@ -2301,7 +2301,7 @@
         "script": {
           "file": "will_it_fit.py",
           "lang": "python",
-          "code": "\"\"\"Will the model fit my graphics card?  A rough estimate, no install needed.\nUsage: python will_it_fit.py                      -> a table for common models\n       python will_it_fit.py 8 4 8 32             -> 8B parameters, 4-bit, 8 GB card, 32 GB RAM\n\"\"\"\nimport sys\n\nBYTES_PER_WEIGHT = {16: 2.0, 8: 1.0, 4: 0.5}   # 16-bit = 2 bytes, 8-bit = 1, 4-bit = 0.5\nOVERHEAD = 0.20                                 # rule of thumb: +20% for activations and buffers\n\n\ndef need_gb(params_billion, bits, extra_gb=0.0):\n    \"\"\"Weights (billions x bytes = GB) + overhead + extra (context cache, video frames...).\"\"\"\n    weights = params_billion * BYTES_PER_WEIGHT[bits]\n    return weights, weights * (1 + OVERHEAD) + extra_gb\n\n\ndef verdict(need, vram, ram):\n    if need <= vram * 0.9:                      # leave room for the screen and other apps\n        return \"fits\"\n    if need <= vram + ram * 0.5:\n        return \"runs with offloading (slower)\"\n    return \"out of reach\"\n\n\nEXAMPLES = [\n    # name, billions of parameters, bits, extra GB\n    (\"8B chat model, 4-bit, 8k context\", 8, 4, 1.0),\n    (\"8B chat model, 16-bit, 8k context\", 8, 16, 1.0),\n    (\"FLUX.2 klein 4B image model, 8-bit\", 4, 8, 0.5),\n    (\"Qwen3 4B text encoder, 16-bit\", 4, 16, 0.0),\n    (\"Wan 2.2 TI2V-5B video, 16-bit\", 5, 16, 2.0),\n    (\"70B chat model, 4-bit, 8k context\", 70, 4, 2.5),\n]\n\nif len(sys.argv) == 5:\n    p, b, v, r = (float(x) for x in sys.argv[1:])\n    w, n = need_gb(p, int(b))\n    print(f\"weights {w:.1f} GB, need about {n:.1f} GB: {verdict(n, v, r)}\")\n    sys.exit()\n\nfor vram, ram in ((8, 32), (12, 32)):\n    print(f\"\\nGraphics card with {vram} GB, system memory {ram} GB\")\n    for name, p, b, extra in EXAMPLES:\n        w, n = need_gb(p, b, extra)\n        print(f\"  {name:38} weights {w:5.1f} GB  need ~{n:5.1f} GB  {verdict(n, vram, ram)}\")\n"
+          "code": "\"\"\"Will the model fit my graphics card?  A rough estimate, no install needed.\nUsage: python will_it_fit.py                      -> a table for common models\n       python will_it_fit.py 8 4 8 32             -> 8B parameters, 4-bit, 8 GB card, 32 GB RAM\n\"\"\"\nimport sys\n\nBYTES_PER_WEIGHT = {16: 2.0, 8: 1.0, 4: 0.56}  # 4-bit files also store scaling numbers\nOVERHEAD = 0.20                                 # rule of thumb: +20% for activations and buffers\n\n\ndef need_gb(params_billion, bits, extra_gb=0.0):\n    \"\"\"Weights (billions x bytes = GB) + overhead + extra (context cache, video frames...).\"\"\"\n    weights = params_billion * BYTES_PER_WEIGHT[bits]\n    return weights, weights * (1 + OVERHEAD) + extra_gb\n\n\ndef verdict(need, vram, ram):\n    if need <= vram * 0.9:                      # leave room for the screen and other apps\n        return \"fits\"\n    if need <= vram + ram * 0.5:\n        return \"runs with offloading (slower)\"\n    return \"out of reach\"\n\n\nEXAMPLES = [\n    # name, billions of parameters, bits, extra GB\n    (\"8B chat model, 4-bit, 8k context\", 8, 4, 1.0),\n    (\"8B chat model, 16-bit, 8k context\", 8, 16, 1.0),\n    (\"FLUX.2 klein 4B image model, 8-bit\", 4, 8, 0.5),\n    (\"Qwen3 4B text encoder, 16-bit\", 4, 16, 0.0),\n    (\"Wan 2.2 TI2V-5B video, 16-bit\", 5, 16, 2.0),\n    (\"70B chat model, 4-bit, 8k context\", 70, 4, 2.5),\n]\n\nif len(sys.argv) == 5:\n    p, b, v, r = (float(x) for x in sys.argv[1:])\n    w, n = need_gb(p, int(b))\n    print(f\"weights {w:.1f} GB, need about {n:.1f} GB: {verdict(n, v, r)}\")\n    sys.exit()\n\nfor vram, ram in ((8, 32), (12, 32)):\n    print(f\"\\nGraphics card with {vram} GB, system memory {ram} GB\")\n    for name, p, b, extra in EXAMPLES:\n        w, n = need_gb(p, b, extra)\n        print(f\"  {name:38} weights {w:5.1f} GB  need ~{n:5.1f} GB  {verdict(n, vram, ram)}\")\n"
         }
       },
       "learn": [

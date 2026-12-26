@@ -577,7 +577,7 @@ native_deps:
     <link rel="stylesheet" href="_/theme/app.css?v=a99cc2ba45">
     <link rel="stylesheet" href="_/theme/ml-nd.css?v=f4070cabc2">
     <script src="_/theme/app-kit.js?v=0bbe50f314"></script>
-    <script src="_/theme/ml-catalog.js?v=b4646c1211"></script>
+    <script src="_/theme/ml-catalog.js?v=2959c86ef5"></script>
     <script src="_/theme/ml-core.js?v=db5cd4dcb3"></script>
     <script src="_/theme/ml-lab.js?v=6d69dd541c"></script>
     <script defer src="_/theme/ml-nd.js?v=b28bdc06b6"></script>
@@ -585,7 +585,7 @@ native_deps:
     <script src="_/theme/ml-tfjs.js?v=8d93dc7293"></script>
     <script src="_/theme/ml-audio.js?v=f53c65d415"></script>
     <script src="_/theme/ml-llm.js?v=5a55f3b899"></script>
-    <script src="_/theme/ml-labs.js?v=cb68bff5a8"></script>
+    <script src="_/theme/ml-labs.js?v=724086ea0c"></script>
     <script src="_/theme/ml-hero.js?v=b1f7933102"></script>
 package_name: ML_Showcase
 runtime_options:

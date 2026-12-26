@@ -1810,7 +1810,7 @@
    "after": "1 s",
    "story": "A technician types 'HX-220B gasket torque' into the manual search and gets pages about similar-sounding parts. Meaning search blurs exact part numbers; keyword search misses that 'weak water flow' means low pressure. In this lab you run both over forty household notes with eight saved questions, fuse the two rankings, and count how often the right note lands in the top three.",
    "size": "nothing; the lab runs in your browser",
-   "tech": "BM25 keyword scoring, vector-style similarity, Reciprocal Rank Fusion and a reranker",
+   "tech": "BM25 keyword scoring, vector similarity and Reciprocal Rank Fusion",
    "privacy": "Everything runs on this page; nothing is sent anywhere.",
    "steps": [
     {
