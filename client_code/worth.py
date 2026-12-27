@@ -45,5 +45,6 @@ def saved(n, hand, ai, redo):
     elif time(low) == time(high):
         answer = "About %s a week." % time(high)
     else:
-        answer = "About %s to %s a week." % (time(low), time(high))
+        a, b = time(low), time(high)
+        answer = "About %s to %s a week." % (a.split(" ")[0] if a.split(" ")[1] == b.split(" ")[1] else a, b)
     return {"low": low, "high": high, "answer": answer, "maths": maths}

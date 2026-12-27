@@ -127,7 +127,7 @@
     host.textContent = '';
     var wide = host.clientWidth > 620, n = steps.length, NS = 'http://www.w3.org/2000/svg';
     function s(tag, a, kids) { var e = document.createElementNS(NS, tag); Object.keys(a).forEach(function (k) { e.setAttribute(k, a[k]); }); (kids || []).forEach(function (c) { e.appendChild(c); }); return e; }
-    var W = wide ? Math.max(host.clientWidth, 640) : host.clientWidth || 340, gap = wide ? (W - 130) / n : 74, H = wide ? 210 : 40 + n * gap;
+    var W = wide ? Math.max(host.clientWidth, 640) : host.clientWidth || 340, gap = wide ? (W - 130) / n : 74, H = wide ? (steps.some(function (x) { return x.who !== 'person'; }) ? 190 : 84) : 40 + n * gap;
     var svg = s('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, 'aria-hidden': 'true', class: 'mo-flow' });
     var two = steps.some(function (x) { return x.who !== 'person'; });
     function at(i) { var lane = WHO[steps[i].who]; return wide ? [120 + gap * i + 12, lane ? 152 : 58] : [lane ? W - 34 : 34, 46 + i * gap]; }
@@ -173,7 +173,7 @@
     var c = e.cost || {}, p = more().prices || {}, o = { hw: c.hw || 'any computer', note: c.note || '', url: c.url || '', src: '', maths: '' }, day = more().checked || '';
     if (c.kind === 'claude') {
       var f = function (m) { return (c.tin * m[1] + c.tout * m[2]) / 1e6; }, lo = f(p.haiku), hi = f(p.opus);
-      o.line = 'About ' + cents(lo) + ' to ' + cents(hi) + ' US cents a run, paid to Anthropic with your own key';
+      o.line = (lo < 0.001 ? 'From ' : 'About ') + cents(lo) + ' to ' + cents(hi) + ' US cents a run, paid to Anthropic with your own key';
       o.maths = [p.haiku, p.opus].map(function (m) { return m[0] + ': ' + n(c.tin) + ' tokens in × $' + m[1].toFixed(2) + ' + ' + n(c.tout) + ' out × $' + m[2].toFixed(2) + ', per million = ' + usd(f(m)); }).join('\n');
       o.src = 'Anthropic\'s price list, read ' + p.date; o.url = p.url;
       o.note = o.note || 'The token counts come from our own saved runs. Your text will differ.';

@@ -11,9 +11,9 @@
 /* what it gets wrong */
 .mo-wrong { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, .85fr); gap: 20px 48px; margin: 8px 0 44px; padding: 28px 0 32px; border-block: 1px solid var(--c-ink); }
 .mo-wrong h2 { font-size: clamp(1.5rem, 3vw, 2rem); margin: 0 0 6px; }
-.mo-wrong h3 { font-family: var(--font-body); font-size: 1.12rem; font-weight: 650; line-height: 1.35; color: var(--c-accent-ink); margin: 0 0 16px; }
+.mo-wrong .anvil-role-mo-wrong-t { font-family: var(--font-body); font-size: 1.12rem; font-weight: 650; line-height: 1.35; color: var(--c-accent-ink); margin: 0 0 16px; }
 .mo-dl { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 12px 20px; margin: 0; }
-.mo-dl dt { color: var(--c-muted); font-size: .9rem; padding-top: .1em; }
+.mo-dl dt { color: var(--c-muted); font-size: .9rem; padding-top: .35em; }
 .mo-dl dd { margin: 0; max-width: 60ch; text-wrap: pretty; }
 .mo-wrong-see { display: grid; gap: 14px; align-content: start; justify-items: start; }
 .mo-wrong-see figure { margin: 0; width: 100%; }

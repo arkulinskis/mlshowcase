@@ -26,13 +26,13 @@ class Compare(CompareTemplate):
 
     def _show(self):
         self.cols.items = [{"id": i, "slot": n, "names": self.names} for n, i in enumerate(self.ids)]
-        router.replace("compare", *self.ids)
 
     def _swap(self, slot, id, **event_args):
         if id in self.ids:
             self.ids[self.ids.index(id)] = self.ids[slot]
         self.ids[slot] = id
         self._show()
+        router.replace("compare", *self.ids)
 
     @handle("copy_button", "click")
     def copy_button_click(self, **event_args):

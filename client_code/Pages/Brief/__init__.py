@@ -15,7 +15,7 @@ class Brief(BriefTemplate):
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
         state.heading(self.heading, 1)
-        self.ex = mlx.exhibit(args[0]) if args else None
+        self.ex: dict = (mlx.exhibit(args[0]) if args else None) or {}
         if not self.ex:
             router.go("collection")
             return

@@ -11,7 +11,7 @@ class AtWork(AtWorkTemplate):
     worth.py), what a run costs with its source and date, and a 20 second silent clip to show somebody."""
 
     def __init__(self, **properties):
-        self.ex = None
+        self.ex: dict = {}
         self._stop = None
         super().__init__(**properties)
 
@@ -81,7 +81,9 @@ class AtWork(AtWorkTemplate):
         self.record_status.text = "Choose this tab in the box your browser opens."
         self.record_button.text = "Stop recording"
         self._stop = window.MLX.record("ml-showcase-" + self.ex["id"], 20, anvil.js.report_exceptions(self._tell), anvil.js.report_exceptions(self._done))
-        window.document.querySelector(".mx-try").scrollIntoView({"block": "start"})
+        stage = window.document.querySelector(".mx-try")
+        if stage is not None:
+            stage.scrollIntoView({"block": "start"})
 
     def _tell(self, text):
         self.record_status.text = text
