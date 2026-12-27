@@ -74,6 +74,26 @@ in a small trained network, and 48 real MiniLM word vectors reduced with PCA. Th
 The workbench exhibits (chunking, hybrid search, token costs, judge, will it fit) have "Break it on purpose" buttons, a kept run to
 compare with and a settings link (`#exhibit/will-it-fit/ctx-128`). Links never contain typed text.
 
+### For work: what fails, what it saves, what to ask for
+
+- **What it gets wrong** (every exhibit): one real failure, in words, with the input and what came out. 41 of them have a
+  button that puts that input into the demo on the page (the 12 Claude ones show the recorded answer, or run with your key); 11 are recordings.
+- **Try it with your file** (34 exhibits; the other 18 say why not): your photo, sound or text, opened by the browser, never uploaded to
+  us. Only the Claude demos send its words or picture to Claude, when you press Run with your own key. Type and size limits are said first.
+- **Is it worth it?**: how many a week, minutes by hand, minutes to check, how often it needs redoing. The answer is a range with
+  the sum in words (`client_code/worth.py`). Under it, the hardware and a rough cost line with a dated source.
+- **By department** (`#work`, `#work/<department>`): six departments, each with a made-up before-and-after map (steps, minutes, a readable
+  list) and the demos that fit. The collection has the same filter.
+- **Build this for my company** (`#brief/<id>`): a one-page brief to copy, print or open in the visitor's own mail program. No price.
+- **Side by side** (`#compare/<id>/<id>/<id>`): up to three demos. The link holds demo names only.
+- **Twenty-second clips**: ten silent recordings of the real demos (`theme/assets/clip-*.mp4`, 3.1 MB). The other pages offer "Record this demo".
+
+### French
+
+`#fr/...` opens the app in French; the EN/FR link in the header and footer switches it and the browser remembers. The interface and ten
+demos are French throughout (words, samples, failures): receipt reader, meaning search, translation, summary,
+redaction, reply drafts, invoice, meeting actions, form filling and handbook answers (`content/_fr.json`). Everything else says it is in English. A French reader still has to read it.
+
 ## Setting it up in Anvil (once)
 
 1. Anvil editor: **Create app → Clone from GitHub**, paste `https://github.com/arkulinskis/mlshowcase`.
@@ -129,7 +149,7 @@ git push origin master                   # deploy
 
 ```
 content/        the 52 exhibits as JSON (3 files) + _samples.json (sample media manifest, saved model outputs),
-                _asks.json (the question each exhibit answers), _labdata.json (real model numbers for the Lab)
+                _more.json (failures, departments, maps, costs, clips), _fr*.json (French), _asks.json (the question each exhibit answers), _labdata.json (real model numbers for the Lab)
 client_code/    startup.py, router.py, state.py, mlx.py (Python wrapper for window.MLX), auth.py, legal.py;
                 Layouts/Shell, Pages/{Landing,Collection,Exhibit,Tours,Bench,Profile,Admin,Auth},
                 Components/{DemoStage,SpecimenCase}, Items/*, Dialogs/KeySettings (+ payments kit dialogs)

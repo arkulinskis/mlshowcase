@@ -85,6 +85,8 @@ def main():
     if "updated" in r.stdout:
         print("     (anvil.yaml was updated with new asset hashes: commit it)")
     r = run([sys.executable, str(ROOT / "tools" / "testing" / "test_server.py")], timeout=600)
+    w = run([sys.executable, "-I", str(ROOT / "tools" / "testing" / "worth_test.py")], timeout=60)
+    step("time-saved sums (tools/testing/worth_test.py)", w.returncode == 0, w.stdout + w.stderr)
     step("server tests: " + (r.stdout.strip().splitlines() or ["?"])[-1], r.returncode == 0 and "ALL OK" in r.stdout,
          (r.stdout + r.stderr)[-3000:])
     design = pathlib.Path(r"C:\Users\arkvi\Documents\CLAUDE\APP_MAKER\tools\design_check.py")

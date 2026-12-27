@@ -200,6 +200,23 @@ Sign-up keeps the tick box (`legal.consent_field()` in Pages/Auth). Feedback = P
   package or module (server `Items.py` + client `Items/` = "Cannot resolve imported module"). The template's example
   server module is `ExampleItems.py` for that reason.
 
+## Work pages, failures, clips and French (round 2)
+
+- `content/_more.json` holds, per exhibit: `fail` (what it gets wrong), `nofile`, `est` (time-saved starting numbers), `cost`, `clips`; and `depts`
+  (departments + before/after maps), `prices` with `checked` date and source. `tools/build_catalog.py` checks it and stops on a gap.
+- **A failure is recorded, never written from memory**: run the demo, copy what came out. After changing a model, a sample or a prompt,
+  run the failure on that exhibit again and compare the words.
+- `ml-more.js` = failure, own file, clip and map parts of the page. Pages: Work (`#work/<dept>`), Brief (`#brief/<id>`), Compare (`#compare/a/b/c`).
+  `client_code/worth.py` = the time-saved sum, tested by `tools/testing/worth_test.py`.
+- **Files stay in the browser.** A new file demo must not send anything: check it in the network panel, not just in the code.
+- **Prices**: re-check the page named in `_more.json` before touching a number, then change `checked`.
+- **Clips**: 20 s, silent, recorded from the real demo, `theme/assets/clip-<id>.mp4` + `.jpg`, about 300 KB each. Larger ones belong on
+  the media bucket (Cloudflare R2), not in the repo.
+- **French**: `ml-lang.js` translates the page as it is drawn from `content/_fr_ui.json` (exact English text -> French, plus patterns); `content/_fr.json` =
+  the ten exhibits, `_fr_runs.json` = French samples and recorded answers. The build writes `ml-fr.js`, loaded for French readers only.
+  Changed an English sentence? Change its key in `_fr_ui.json` too, or it shows in English (`MLX.missing` in the console lists what was
+  not found). Python texts that go into a file or the clipboard use `mlx.tr(...)`. Links in code use `router.href` (keeps `fr/`).
+
 ## The Lab and the settings links
 
 - `theme/assets/ml-lab.js` holds the six experiments: dials, questions, answers, words, limits. It only computes. The right answer to

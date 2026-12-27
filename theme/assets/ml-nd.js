@@ -118,7 +118,7 @@
       // a pin at the lowest point
       var bp = LAB.best(S), px = toX(S, bp.w), pz = toZ(S, bp.b), py = hgt(bp.w, bp.b), pin = new T.Group();
       var stem = new T.Mesh(new T.CylinderGeometry(0.02, 0.02, 0.9, 10), new T.MeshStandardMaterial({ color: C.ink })); stem.position.y = 0.45; pin.add(stem);
-      var tag = label(ctx, 'lowest', { size: ctx.small ? 0.42 : 0.3, color: css(ctx.el, '--c-surface', '#fff'), plate: css(ctx.el, '--c-ink', '#17211d') }); tag.position.y = 1.02; pin.add(tag);
+      var tag = label(ctx, MLX.tr ? MLX.tr('lowest') : 'lowest', { size: ctx.small ? 0.42 : 0.3, color: css(ctx.el, '--c-surface', '#fff'), plate: css(ctx.el, '--c-ink', '#17211d') }); tag.position.y = 1.02; pin.add(tag);
       pin.position.set(px, py, pz); land.add(pin);
     }
     function track(run, color, solid) {
