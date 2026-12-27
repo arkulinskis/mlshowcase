@@ -99,6 +99,14 @@
   .mo-why { grid-template-columns: 24px minmax(0, 1fr); }
   .mo-why > .anvil-role-mo-small { grid-column: 2; }
 }
+/* the language switch in the header, and the line on pages that have no French yet */
+.mo-lang { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; color: var(--c-muted); font-weight: 600; font-size: .86rem; text-decoration: none; border-radius: 8px; }
+.mo-lang:hover { color: var(--c-ink); text-decoration: underline; }
+/* no room for three things beside the name on a phone: "Get started" opens the page that also signs you in */
+@media (max-width: 480px) { .ui-header-right .ui-row .ui-btn.ghost { display: none; } }
+.mo-english { max-width: var(--w-page, 1160px); margin: 0 auto; padding: 14px 20px 0; color: var(--c-muted); font-size: .94rem; }
+.mo-english a { color: var(--c-brand); }
+
 @media print {
   :root, :root[data-theme="dark"] { --c-bg: #fff; --c-surface: #fff; --c-surface-2: #f2f2f2; --c-ink: #000; --c-muted: #333; --c-faint: #444; --c-line: #999; --c-brand: #0f6a55; color-scheme: light; }
   .ui-shell:has(.page-brief, .page-compare) :is(.ui-header, .ui-footer, .ui-tabbar), .mo-noprint { display: none !important; }
@@ -109,3 +117,6 @@
   .mo-brief { display: block; }
   .mo-sheet { border: 0; padding: 0; font-size: 10.5pt; }
 }
+
+/* two columns inside two columns (a receipt and what was read from it) are too narrow below a wide screen */
+@media (max-width: 1240px) { .dm-two .dm-two { grid-template-columns: 1fr; } }

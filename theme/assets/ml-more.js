@@ -164,7 +164,7 @@
   };
   MLX.drawFlow = function (host, id, which) {
     var d = depts().filter(function (x) { return x.id === id; })[0]; if (!d) return;
-    MLX.flow(host, d[which], which === 'before' ? ['People'] : ['People', 'Computer']);
+    MLX.flow(host, d[which], MLX.lang === 'fr' ? (which === 'before' ? ['Des gens'] : ['Des gens', 'Ordinateur']) : which === 'before' ? ['People'] : ['People', 'Computer']);
   };
   function n(x) { return String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
   function usd(x) { return '$' + (x >= 0.1 ? x.toFixed(2) : x >= 0.001 ? x.toFixed(4) : x.toFixed(5)); }

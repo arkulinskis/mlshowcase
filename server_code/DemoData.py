@@ -6,6 +6,7 @@ flagged is_demo=True and are never added to the public exhibit counters, so remo
 """
 import datetime as dt
 
+import anvil.tables as tables
 from anvil.tables import app_tables
 
 from . import common as C
@@ -30,6 +31,13 @@ def state():
 
 def ensure_loaded():
     """Loads the demo once, unless an admin removed it."""
+    if state() == "never":
+        _first_load()
+
+
+@tables.in_transaction
+def _first_load():
+    """Two admins can open the stats for the first time at the same moment: only one of them loads the demo."""
     if state() == "never":
         load()
 

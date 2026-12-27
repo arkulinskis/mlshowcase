@@ -5,7 +5,7 @@ import anvil.js
 from anvil.js import window
 
 from ._anvil_designer import ShellTemplate
-from ... import auth, router, state
+from ... import auth, mlx, router, state
 
 THEMES = ["auto", "light", "dark"]
 
@@ -25,8 +25,19 @@ class Shell(ShellTemplate):
         self._keys = anvil.js.report_exceptions(self._key)
         self.refresh("")
 
-    def refresh(self, page):
+    def refresh(self, page, args=()):
         me = state.me()
+        fr = mlx.lang() == "fr"
+        here = [page] + [window.encodeURIComponent(str(a)) for a in args] if page else ["landing"]
+        for link in (self.lang_link, self.lang_foot):
+            state.set_attr(link, "href", "#%s/%s" % ("en" if fr else "fr", "/".join(here)))
+            state.set_attr(link, "lang", "en" if fr else "fr")
+            state.set_attr(link, "hreflang", "en" if fr else "fr")
+        anvil.js.get_dom_node(self.lang_link).textContent = "EN" if fr else "FR"
+        anvil.js.get_dom_node(self.lang_foot).textContent = "Read in English" if fr else "Lire en français"
+        state.set_attr(self.lang_link, "aria-label", "EN: read in English" if fr else "FR : lire en français")
+        self.english_note.visible = mlx.english_page(page, args)
+        state.set_attr(self.main, "lang", "en" if self.english_note.visible else None)
         self.classes.update({"signed-in": bool(me), "signed-out": not me})
         self.member_actions.visible = bool(me)
         self.guest_actions.visible = not me and page != "auth"

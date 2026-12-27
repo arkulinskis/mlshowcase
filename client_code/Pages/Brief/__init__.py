@@ -33,28 +33,29 @@ class Brief(BriefTemplate):
         v = mine or est
         r = worth.saved(v["n"], v["hand"], v["ai"], est["redo"])
         unit = est["unit"]
-        ask = lambda box: (box.text or "").strip() or BLANK
-        lines = ["Brief: " + e["title"], "",
-                 "Company or team: " + ask(self.who_box), "",
-                 "The job today", ask(self.job_box), "",
-                 "The demo we liked", "%s: %s" % (e["title"], e["tagline"]), mlx.site() + "#exhibit/" + e["id"], "",
-                 "How much of it there is", "%s: %s a week, %s minutes each by hand" % (worth.cap(unit), worth.num(v["n"]), worth.num(v["hand"])),
-                 "Rough time saved: " + r["answer"][:1].lower() + r["answer"][1:] + ("" if mine else " (example numbers, not ours)"), "",
-                 "What it runs on", e["cost"]["line"] + ". Needs " + e["cost"]["hw"] + ".", e["privacy"], "",
-                 "What must never go wrong", ask(self.care_box),
-                 "Known weak spot of the demo: " + e["fail"]["got"], "What people do about it: " + e["fail"]["fix"], "",
-                 "Questions to settle first",
-                 "1. Where do the originals come from, and where should the result go?",
-                 "2. Who checks the result, and what happens when it is wrong?",
-                 "3. Is there personal information in it, and where may it be stored?",
-                 "4. Can we try it on 20 real examples before deciding?"]
+        ask = lambda box: (box.text or "").strip() or mlx.tr(BLANK)
+        t = mlx.tr
+        lines = [t("Brief: " + e["title"]), "",
+                 t("Company or team:") + " " + ask(self.who_box), "",
+                 t("The job today"), ask(self.job_box), "",
+                 t("The demo we liked"), "%s%s%s" % (e["title"], " : " if mlx.lang() == "fr" else ": ", e["tagline"]), mlx.site() + router.href("exhibit", e["id"]), "",
+                 t("How much of it there is"), t("%s: %s a week, %s minutes each by hand" % (worth.cap(unit), worth.num(v["n"]), worth.num(v["hand"]))),
+                 t("Rough time saved: " + r["answer"]) + ("" if mine else " " + t("(example numbers, not ours)")), "",
+                 t("What it runs on"), t(e["cost"]["line"] + ". Needs " + e["cost"]["hw"] + "."), e["privacy"], "",
+                 t("What must never go wrong"), ask(self.care_box),
+                 t("Known weak spot of the demo: X").replace("X", e["fail"]["got"]), t("What people do about it: X").replace("X", e["fail"]["fix"]), "",
+                 t("Questions to settle first"),
+                 t("1. Where do the originals come from, and where should the result go?"),
+                 t("2. Who checks the result, and what happens when it is wrong?"),
+                 t("3. Is there personal information in it, and where may it be stored?"),
+                 t("4. Can we try it on 20 real examples before deciding?")]
         return "\n".join(lines)
 
     def _write(self):
         t = self._text()
         self.sheet.text = t
         enc = window.encodeURIComponent
-        state.set_attr(self.mail_link, "href", "mailto:%s?subject=%s&body=%s" % (MAIL, enc("Brief: " + self.ex["title"]), enc(t.replace("\n", "\r\n"))))
+        state.set_attr(self.mail_link, "href", "mailto:%s?subject=%s&body=%s" % (MAIL, enc(mlx.tr("Brief: " + self.ex["title"])), enc(t.replace("\n", "\r\n"))))
 
     @handle("who_box", "change")
     @handle("job_box", "change")

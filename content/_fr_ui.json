@@ -1,0 +1,710 @@
+{
+ "ui": {
+  "The collection": "La collection",
+  "Exhibit": "Démo",
+  "The Lab": "Le labo",
+  "Lab": "Labo",
+  "Tours": "Parcours",
+  "Bench": "Établi",
+  "Collection": "Collection",
+  "Your bench": "Votre établi",
+  "Guided tours": "Parcours guidés",
+  "At work": "Au travail",
+  "Admin": "Administration",
+  "A brief for your company": "Un résumé pour votre entreprise",
+  "Side by side": "Côte à côte",
+  "Machine learning you can try": "L'apprentissage automatique à essayer",
+  "Your profile": "Votre profil",
+  "Sign in": "Se connecter",
+  "Get started": "Commencer",
+  "Your account": "Votre compte",
+  "Appearance": "Apparence",
+  "Auto": "Auto",
+  "Light": "Clair",
+  "Dark": "Sombre",
+  "Submit feedback": "Envoyer un commentaire",
+  "Privacy & Terms": "Confidentialité et conditions",
+  "Sign out": "Se déconnecter",
+  "Made with care.": "Fait avec soin.",
+  "Contact developer:": "Joindre le développeur :",
+  "Parent company:": "Société mère :",
+  "About": "À propos",
+  "You": "Vous",
+  "Main": "Principal",
+  "ML Showcase home": "Accueil de ML Showcase",
+  "Department": "Service",
+  "Any department": "Tous les services",
+  "Search the collection": "Chercher dans la collection",
+  "Halls": "Salles",
+  "All halls": "Toutes les salles",
+  "What do you want to do? receipts, captions, my voice...": "Que voulez-vous faire? des reçus, une traduction, ma voix...",
+  "Where it runs": "Où ça roule",
+  "Everywhere": "Partout",
+  "In your browser": "Dans votre navigateur",
+  "With a key": "Avec une clé",
+  "On a PC": "Sur un ordinateur",
+  "On your PC": "Sur votre ordinateur",
+  "Cloud model, your key": "Modèle infonuagique, votre clé",
+  "Works today": "Marche aujourd'hui",
+  "Downloads a model": "Télécharge un modèle",
+  "Borderline": "À la limite",
+  "Install on a PC": "À installer sur un ordinateur",
+  "See how the day changes": "Voir ce que ça change dans une journée",
+  "Nothing matches that yet": "Rien ne correspond pour l'instant",
+  "Try a plainer word (photo, voice, email), or clear the filters.": "Essayez un mot plus simple (photo, voix, courriel), ou effacez les filtres.",
+  "Clear the filters": "Effacer les filtres",
+  "Claude key": "Clé Claude",
+  "Claude key: on": "Clé Claude : active",
+  "Add a Claude key": "Ajouter une clé Claude",
+  "Key": "Clé",
+  "Try it": "Essayer",
+  "The chore it takes off your hands": "La corvée qu'elle vous enlève",
+  "Before": "Avant",
+  "After": "Après",
+  "Good for": "Utile pour",
+  "Tips": "Conseils",
+  "More about this exhibit": "En savoir plus sur cette démo",
+  "How it works": "Comment ça marche",
+  "Install it": "L'installer",
+  "Learn more": "Pour aller plus loin",
+  "Privacy": "Confidentialité",
+  "Try the idea behind it in the Lab": "Essayer l'idée dans le labo (en anglais)",
+  "Runs on": "Roule sur",
+  "Hardware": "Matériel",
+  "Setting up": "Mise en place",
+  "Go deeper in the free AI Expert course": "Aller plus loin avec le cours gratuit AI Expert (en anglais)",
+  "On these tours": "Dans ces parcours",
+  "Next to this one": "Tout à côté",
+  "Previous and next exhibit": "Démos précédente et suivante",
+  "Previous": "Précédente",
+  "Next": "Suivante",
+  "That exhibit is not in the collection": "Cette démo n'est pas dans la collection",
+  "It may have moved. The collection has everything.": "Elle a peut-être changé de place. La collection contient tout.",
+  "Open the collection": "Ouvrir la collection",
+  "Browse the collection": "Parcourir la collection",
+  "Your browser, nothing to install": "Votre navigateur, rien à installer",
+  "Your PC, with Python": "Votre ordinateur, avec Python",
+  "A desktop app": "Une application de bureau",
+  "Your PC, with Node.js": "Votre ordinateur, avec Node.js",
+  "Uses your camera": "Utilise votre caméra",
+  "Uses your microphone": "Utilise votre micro",
+  "Live runs need a Claude key": "Les essais en direct demandent une clé Claude",
+  "Docs": "Documentation",
+  "Code": "Code",
+  "Paper": "Article scientifique",
+  "Model": "Modèle",
+  "Course": "Cours",
+  "Article": "Article",
+  "Link": "Lien",
+  "Not tried yet": "Pas encore essayée",
+  "Saved to your bench": "Gardée sur votre établi",
+  "Save to my bench": "Garder sur mon établi",
+  "Taken off your bench": "Retirée de votre établi",
+  "Copied the script": "Script copié",
+  "Copy did not work here: select the text instead.": "La copie n'a pas marché ici : sélectionnez plutôt le texte.",
+  "Copy did not work here: use the address bar.": "La copie n'a pas marché ici : prenez l'adresse dans la barre du navigateur.",
+  "Copy did not work here.": "La copie n'a pas marché ici.",
+  "Copied": "Copié",
+  "Copy": "Copier",
+  "Copy the script": "Copier le script",
+  "Download": "Télécharger",
+  "Starter script": "Script de départ",
+  "What it gets wrong": "Ce qu'elle rate",
+  "We gave it": "On lui a donné",
+  "What came back": "Ce qui est revenu",
+  "Why": "Pourquoi",
+  "What people do about it": "Ce que les gens y font",
+  "The recorded failure": "L'erreur enregistrée",
+  "See it go wrong": "La voir se tromper",
+  "Shows the answer we recorded. With your own key you can send the same words again; the answer can differ.": "Montre la réponse qu'on a enregistrée. Avec votre propre clé, vous pouvez renvoyer les mêmes mots; la réponse peut changer.",
+  "Runs in the demo above, now, on this device.": "Roule dans la démo ci-dessus, maintenant, sur cet appareil.",
+  "Time saved, roughly": "Temps gagné, à peu près",
+  "Minutes each by hand": "Minutes chacun, à la main",
+  "Minutes each to check what the demo did": "Minutes chacun pour vérifier le travail de la démo",
+  "What it costs to run": "Ce que coûte un essai",
+  "A short clip to show someone": "Un court clip à montrer à quelqu'un",
+  "Show it to someone": "La montrer à quelqu'un",
+  "A 20 second silent recording of this demo": "Un enregistrement muet de 20 secondes de cette démo",
+  "There is no ready clip of this one. You can record 20 seconds of this tab yourself: the file stays on your device.": "Il n'y a pas de clip prêt pour celle-ci. Vous pouvez enregistrer 20 secondes de cet onglet : le fichier reste sur votre appareil.",
+  "Download the clip": "Télécharger le clip",
+  "Record this demo": "Enregistrer cette démo",
+  "Stop recording": "Arrêter l'enregistrement",
+  "Copy caption and link": "Copier la légende et le lien",
+  "Copied the caption and the link": "Légende et lien copiés",
+  "Choose this tab in the box your browser opens.": "Choisissez cet onglet dans la fenêtre que votre navigateur ouvre.",
+  "Recording was not allowed, so nothing was recorded.": "L'enregistrement n'a pas été permis : rien n'a été enregistré.",
+  "Fill in the three numbers.": "Remplissez les trois nombres.",
+  "No time saved: checking takes as long as doing it by hand.": "Aucun temps gagné : vérifier prend autant de temps que le faire à la main.",
+  "Build this for my company": "Bâtir ça pour mon entreprise",
+  "A one-page brief about this demo, ready to send to whoever builds it: your own team, or us.": "Une page sur cette démo, prête à envoyer à qui va la bâtir : votre équipe, ou nous.",
+  "Your company or team": "Votre entreprise ou votre équipe",
+  "The job today, in a sentence or two": "Le travail d'aujourd'hui, en une phrase ou deux",
+  "What must never go wrong": "Ce qui ne doit jamais mal tourner",
+  "Copy the brief": "Copier le résumé",
+  "Copied the brief": "Résumé copié",
+  "Print": "Imprimer",
+  "Open it in my mail program": "L'ouvrir dans mon courriel",
+  "Nothing is sent from this page and nothing you type is kept. The mail button opens your own program with the brief filled in, addressed to support@addanapp.com. You press send, or not.": "Rien n'est envoyé de cette page et rien de ce que vous écrivez n'est gardé. Le bouton ouvre votre propre logiciel de courriel avec le résumé rempli, adressé à support@addanapp.com. C'est vous qui envoyez, ou pas.",
+  "Addanapp made this museum and builds tools like these in Montréal. Every engagement starts with a free call and a prototype.": "Addanapp a fait ce musée et bâtit des outils de ce genre à Montréal. Chaque projet commence par un appel exploratoire gratuit et un prototype.",
+  "Book a free call": "Réservez votre appel gratuit",
+  "The brief": "Le résumé",
+  "Company or team:": "Entreprise ou équipe :",
+  "The job today": "Le travail d'aujourd'hui",
+  "The demo we liked": "La démo qui nous a plu",
+  "How much of it there is": "Le volume",
+  "What it runs on": "Ce qu'il faut pour la faire rouler",
+  "Questions to settle first": "Les questions à régler d'abord",
+  "1. Where do the originals come from, and where should the result go?": "1. D'où viennent les originaux, et où doit aller le résultat?",
+  "2. Who checks the result, and what happens when it is wrong?": "2. Qui vérifie le résultat, et que se passe-t-il quand il est faux?",
+  "3. Is there personal information in it, and where may it be stored?": "3. Y a-t-il des renseignements personnels, et où peuvent-ils être gardés?",
+  "4. Can we try it on 20 real examples before deciding?": "4. Peut-on l'essayer sur 20 vrais exemples avant de décider?",
+  "(to fill in)": "(à remplir)",
+  "(example numbers, not ours)": "(nombres d'exemple, pas les nôtres)",
+  "What could it do in your department?": "Que pourrait-elle faire dans votre service?",
+  "Departments": "Services",
+  "An example we made up.": "Un exemple inventé.",
+  "The steps and minutes show the idea. They were not measured anywhere, and yours will differ.": "Les étapes et les minutes montrent l'idée. Elles n'ont été mesurées nulle part, et les vôtres seront différentes.",
+  "Before:": "Avant :",
+  "After:": "Après :",
+  "Demos to try first": "Les démos à essayer en premier",
+  "Put the first three side by side": "Mettre les trois premières côte à côte",
+  "Put three side by side": "En mettre trois côte à côte",
+  "A person": "Une personne",
+  "The model": "Le modèle",
+  "A fixed rule": "Une règle fixe",
+  "Three demos side by side": "Trois démos côte à côte",
+  "Costs, needs and weak spots on one page, for the people who decide with you.": "Les coûts, les besoins et les points faibles sur une page, pour les gens qui décident avec vous.",
+  "Copy the link": "Copier le lien",
+  "Copied the link": "Lien copié",
+  "What a run costs": "Ce que coûte un essai",
+  "Needs": "Il faut",
+  "Where your data goes": "Où vont vos données",
+  "Setting it up at home": "L'installer chez vous",
+  "Rough numbers: the times start from our guesses and the prices were read on the day shown on each exhibit. The link holds the names of the demos and nothing else.": "Nombres approximatifs : les temps partent de nos estimations et les prix ont été lus à la date indiquée sur chaque démo. Le lien contient le nom des démos et rien d'autre.",
+  "Your own file": "Votre propre fichier",
+  "Choose a photo": "Choisir une photo",
+  "Choose a sound file": "Choisir un fichier son",
+  "Choose a text file": "Choisir un fichier texte",
+  "JPG, PNG or WebP, up to 15 MB.": "JPG, PNG ou WebP, jusqu'à 15 Mo.",
+  "MP3, WAV, M4A or OGG, up to 25 MB and 3 minutes.": "MP3, WAV, M4A ou OGG, jusqu'à 25 Mo et 3 minutes.",
+  "Plain text (TXT, MD, CSV or EML), up to 200 KB.": "Texte brut (TXT, MD, CSV ou EML), jusqu'à 200 Ko.",
+  "A text file with one note per line, up to 200 KB and 300 lines.": "Un fichier texte avec une note par ligne, jusqu'à 200 Ko et 300 lignes.",
+  "It is opened in this browser, not sent anywhere and not kept: closing the page forgets it.": "Il est ouvert dans ce navigateur, n'est envoyé nulle part et n'est pas gardé : fermer la page l'oublie.",
+  "It is opened in this browser and not kept. It leaves only if you press Run with your own key, and then it goes to Anthropic.": "Il est ouvert dans ce navigateur et n'est pas gardé. Il ne part que si vous lancez un essai avec votre propre clé, et il va alors chez Anthropic.",
+  "No file chosen.": "Aucun fichier choisi.",
+  "This file is empty.": "Ce fichier est vide.",
+  "This is a HEIC photo, which most browsers cannot open. Save it as JPG first.": "C'est une photo HEIC, que la plupart des navigateurs ne peuvent pas ouvrir. Enregistrez-la d'abord en JPG.",
+  "This browser cannot open that file as a photo.": "Ce navigateur ne peut pas ouvrir ce fichier comme une photo.",
+  "This browser cannot open that file as sound.": "Ce navigateur ne peut pas ouvrir ce fichier comme un son.",
+  "This recording is longer than 3 minutes. Cut out a shorter piece first.": "Cet enregistrement dure plus de 3 minutes. Coupez-en d'abord un bout plus court.",
+  "This is not a plain text file. Copy the text out of it and paste it in the box.": "Ce n'est pas un fichier de texte brut. Copiez-en le texte et collez-le dans la boîte.",
+  "Put one note on each line: this file has only one.": "Mettez une note par ligne : ce fichier n'en a qu'une.",
+  "Your text is in the box. It leaves only when you press Run, and then only to Anthropic.": "Votre texte est dans la boîte. Il ne part que quand vous lancez l'essai, et seulement vers Anthropic.",
+  "Input": "Texte",
+  "Answer": "Réponse",
+  "Sample": "Exemple",
+  "Sample question": "Question d'exemple",
+  "How to run it": "Comment la faire rouler",
+  "Answer view": "Affichage de la réponse",
+  "Readable": "Lisible",
+  "JSON": "JSON",
+  "Run with my Claude key": "Lancer avec ma clé Claude",
+  "Add a key to run it live": "Ajouter une clé pour l'essayer en direct",
+  "Show the saved answer": "Montrer la réponse enregistrée",
+  "Run on this device (Chrome AI)": "Lancer sur cet appareil (IA de Chrome)",
+  "What exactly is sent to Claude": "Ce qui est envoyé à Claude, exactement",
+  "The instructions": "Les consignes",
+  "The shape the answer must take (JSON schema)": "La forme que la réponse doit prendre (schéma JSON)",
+  "Sample run: Claude's answer, saved ahead of time.": "Exemple enregistré : la réponse de Claude, obtenue d'avance.",
+  "Sample run: Claude's answer, saved ahead of time. Highlighted documents are the ones it cites.": "Exemple enregistré : la réponse de Claude, obtenue d'avance. Les documents surlignés sont ceux qu'elle cite.",
+  "With your own Claude key you can run it again. The answer can differ each time.": "Avec votre propre clé Claude, vous pouvez recommencer. La réponse peut changer chaque fois.",
+  "Press Run to try it again with your key. The answer can differ each time.": "Lancez l'essai pour recommencer avec votre clé. La réponse peut changer chaque fois.",
+  "Type or paste something first.": "Écrivez ou collez d'abord quelque chose.",
+  "Ask a question first.": "Posez d'abord une question.",
+  "Ask with my key": "Poser avec ma clé",
+  "Live run: Chrome's built-in AI, on this device.": "Essai en direct : l'IA intégrée de Chrome, sur cet appareil.",
+  "No key used and nothing left this device.": "Aucune clé utilisée, et rien n'a quitté cet appareil.",
+  "Starting Chrome's built-in model (the first run may download it)...": "Démarrage du modèle intégré de Chrome (le premier essai peut le télécharger)...",
+  "none": "aucun",
+  "Your Anthropic API key": "Votre clé API d'Anthropic",
+  "Replace key": "Remplacer la clé",
+  "Save key": "Enregistrer la clé",
+  "Test it": "La tester",
+  "Forget key": "Oublier la clé",
+  "Saved in this browser.": "Enregistrée dans ce navigateur.",
+  "That does not look like an Anthropic key (it starts with sk-ant-).": "Ça ne ressemble pas à une clé d'Anthropic (elle commence par sk-ant-).",
+  "Paste an Anthropic API key to run the language exhibits live. Get one at console.anthropic.com.": "Collez une clé API d'Anthropic pour essayer les démos de langue en direct. On en obtient une à console.anthropic.com.",
+  "The key stays in this browser (localStorage) and goes only to api.anthropic.com, never to our server. Each run costs a fraction of a cent to a few cents on your account. Use a key with a low spending limit.": "La clé reste dans ce navigateur (localStorage) et ne va qu'à api.anthropic.com, jamais à notre serveur. Chaque essai coûte d'une fraction de cent à quelques cents dans votre compte. Prenez une clé avec une limite de dépenses basse.",
+  "Your Claude key": "Votre clé Claude",
+  "The language exhibits run on saved sample answers for everyone. To run them live on your own words, add an Anthropic API key.": "Les démos de langue montrent des réponses enregistrées à tout le monde. Pour les essayer avec vos propres mots, ajoutez une clé API d'Anthropic.",
+  "Anthropic refused the key. Check it in Claude key settings.": "Anthropic a refusé la clé. Vérifiez-la dans les réglages de la clé Claude.",
+  "Too many requests on this key right now. Wait a minute and try again.": "Trop de demandes sur cette clé en ce moment. Attendez une minute et recommencez.",
+  "Claude is busy right now. Try again in a moment.": "Claude est occupé en ce moment. Réessayez bientôt.",
+  "The key has no credit left. Add credit in the Claude Console.": "La clé n'a plus de crédit. Ajoutez-en dans la console Claude.",
+  "Asking Claude to say hello...": "On demande à Claude de dire bonjour...",
+  "Search the notes in your own words": "Cherchez dans les notes avec vos mots",
+  "Search the notes": "Chercher dans les notes",
+  "Search by meaning": "Recherche par le sens",
+  "Keyword search": "Recherche par mots",
+  "Try a saved search:": "Essayez une recherche enregistrée :",
+  "No note contains those words.": "Aucune note ne contient ces mots.",
+  "Nothing close.": "Rien d'approchant.",
+  "word match": "mot trouvé",
+  "Type something to search for.": "Écrivez quelque chose à chercher.",
+  "Loading the embedding model...": "Chargement du modèle...",
+  "Model ready. Running...": "Modèle prêt. Calcul en cours...",
+  "Each note became 384 numbers; the closest ones to your question win. All in this browser.": "Chaque note est devenue 384 nombres; les plus proches de votre question gagnent. Tout ça dans ce navigateur.",
+  "Sample receipt": "Reçu d'exemple",
+  "My photo": "Ma photo",
+  "Read the receipt": "Lire le reçu",
+  "Read it again": "Le relire",
+  "A grocery receipt": "Un reçu d'épicerie",
+  "Your receipt": "Votre reçu",
+  "Choose a receipt photo": "Choisir une photo de reçu",
+  "Flat, well lit and straight works best. The photo is read here and never uploaded.": "À plat, bien éclairé et droit, c'est mieux. La photo est lue ici et n'est jamais envoyée.",
+  "The sample receipt, made harder to read": "Le reçu d'exemple, rendu plus difficile à lire",
+  "Raw text it read": "Le texte brut qu'elle a lu",
+  "Turned into an expense": "Changé en dépense",
+  "none found": "aucun trouvé",
+  "not found": "pas trouvé",
+  "Check passed: the items add up to the total.": "Vérification réussie : les articles et les taxes donnent le total.",
+  "Tesseract.js reads the text in this browser (about 5 MB with the English data, downloaded once). The sample receipt is drawn by this page, slightly crooked and grainy, like a phone photo.": "Tesseract.js lit le texte dans ce navigateur (environ 3 Mo avec les données du français, une seule fois). Le reçu d'exemple est dessiné par cette page, un peu croche et granuleux, comme une photo de téléphone.",
+  "Loading Tesseract.js...": "Chargement de Tesseract.js...",
+  "Loading tesseract core": "Chargement du moteur",
+  "Initializing tesseract": "Démarrage du moteur",
+  "Initialized tesseract": "Moteur démarré",
+  "Loading language traineddata": "Chargement des données de langue",
+  "Loaded language traineddata": "Données de langue chargées",
+  "Initializing api": "Préparation",
+  "Initialized api": "Prêt",
+  "Recognizing text": "Lecture du texte",
+  "nothing to download": "rien à télécharger",
+  "any computer": "n'importe quel ordinateur",
+  "The token counts come from our own saved runs. Your text will differ.": "Le nombre de jetons vient de nos propres essais enregistrés. Votre texte sera différent.",
+  "Keep it on every device": "Le garder sur tous vos appareils",
+  "Kept in this browser. Make a free account to keep it everywhere.": "Gardé dans ce navigateur. Créez un compte gratuit pour le garder partout.",
+  "Saved": "Gardées",
+  "Tried": "Essayées",
+  "Try next": "À essayer ensuite",
+  "Nothing saved yet": "Rien de gardé pour l'instant",
+  "Press \"Save to my bench\" on any exhibit you want to come back to.": "Appuyez sur « Garder sur mon établi » dans une démo que vous voulez revoir.",
+  "Nothing tried yet. Every exhibit has a sample run, so start anywhere.": "Rien d'essayé pour l'instant. Chaque démo a un exemple enregistré : commencez où vous voulez.",
+  "ran live": "essayée en direct",
+  "saw the sample run": "exemple vu",
+  "saved": "gardées",
+  "live runs": "en direct",
+  "None yet. The language exhibits show saved sample runs; add a key to run them on your own words.": "Aucune pour l'instant. Les démos de langue montrent des exemples enregistrés; ajoutez une clé pour les essayer avec vos mots.",
+  "Machine learning, out of the lab and onto your desk": "L'apprentissage automatique, sorti du labo et posé sur votre bureau",
+  "Machine learning, out of the lab and": "L'apprentissage automatique, sorti du labo et",
+  "onto your desk": "posé sur votre bureau",
+  "52 working exhibits that read receipts, caption a call, cut out a photo and sort an inbox. And a Lab where you guess what a model will do, then watch it happen.": "52 démos qui lisent un reçu, sous-titrent un appel, découpent une photo et trient des courriels. Et un labo où vous devinez ce qu'un modèle va faire, puis le voyez le faire.",
+  "Make your first guess": "Faire une première prédiction",
+  "Free, no account needed.": "Gratuit, sans compte.",
+  "Make an account": "Créer un compte",
+  "Open your bench": "Ouvrir votre établi",
+  "to keep your place on every device.": "pour garder votre place sur tous vos appareils.",
+  "Six ideas, understood by breaking them": "Six idées, comprises en les brisant",
+  "Each experiment asks what will happen when you turn one dial. Commit to a guess, then the change runs for real and you see the two side by side.": "Chaque expérience demande ce qui arrivera si on tourne un bouton. Faites votre prédiction, puis le changement se fait pour vrai et vous voyez les deux côte à côte.",
+  "Every run has a link that keeps its settings, so a class can open the same picture.": "Chaque essai a un lien qui garde ses réglages : toute une classe peut ouvrir la même image.",
+  "Open the Lab": "Ouvrir le labo",
+  "Start from a question you really have": "Partir d'une vraie question",
+  "Every exhibit answers one. These six take under a minute each. Thinking about work?": "Chaque démo répond à une question. Ces six-là prennent moins d'une minute. Vous pensez au travail?",
+  "Start from your department": "Partir de votre service",
+  "Ten halls, one idea in each": "Dix salles, une idée dans chacune",
+  "Each hall holds exhibits that do one ordinary chore with a model.": "Dans chaque salle, des démos qui font une corvée ordinaire avec un modèle.",
+  "See every exhibit": "Voir toutes les démos",
+  "How a visit works": "Comment se passe une visite",
+  "Every exhibit is built the same way, so the second one takes seconds.": "Toutes les démos sont faites de la même façon : la deuxième prend quelques secondes.",
+  "Read the label": "Lire l'étiquette",
+  "What it does, the chore it removes, where it runs and how big the download is.": "Ce qu'elle fait, la corvée qu'elle enlève, où elle roule et la taille du téléchargement.",
+  "Try it here": "L'essayer ici",
+  "Each one opens on a real sample run. Then use your camera, your microphone, your photo, or your own Claude key.": "Chacune s'ouvre sur un vrai exemple enregistré. Prenez ensuite votre caméra, votre micro, votre photo ou votre propre clé Claude.",
+  "Take it home": "L'emporter chez soi",
+  "Install steps and a starter script you can copy or download, plus where to learn how it works.": "Les étapes d'installation et un script de départ à copier ou à télécharger, et où apprendre comment ça marche.",
+  "Honest labels on every case": "Des étiquettes honnêtes partout",
+  "Machine learning is useful, not magic. Each exhibit says plainly how ready it is.": "L'apprentissage automatique est utile, pas magique. Chaque démo dit clairement où elle en est.",
+  "Runs in a normal browser on a normal laptop or phone, right now.": "Roule dans un navigateur ordinaire, sur un portable ou un téléphone ordinaire, maintenant.",
+  "Works in the browser after a one-off download of 20 to 90 MB, then it is cached.": "Marche dans le navigateur après un seul téléchargement de 20 à 90 Mo, gardé en mémoire ensuite.",
+  "Works, but slowly or only in some browsers. The label says which.": "Marche, mais lentement ou seulement dans certains navigateurs. L'étiquette dit lesquels.",
+  "Needs a graphics card and gigabytes of model files: step through how it works, then install it.": "Demande une carte graphique et des gigaoctets de fichiers : suivez les étapes, puis installez-la.",
+  "Your own key, your own costs": "Votre clé, vos coûts",
+  "Language exhibits run live with your Anthropic key, sent only to Anthropic. Each run costs fractions of a cent to a few cents.": "Les démos de langue marchent en direct avec votre clé d'Anthropic, envoyée seulement à Anthropic. Chaque essai coûte d'une fraction de cent à quelques cents.",
+  "Privacy on the label": "La confidentialité sur l'étiquette",
+  "Every exhibit says where your data goes. Most of the time, nowhere.": "Chaque démo dit où vont vos données. La plupart du temps, nulle part.",
+  "Or take a guided tour": "Ou suivez un parcours guidé",
+  "Short routes through the halls, each around one idea.": "De courts trajets dans les salles, chacun autour d'une idée (en anglais).",
+  "Questions": "Questions",
+  "Is it really running in my browser?": "Est-ce que ça roule vraiment dans mon navigateur?",
+  "Yes, for every exhibit labelled \"In your browser\". The model is downloaded once from a public library server (jsDelivr, Google or Hugging Face) and runs on your device. You can switch off your connection after the download and it still works.": "Oui, pour chaque démo qui porte l'étiquette « Dans votre navigateur ». Le modèle est téléchargé une fois d'un serveur public (jsDelivr, Google ou Hugging Face) et roule sur votre appareil. Coupez votre connexion après le téléchargement : ça marche encore.",
+  "Does my camera or microphone get recorded?": "Ma caméra ou mon micro sont-ils enregistrés?",
+  "No. Frames and sound are processed in this tab and thrown away. Nothing is uploaded to us. The one exception is live captions in Chrome and Edge, where the browser itself sends audio to its maker's speech service; that exhibit says so.": "Non. Les images et le son sont traités dans cet onglet, puis jetés. Rien ne nous est envoyé. Une seule exception : les sous-titres en direct dans Chrome et Edge, où le navigateur envoie lui-même le son au service de son fabricant. Cette démo le dit.",
+  "Why would I give you a Claude key?": "Pourquoi vous donner une clé Claude?",
+  "You don't give it to us. It is kept in your browser and sent only to Anthropic, straight from your device, to run the language exhibits on your own words. Without a key you still see a real saved answer for every sample. Use a key with a low spending limit.": "Vous ne nous la donnez pas. Elle reste dans votre navigateur et ne va qu'à Anthropic, directement de votre appareil, pour essayer les démos de langue avec vos mots. Sans clé, vous voyez quand même une vraie réponse enregistrée pour chaque exemple. Prenez une clé avec une limite de dépenses basse.",
+  "Do I need an account?": "Faut-il un compte?",
+  "No. Everything works without one. An account keeps your saved and tried exhibits on every device.": "Non. Tout marche sans compte. Un compte garde vos démos sur tous vos appareils.",
+  "Can I use the scripts in my own projects?": "Puis-je utiliser les scripts dans mes projets?",
+  "Yes, the starter scripts are yours to use. The models they load have their own licences (most are open, a few are for non-commercial use only); each exhibit names the model so you can check.": "Oui, les scripts de départ sont à vous. Les modèles qu'ils chargent ont leur propre licence (la plupart sont ouvertes, quelques-unes interdisent l'usage commercial); chaque démo nomme le modèle pour que vous puissiez vérifier.",
+  "Where does the content come from?": "D'où vient le contenu?",
+  "From two free guides: a practical guide to voice, video, 3D and browser AI, and the AI Expert course on building with language models. Exhibits link to the matching course module.": "De deux guides gratuits : un guide pratique sur la voix, la vidéo, la 3D et l'IA dans le navigateur, et le cours AI Expert sur les modèles de langage. Les démos mènent au bon module du cours.",
+  "What do you think happens if the steps get bigger?": "Que se passe-t-il, selon vous, si les pas sont plus grands?",
+  "Guess, then watch": "Devinez, puis regardez",
+  "Promo & How-to": "Présentation et mode d'emploi",
+  "Understand the app in about a minute.": "Comprendre l'application en une minute environ (en anglais).",
+  "Promo": "Présentation",
+  "Quick tour": "Visite rapide",
+  "How-to": "Mode d'emploi",
+  "Step by step": "Étape par étape",
+  "Watch the promo on YouTube": "Voir la présentation sur YouTube",
+  "Watch the how-to on YouTube": "Voir le mode d'emploi sur YouTube",
+  "The videos load from YouTube when you press play.": "Les vidéos se chargent de YouTube quand vous appuyez sur lecture.",
+  "This page is in English for now.": "Cette page est en anglais pour l'instant.",
+  "See the ten demos in French": "Voir les dix démos en français",
+  "In French": "En français",
+  "The handbook here is fixed so that you can check every quote. Type your own question in the box.": "Le guide est fixe ici, pour que vous puissiez vérifier chaque citation. Écrivez votre propre question dans la boîte.",
+  "A model learning, three step sizes": "Un modèle qui apprend, avec trois grandeurs de pas",
+  "Step size": "Grandeur du pas",
+  "Exhibits in the case": "Démos dans la vitrine",
+  "Choose an exhibit": "Choisir une démo",
+  "Play the ML Showcase video (1:08)": "Lire la vidéo de ML Showcase (1:08, en anglais)",
+  "Play the ML Showcase how-to video (3:59)": "Lire le mode d'emploi de ML Showcase (3:59, en anglais)",
+  "This is a model learning. Lower ground means fewer mistakes. Which step size gets it down?": "Voici un modèle qui apprend. Plus bas veut dire moins d'erreurs. Quelle grandeur de pas le fait descendre?",
+  "Tiny steps": "Petits pas",
+  "Medium steps": "Pas moyens",
+  "Giant steps": "Pas de géant",
+  "How does a model learn, and why does training blow up?": "Comment un modèle apprend-il, et pourquoi l'entraînement déraille-t-il?",
+  "Walking downhill": "Descendre la pente",
+  "What does the middle of a neural network do?": "Que fait le milieu d'un réseau de neurones?",
+  "Inside a small network": "Dans un petit réseau",
+  "Why does a model ace practice and fail on new data?": "Pourquoi un modèle réussit-il la pratique et rate-t-il la suite?",
+  "Memorising or learning": "Mémoriser ou apprendre",
+  "If it is 99% accurate, is it any good?": "S'il est juste à 99 %, est-il bon?",
+  "Where to draw the line": "Où tracer la ligne",
+  "How can a computer tell that two words mean similar things?": "Comment un ordinateur sait-il que deux mots se ressemblent?",
+  "Words as places": "Les mots comme des lieux",
+  "Why does a chatbot answer differently each time?": "Pourquoi un robot répond-il autrement chaque fois?",
+  "Picking the next word": "Choisir le mot suivant",
+  "A day made easier": "Une journée plus facile",
+  "Ten ordinary jobs from breakfast to bedtime, each one shorter with a model doing the dull part.": "Dix corvées ordinaires, du déjeuner au coucher, raccourcies par un modèle qui fait la partie ennuyeuse.",
+  "Nothing leaves your device": "Rien ne quitte votre appareil",
+  "Every exhibit on this route runs inside your browser. Your face, voice and photos stay on your machine.": "Toutes les démos de ce parcours roulent dans votre navigateur. Votre visage, votre voix et vos photos restent chez vous.",
+  "From demo to production": "De la démo à la production",
+  "The builders' route, from the AI Expert course: what separates a shiny demo from something people can rely on.": "Le parcours des bâtisseurs, tiré du cours AI Expert : ce qui sépare une belle démo d'un outil fiable.",
+  "A film studio with no studio": "Un studio de cinéma sans studio",
+  "Voices, faces, bodies and edits: the pieces of a short film, each one done by a model.": "Voix, visages, corps et montage : les morceaux d'un court film, chacun fait par un modèle.",
+  "Helpers for every body": "De l'aide pour tout le monde",
+  "Models that read, describe, caption and listen for the people who need it most.": "Des modèles qui lisent, décrivent, sous-titrent et écoutent pour ceux qui en ont le plus besoin.",
+  "Smile": "Sourire",
+  "Blink": "Clignement",
+  "Read in English": "Read in English",
+  "Company or team (optional)": "Entreprise ou équipe (facultatif)",
+  "The job as it is done today": "Le travail tel qu'il se fait aujourd'hui",
+  "Guess what a model will do, then watch it happen. A good first one:": "Devinez ce qu'un modèle va faire, puis regardez-le faire. Pour commencer :",
+  "Key settings": "Réglages de la clé",
+  "run live": "en direct",
+  "All six experiments done.": "Les six expériences sont faites.",
+  "A photo of a receipt becomes an expense line, in the browser. Then a covered strip, and the total goes missing.": "La photo d'un reçu devient une ligne de dépense, dans le navigateur. Puis on cache une bande, et le total disparaît. (Clip de la version anglaise.)",
+  "Looking for a note without remembering its words. Compare it with keyword search on the left.": "Chercher une note sans se souvenir de ses mots. À gauche, la recherche par mots, pour comparer. (Clip de la version anglaise.)"
+ },
+ "patterns": [
+  [
+   "([\\d.,]+) (.+) a week: about ([\\d.,]+) to ([\\d.,]+ (?:minutes?|hours?)) a week\\.",
+   "$1n $2 par semaine : environ $3n à $4 par semaine."
+  ],
+  [
+   "([\\d.,]+) (.+) a week: about ([\\d.,]+ (?:minutes?|hours?)) to ([\\d.,]+ (?:minutes?|hours?)) a week\\.",
+   "$1n $2 par semaine : environ $3 à $4 par semaine."
+  ],
+  [
+   "([\\d.,]+) (.+) a week: about ([\\d.,]+ (?:minutes?|hours?)) a week\\.",
+   "$1n $2 par semaine : environ $3 par semaine."
+  ],
+  [
+   "(\\d+) of (\\d+) guesses made\\. Next:",
+   "$1 prédictions sur $2. Ensuite :"
+  ],
+  [
+   "(.+ US cents a run, paid to Anthropic with your own key)\\. Needs (.+)\\.",
+   "$1. Il faut $2."
+  ],
+  [
+   "(\\d+) exhibits?",
+   "$1 démos"
+  ],
+  [
+   "(\\d+) stops",
+   "$1 arrêts"
+  ],
+  [
+   "(\\d+) min",
+   "$1n min"
+  ],
+  [
+   "([\\d.]+) min",
+   "$1n min"
+  ],
+  [
+   "([\\d.,]+) minutes? of somebody's time",
+   "$1n minutes du temps de quelqu'un"
+  ],
+  [
+   "([\\d.,]+) minutes?",
+   "$1n minutes"
+  ],
+  [
+   "([\\d.,]+) hours?",
+   "$1n heures"
+  ],
+  [
+   "Find it by the question you have\\. (\\d+) exhibits in (\\d+) halls: (\\d+) run right here in your browser, the rest have a saved sample run and an install guide\\.",
+   "Partez de votre question. $1 démos dans $2 salles : $3 roulent ici même dans votre navigateur, les autres ont un exemple enregistré et un guide d'installation. Dix sont entièrement en français, en tête de liste."
+  ],
+  [
+   "Tried (\\d+) times?",
+   "Essayée $1 fois"
+  ],
+  [
+   "saved by (\\d+)",
+   "gardée par $1"
+  ],
+  [
+   "tried, of (\\d+)",
+   "essayées, sur $1"
+  ],
+  [
+   "Claude key: (.+)",
+   "Clé Claude : $1"
+  ],
+  [
+   "No\\. (\\d+)",
+   "No $1"
+  ],
+  [
+   "(.+), in a week",
+   "$1, par semaine"
+  ],
+  [
+   "About ([\\d.,]+) to ([\\d.,]+ (?:minutes?|hours?)) a week\\.",
+   "Environ $1n à $2 par semaine."
+  ],
+  [
+   "About ([\\d.,]+ (?:minutes?|hours?)) to ([\\d.,]+ (?:minutes?|hours?)) a week\\.",
+   "Environ $1 à $2 par semaine."
+  ],
+  [
+   "About ([\\d.,]+ (?:minutes?|hours?)) a week\\.",
+   "Environ $1 par semaine."
+  ],
+  [
+   "Between nothing and ([\\d.,]+ (?:minutes?|hours?)) a week\\.",
+   "Entre rien et $1 par semaine."
+  ],
+  [
+   "At best: (.+) = (-?[\\d.,]+) minutes",
+   "Au mieux : $1n = $2n minutes"
+  ],
+  [
+   "Careful: (.+) = (-?[\\d.,]+) minutes",
+   "Avec prudence : $1n = $2n minutes"
+  ],
+  [
+   "Rough\\. The starting numbers are our guesses, not measurements, so type your own\\. The careful sum lets checking take half as long again and does (\\d+)% by hand anyway\\.",
+   "Approximatif. Les nombres de départ sont nos estimations, pas des mesures : mettez les vôtres. Le calcul prudent compte la moitié plus de temps pour vérifier et refait $1 % à la main."
+  ],
+  [
+   "Needs (.+)\\.",
+   "Il faut $1."
+  ],
+  [
+   "From under ([\\d.]+) to ([\\d.]+) US cents a run, paid to Anthropic with your own key",
+   "De moins de $1n à $2n cent américain par essai, payé à Anthropic avec votre propre clé"
+  ],
+  [
+   "(?:From|About) ([\\d.]+) to ([\\d.]+) US cents a run, paid to Anthropic with your own key",
+   "Environ $1n à $2n cent américain par essai, payé à Anthropic avec votre propre clé"
+  ],
+  [
+   "Free to run in this browser, after a ([\\d.]+) MB download",
+   "Gratuit dans ce navigateur, après un téléchargement de $1n Mo"
+  ],
+  [
+   "Free to run in this browser, nothing to download",
+   "Gratuit dans ce navigateur, rien à télécharger"
+  ],
+  [
+   "Free per run on your own computer(.*)",
+   "Gratuit à chaque essai sur votre propre ordinateur$1"
+  ],
+  [
+   "(Free to run in this browser.*?)\\. Needs (.+)\\.",
+   "$1. Il faut $2."
+  ],
+  [
+   "(Claude [\\w .]+): ([\\d,]+) tokens in × (\\$[\\d.]+) \\+ ([\\d,]+) out × (\\$[\\d.]+), per million = (\\$[\\d.]+)",
+   "$1 : $2n jetons lus × $3n + $4n écrits × $5n, par million = $6n US"
+  ],
+  [
+   "Anthropic's price list, read (.+)",
+   "Liste de prix d'Anthropic, lue le $1"
+  ],
+  [
+   "The size of the model file itself, read (.+)",
+   "La taille du fichier du modèle lui-même, vue le $1"
+  ],
+  [
+   "(\\d+) December (\\d{4})",
+   "$1 décembre $2"
+  ],
+  [
+   "match (\\d+)%",
+   "ressemblance de $1 %"
+  ],
+  [
+   "Sample run: (.+) on our PC, saved ahead of time\\. Nothing downloaded\\.",
+   "Exemple enregistré : $1 sur notre ordinateur, obtenu d'avance. Rien n'est téléchargé."
+  ],
+  [
+   "Saved results come from (.+)\\. Live search uses (.+) \\((\\d+) MB\\) in this browser\\.",
+   "Les résultats enregistrés viennent de $1. La recherche en direct utilise $2 ($3 Mo) dans ce navigateur."
+  ],
+  [
+   "Downloading the model: (\\d+) of (\\d+) MB (.*)",
+   "Téléchargement du modèle : $1 de $2 Mo $3"
+  ],
+  [
+   "(\\d+) of your notes are open\\. Now ask something\\.",
+   "$1 de vos notes sont ouvertes. Posez maintenant une question."
+  ],
+  [
+   "Opened (.+) in this tab\\.",
+   "$1 est ouvert dans cet onglet."
+  ],
+  [
+   "This file is too big\\. The limit here is (\\d+) MB\\.",
+   "Ce fichier est trop gros. La limite ici est de $1 Mo."
+  ],
+  [
+   "This file is too big\\. The limit here is 200 KB\\.",
+   "Ce fichier est trop gros. La limite ici est de 200 Ko."
+  ],
+  [
+   "Check: items add up to ([\\d.]+), so one line was misread\\. A person or an LLM would fix it\\.",
+   "Vérification : les articles et les taxes donnent $1n $. Une ligne a donc été mal lue. Une personne ou un modèle de langage la corrigerait."
+  ],
+  [
+   "Read in ([\\d.]+) s, (\\d+)% confidence, in this browser\\.",
+   "Lu en $1n s, avec $2 % de confiance, dans ce navigateur."
+  ],
+  [
+   "(Loading tesseract core|Initializing tesseract|Initialized tesseract|Loading language traineddata|Loaded language traineddata|Initializing api|Initialized api|Recognizing text) (\\d+)%",
+   "$1 $2 %"
+  ],
+  [
+   "Reading failed: (.+)",
+   "La lecture a échoué : $1"
+  ],
+  [
+   "The model did not run: (.+)",
+   "Le modèle n'a pas roulé : $1"
+  ],
+  [
+   "The library \\((\\d+) documents\\)",
+   "La bibliothèque ($1 documents)"
+  ],
+  [
+   "Asking (.+)\\.\\.\\.",
+   "On demande à $1..."
+  ],
+  [
+   "Live run: (.+), just now, in ([\\d.]+) s\\.",
+   "Essai en direct : $1, à l'instant, en $2n s."
+  ],
+  [
+   "Live run: (.+), reading only the (\\d+) documents found\\.",
+   "Essai en direct : $1, en lisant seulement les $2 documents trouvés."
+  ],
+  [
+   "Found (\\d+) likely documents by keyword \\(BM25\\)\\. Asking Claude\\.\\.\\.",
+   "$1 documents probables trouvés par mots (BM25). On demande à Claude..."
+  ],
+  [
+   "Recording: (\\d+) seconds left\\. Use the demo now\\.",
+   "Enregistrement : encore $1 secondes. Servez-vous de la démo."
+  ],
+  [
+   "Saved on your device: (.+)\\. Nothing was uploaded\\.",
+   "Enregistré sur votre appareil : $1. Rien n'a été envoyé."
+  ],
+  [
+   "This browser could not record: (.+)",
+   "Ce navigateur n'a pas pu enregistrer : $1"
+  ],
+  [
+   "Photo: (.+)",
+   "Photo : $1"
+  ],
+  [
+   "Brief: (.+)",
+   "Résumé : $1"
+  ],
+  [
+   "A brief: (.+)",
+   "Résumé : $1"
+  ],
+  [
+   "Rough time saved: (.+)",
+   "Temps gagné, à peu près : $1"
+  ],
+  [
+   "Known weak spot of the demo: (.+)",
+   "Point faible connu de la démo : $1"
+  ],
+  [
+   "What people do about it: (.+)",
+   "Ce que les gens y font : $1"
+  ],
+  [
+   "(.+): ([\\d.]+) a week, ([\\d.]+) minutes each by hand",
+   "$1 : $2n par semaine, $3n minutes chacun à la main"
+  ],
+  [
+   "A key is saved in this browser: (.+)",
+   "Une clé est enregistrée dans ce navigateur : $1"
+  ],
+  [
+   "Saved in this browser: (.+), using (.+)\\.",
+   "Enregistrée dans ce navigateur : $1, avec $2."
+  ],
+  [
+   "Step (\\d+)",
+   "Étape $1"
+  ],
+  [
+   "Choose demo (\\d+)",
+   "Choisir la démo $1"
+  ],
+  [
+   "Demo (\\d+)",
+   "Démo $1"
+  ],
+  [
+   "(\\d+) stops",
+   "$1 arrêts"
+  ],
+  [
+   "(\\d+) guesses, about (\\d+) min",
+   "$1 prédictions, environ $2 min"
+  ],
+  [
+   "Copy the command for step (\\d+)",
+   "Copier la commande de l'étape $1"
+  ],
+  [
+   "It reached the lowest point: within ([\\d.]+) of the best possible error after (\\d+) moves\\.",
+   "Il a atteint le point le plus bas : à $1n de la meilleure erreur possible, après $2 pas."
+  ],
+  [
+   "(.+), ([\\d.]+) min",
+   "$1, $2n min"
+  ]
+ ]
+}

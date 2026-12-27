@@ -17,7 +17,7 @@ class Work(WorkTemplate):
         d = mlx.dept(self.dept_id)
         window.document.title = d["title"] + " · ML Showcase"
         state.heading(self.heading, 1)
-        self.line.text = d["title"] + ": " + d["line"][:1].lower() + d["line"][1:]
+        self.line.text = d["title"] + (" : " if mlx.lang() == "fr" else ": ") + d["line"][:1].lower() + d["line"][1:]
         for x in depts:
             x["on"] = x["id"] == self.dept_id
             x["icon"] = {"finance": "print", "warehouse": "layers", "support": "chat", "hr": "users", "marketing": "image", "office": "inbox"}.get(x["id"], "grid")

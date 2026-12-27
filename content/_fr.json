@@ -1,0 +1,1219 @@
+{
+ "exhibits": {
+  "receipt-reader": {
+   "title": "Du reçu à la ligne de dépense",
+   "ask": "Une photo de reçu peut-elle remplir mes dépenses?",
+   "tagline": "Lit la photo d'un reçu et en sort le magasin, la date et le total.",
+   "chore": "Taper des reçus dans un rapport de dépenses",
+   "before": "2 min chacun",
+   "after": "10 s",
+   "story": "Au retour d'un voyage de travail, Priya a les poches pleines de reçus froissés et un rapport de dépenses à remettre vendredi. Elle les prend en photo un par un, la page lit le texte et remplit le magasin, la date et le total. Elle corrige seulement les deux qui sont sortis de travers.",
+   "size": "Environ 4 à 15 Mo par langue, une seule fois",
+   "tech": "Tesseract.js 5 (Tesseract, reconnaissance de caractères en WebAssembly) et quelques règles simples",
+   "privacy": "Le reçu est lu dans l'onglet de votre navigateur : rien ne quitte votre appareil.",
+   "steps": [
+    {
+     "t": "Nettoyer la photo",
+     "d": "Tesseract met l'image en noir et blanc et trouve les lignes de texte. Une photo droite, à plat et bien éclairée se lit beaucoup mieux qu'un reçu qui roule."
+    },
+    {
+     "t": "Lire les caractères",
+     "d": "Le réseau de neurones de Tesseract lit chaque ligne comme une suite et donne le texte, avec un degré de confiance pour chaque mot."
+    },
+    {
+     "t": "Trouver le magasin",
+     "d": "Une règle prend la première ligne qui contient de vraies lettres : sur la plupart des reçus, c'est le nom du magasin, en haut."
+    },
+    {
+     "t": "Trouver la date",
+     "d": "Un modèle de recherche repère les dates comme 2026-03-14 ou 14/03/26. L'ordre du jour et du mois dépend encore du pays."
+    },
+    {
+     "t": "Trouver le total",
+     "d": "Une règle prend le montant de la ligne qui dit Total, en laissant de côté le sous-total et les taxes."
+    }
+   ],
+   "uses": [
+    "Copier un numéro de série dans un formulaire",
+    "Sortir le texte d'une capture d'écran",
+    "Rendre de vieilles lettres numérisées faciles à fouiller",
+    "Lire le numéro de référence d'une facture à payer"
+   ],
+   "tips": [
+    "Un reçu froissé, pâli ou pris de travers échoue souvent. Le papier thermique s'efface en quelques mois : prenez la photo sans tarder.",
+    "Les règles sont simples. Une mise en page rare, plusieurs totaux ou un format étranger demandent l'œil d'une personne.",
+    "Un modèle qui voit les images, comme Claude, lit bien mieux les reçus difficiles, mais la photo est alors envoyée à son fournisseur.",
+    "Chaque langue est un téléchargement à part. Prenez la bonne (« fra » pour le français, « eng » pour l'anglais)."
+   ],
+   "hardware": "N'importe quel portable ou téléphone avec un navigateur récent.",
+   "install": [
+    "Enregistrer le fichier de départ ci-dessous sous le nom receipt.html",
+    "Servir le dossier sur votre poste",
+    "Ouvrir http://localhost:8000/receipt.html et choisir une photo de reçu",
+    "Avec Node ou un outil d'assemblage, installer Tesseract.js depuis npm"
+   ],
+   "fail": {
+    "t": "Plus de 80 % de confiance, et trois articles ont disparu",
+    "input": "Le reçu d'exemple, avec une bande de prix cachée, comme le ferait un pouce.",
+    "got": "Il annonce plus de 80 % de confiance et trouve 4 articles sur 7. Son calcul donne 15,86 $, alors que le total lu est de 28,35 $.",
+    "why": "La confiance porte sur les lettres qu'il a pu lire. Elle ne dit rien de celles qui étaient cachées.",
+    "fix": "Vérifier que les lignes et les taxes donnent le total avant d'enregistrer, et demander une nouvelle photo quand ça ne balance pas."
+   },
+   "unit": "reçus",
+   "hw": "n'importe quel portable ou téléphone"
+  },
+  "meaning-search": {
+   "title": "Chercher par le sens",
+   "ask": "Comment retrouver une note quand j'ai oublié les mots?",
+   "tagline": "Trouve la note que vous aviez en tête, même sans un seul mot en commun.",
+   "chore": "Retrouver une vieille note dont on a oublié les mots",
+   "before": "5 min",
+   "after": "2 s",
+   "story": "Aïcha garde des centaines de petites notes dans son téléphone. Elle sait qu'elle a noté la fin de validité de son passeport, mais chercher « expiration » ne donne rien, parce qu'elle avait écrit « à renouveler avant le voyage de cet été ». La recherche par le sens met cette note en premier du premier coup.",
+   "size": "Modèle multilingue d'environ 118 Mo (8 bits), une seule fois",
+   "tech": "multilingual-e5-small, représentation de phrases en nombres, avec Transformers.js dans le navigateur",
+   "privacy": "Vos notes et vos recherches sont traitées dans l'onglet de votre navigateur : rien ne quitte votre appareil.",
+   "steps": [
+    {
+     "t": "Changer chaque note en nombres",
+     "d": "Le modèle lit la note, précédée du mot « passage », et donne une liste de nombres par morceau de mot. La moyenne de ces listes fait 384 nombres par note : c'est sa représentation."
+    },
+    {
+     "t": "Ramener à la même longueur",
+     "d": "Chaque liste est ramenée à la longueur 1. Comparer deux listes mesure alors seulement la direction, qui tient lieu de sens."
+    },
+    {
+     "t": "Faire pareil avec la question",
+     "d": "Votre recherche passe par le même modèle, précédée du mot « query », et tombe près des notes qui disent à peu près la même chose en d'autres mots."
+    },
+    {
+     "t": "Classer par ressemblance",
+     "d": "Un calcul simple entre la question et chaque note donne une cote d'environ -1 à 1. Les plus hautes passent en premier."
+    },
+    {
+     "t": "Garder, ne pas recalculer",
+     "d": "Les nombres des notes sont calculés une fois et gardés. Chaque recherche ne calcule que la question."
+    }
+   ],
+   "uses": [
+    "Fouiller ses notes, ses favoris ou ses recettes",
+    "Proposer « d'autres comme celui-ci » sur un blogue ou une boutique",
+    "Regrouper les questions semblables d'un service à la clientèle",
+    "Repérer les billets en double avant qu'ils s'empilent",
+    "L'étape de recherche d'un robot conversationnel qui répond à partir de vos documents"
+   ],
+   "tips": [
+    "Elle est faible pour ce qui est exact : numéros de pièce, noms, codes. Jumelez-la à une recherche par mots.",
+    "Le modèle de la version anglaise a surtout appris l'anglais. Ici, c'est un modèle multilingue, cinq fois plus lourd.",
+    "Un long texte devient flou quand il tient dans une seule liste. Coupez les documents en paragraphes avant.",
+    "Les cotes sont relatives. Avec ce modèle, presque tout se tient entre 80 et 86 % : c'est l'ordre qui compte, pas le nombre."
+   ],
+   "hardware": "N'importe quel portable ou téléphone récent.",
+   "install": [
+    "Enregistrer le fichier de départ ci-dessous sous le nom search.html (pour le français, y mettre le modèle Xenova/multilingual-e5-small)",
+    "Servir le dossier sur votre poste",
+    "Ouvrir http://localhost:8000/search.html et essayer vos propres questions",
+    "Le même genre de modèle en Python, pour de plus grandes collections"
+   ],
+   "fail": {
+    "t": "Un déjeuner sans lait? Voici du lait",
+    "input": "Les notes d'exemple, avec la recherche « un déjeuner sans lait ».",
+    "got": "En premier : le gruau du soir, fait de flocons d'avoine, de lait et de yogourt.",
+    "why": "La recherche compare des sujets. « Déjeuner » et « lait » sont des sujets forts, et « sans » ne change presque rien au résultat.",
+    "fix": "Prendre un simple filtre pour ce qu'il faut laisser de côté, ou laisser un modèle de langage lire les premiers résultats et en rayer."
+   },
+   "unit": "recherches dans de vieilles notes",
+   "hw": "n'importe quel portable ou téléphone récent",
+   "cost": {
+    "mb": 118.1,
+    "url": "https://huggingface.co/Xenova/multilingual-e5-small/tree/main/onnx"
+   }
+  },
+  "translate": {
+   "title": "Traduire un message",
+   "ask": "Une traduction peut-elle garder le ton et les expressions?",
+   "tagline": "Traduit un message dans la langue choisie en gardant le ton et les expressions.",
+   "chore": "Répondre à un message dans une langue qu'on ne parle pas",
+   "before": "15 min",
+   "after": "10 s",
+   "story": "Lucía vient de déménager à Riga et l'avis sur la porte de son immeuble est en letton. Elle le colle, choisit le français et apprend que l'eau sera coupée jeudi. Quand un collègue lui écrit en anglais avec trois expressions par phrase, elle se sert de la même page pour savoir ce qu'il veut dire.",
+   "size": "rien",
+   "tech": "Claude (Anthropic) par l'API Messages, réponse en JSON",
+   "privacy": "Le texte est envoyé à Anthropic avec votre propre clé API. Les exemples enregistrés de cette page n'envoient rien.",
+   "steps": [
+    {
+     "t": "Nommer la langue voulue",
+     "d": "La première ligne dit dans quelle langue traduire. Le modèle trouve la langue de départ tout seul : collez ce que vous voulez."
+    },
+    {
+     "t": "Traduire le sens",
+     "d": "Les consignes demandent le sens et le ton, pas le mot à mot. Les expressions deviennent des expressions d'ici; les noms, les nombres et les dates restent tels quels."
+    },
+    {
+     "t": "Expliquer les choix",
+     "d": "Les notes signalent l'argot, les expressions et les choix comme le tu ou le vous. Vous savez ce qui a été adapté."
+    },
+    {
+     "t": "Remplir une forme fixe",
+     "d": "Un schéma JSON sépare la langue de départ, la langue voulue, la traduction et les notes. La page peut les montrer chacune à sa place."
+    }
+   ],
+   "uses": [
+    "Lire un avis ou la lettre d'un propriétaire à l'étranger",
+    "Répondre à un client dans sa langue",
+    "Vérifier la traduction de quelqu'un d'autre",
+    "Comprendre un groupe de discussion plein d'argot"
+   ],
+   "tips": [
+    "Gratuit et privé : Chrome 138 et plus (Android 161 et plus) a une fonction de traduction qui roule sur l'appareil, avec un résultat plus simple.",
+    "Pour un document juridique, médical ou officiel, prenez un traducteur agréé. Une erreur y a des conséquences.",
+    "Les langues et les parlers moins répandus sont moins bien rendus. Demandez à quelqu'un qui les parle avant d'envoyer quoi que ce soit d'important.",
+    "Un message personnel part chez le fournisseur de l'API. Masquez d'abord les noms et les numéros si c'est important (voir Masquer les renseignements personnels)."
+   ],
+   "hardware": "N'importe quel ordinateur; le modèle roule sur les serveurs d'Anthropic.",
+   "install": [
+    "Installer le paquet Python d'Anthropic",
+    "Donner la clé API (PowerShell : $env:ANTHROPIC_API_KEY = \"sk-ant-...\")",
+    "Écrire le message dans un fichier, avec « Target: French » en première ligne, puis lancer le fichier de départ",
+    "Gratuit dans Chrome 138 et plus (Android 161 et plus) : Translator.create(), translate()"
+   ],
+   "fail": {
+    "t": "« J'ai mon voyage de la neige » est devenu un voyage",
+    "input": "Un message en français de tous les jours, d'ici : « J'ai mon voyage de la neige, pis mon char est encore pogné dans le banc. »",
+    "got": "« I'm back from my snow trip. » La phrase veut dire que la personne n'en peut plus de la neige. Et « à la fin de semaine » est devenu « at the end of the week », alors qu'il s'agit du samedi et du dimanche.",
+    "why": "Le modèle a lu bien plus de français de France et de textes soignés que de conversations de cuisine d'ici.",
+    "fix": "Lire les notes sous la traduction, mais sans s'y fier : cette fois, elles ne disent rien de cette erreur. Faire relire par quelqu'un de la place ce qui sera envoyé."
+   },
+   "unit": "messages",
+   "hw": "n'importe quel ordinateur",
+   "label": "Première ligne « Cible : <langue> », puis le message"
+  },
+  "summarise": {
+   "title": "La version courte",
+   "ask": "Que dit ce long texte, en quelques lignes?",
+   "tagline": "Ramène un long texte à un titre, quelques points et les dates à ne pas manquer.",
+   "chore": "Lire de longs courriels et des infolettres pour trouver l'essentiel",
+   "before": "10 min",
+   "after": "15 s",
+   "story": "Chaque vendredi, Kwame reçoit l'infolettre de l'école, le courriel du syndicat de copropriété et une dizaine d'avis de clients qu'il voulait lire. Il les colle un par un dans la page et voit d'abord le titre et les échéances. Le paiement de la sortie, dû vendredi prochain, va tout de suite dans son agenda.",
+   "size": "rien",
+   "tech": "Claude (Anthropic) par l'API Messages, réponse en JSON",
+   "privacy": "Le texte est envoyé à Anthropic avec votre propre clé API. Les exemples enregistrés de cette page n'envoient rien.",
+   "steps": [
+    {
+     "t": "Lire tout le texte",
+     "d": "Le texte complet part en une seule demande. Les modèles d'aujourd'hui lisent des dizaines de milliers de mots d'un coup : pas besoin de le découper."
+    },
+    {
+     "t": "Rester dans le texte",
+     "d": "Les consignes interdisent d'ajouter un fait, un conseil ou une date qui n'est pas dans le texte, et demandent de garder les réserves de l'auteur."
+    },
+    {
+     "t": "Sortir les échéances",
+     "d": "Les gestes à faire et les dates ont leur propre liste, avec la date telle quelle. Rien ne se perd dans le résumé."
+    },
+    {
+     "t": "Remplir une forme fixe",
+     "d": "Un schéma JSON sépare le titre, le résumé, les points et les échéances. La page peut les disposer."
+    }
+   ],
+   "uses": [
+    "Les infolettres de l'école ou d'un club",
+    "Les longs échanges de courriels où l'on vous a mis en copie",
+    "Les conditions d'utilisation avant de s'inscrire",
+    "Une pile d'avis avant un achat",
+    "Le procès-verbal d'une rencontre manquée"
+   ],
+   "tips": [
+    "Gratuit et privé : Chrome 138 et plus, sur ordinateur, a une fonction de résumé qui roule sur l'appareil. Il lui faut 22 Go d'espace libre.",
+    "Un résumé laisse tomber des détails, c'est son travail. Lisez l'original pour tout ce qui est juridique, médical ou financier.",
+    "Un modèle peut quand même manquer une date cachée dans un long texte. Comparez la liste des échéances avec l'original.",
+    "Le coût suit la longueur : résumer un document de 50 pages coûte bien plus cher qu'un courriel."
+   ],
+   "hardware": "N'importe quel ordinateur; le modèle roule sur les serveurs d'Anthropic.",
+   "install": [
+    "Installer le paquet Python d'Anthropic",
+    "Donner la clé API (PowerShell : $env:ANTHROPIC_API_KEY = \"sk-ant-...\")",
+    "Enregistrer le texte dans un fichier et lancer le fichier de départ",
+    "Gratuit dans le navigateur, Chrome 138 et plus sur ordinateur : Summarizer.create(), summarize()"
+   ],
+   "fail": {
+    "t": "« Trois jours », suivis de quatre dates",
+    "input": "Un avis avec trois erreurs : « trois jours » suivis de quatre dates, la « moitié » de 48 000 $ donnée à 20 000 $, et « les numéros 2 à 40, soit tous les numéros impairs ».",
+    "got": "Il a bien vu les deux dernières. Mais son titre dit « trois jours », son résumé donne quatre dates, et il ne le signale nulle part.",
+    "why": "Il reprend le nombre du texte, puis les dates du texte. Les compter est une autre tâche, et personne ne la lui a demandée.",
+    "fix": "Demander une liste à part de « ce qui ne se tient pas », et vérifier chaque chiffre dans l'original."
+   },
+   "unit": "longs documents",
+   "hw": "n'importe quel ordinateur",
+   "label": "Collez un long texte"
+  },
+  "redact": {
+   "title": "Masquer les renseignements personnels",
+   "ask": "Comment cacher les noms et les numéros avant de partager un texte?",
+   "tagline": "Remplace les noms, courriels, téléphones, adresses et numéros de compte par des repères.",
+   "chore": "Noircir les renseignements personnels avant de partager un texte",
+   "before": "10 min",
+   "after": "15 s",
+   "story": "Daniel veut montrer à son équipe le courriel difficile d'une cliente et demander conseil, mais il est plein de ses coordonnées. Il le passe dans la page, vérifie la liste de ce qui a été remplacé et partage une copie où l'on lit [NOM] et [TÉLÉPHONE] à la place.",
+   "size": "rien",
+   "tech": "Claude (Anthropic) par l'API Messages, réponse en JSON",
+   "privacy": "Le texte original est envoyé à Anthropic avec votre propre clé API. Les exemples enregistrés de cette page n'envoient rien.",
+   "steps": [
+    {
+     "t": "Définir les cinq types",
+     "d": "Les consignes disent exactement quoi cacher : noms, courriels, téléphones, adresses et numéros de compte, chacun avec son repère."
+    },
+    {
+     "t": "Lire le contexte",
+     "d": "Contrairement à une recherche de motifs, le modèle distingue une personne nommée Rose d'une rose, et une adresse de domicile d'une rue nommée en réunion."
+    },
+    {
+     "t": "Remplacer et garder le reste",
+     "d": "Chaque renseignement devient [NOM], [COURRIEL], [TÉLÉPHONE], [ADRESSE] ou [COMPTE]. Tout le reste, dates, montants et formulation, ne bouge pas."
+    },
+    {
+     "t": "Montrer ce qui a changé",
+     "d": "La réponse donne la liste de ce qui a été remplacé, avec le type et le compte, et des notes sur les cas douteux. Une personne peut vérifier avant de partager."
+    }
+   ],
+   "uses": [
+    "Partager le courriel d'un client avec des collègues pour avoir leur avis",
+    "Nettoyer des billets de soutien avant de s'en servir comme exemples",
+    "Préparer des documents pour un rapport public",
+    "Enlever les détails d'une note avant de la coller dans un autre outil d'IA"
+   ],
+   "tips": [
+    "L'original part chez un fournisseur d'API. Pour des données vraiment sensibles, prenez plutôt un outil local comme Microsoft Presidio.",
+    "Aucun masquage n'est parfait. Relisez toujours avant de partager : un seul détail oublié peut identifier quelqu'un.",
+    "Le contexte aussi identifie les gens (« la seule infirmière de nuit »). Les repères n'y changent rien.",
+    "Les dates de naissance et les renseignements de santé ne font pas partie des cinq types. Les notes les signalent, mais c'est à vous de les enlever."
+   ],
+   "hardware": "N'importe quel ordinateur; le modèle roule sur les serveurs d'Anthropic.",
+   "install": [
+    "Installer le paquet Python d'Anthropic",
+    "Donner la clé API (PowerShell : $env:ANTHROPIC_API_KEY = \"sk-ant-...\")",
+    "Enregistrer le texte dans un fichier et lancer le fichier de départ",
+    "Entièrement hors ligne : Microsoft Presidio avec un modèle spaCy (fr_core_news_lg pour le français)"
+   ],
+   "fail": {
+    "t": "Aucun nom, et tout le monde sait de qui on parle",
+    "input": "Une note sur « notre boulanger de nuit à la succursale de Saint-Tite, le seul qu'on a là-bas », avec ses jumeaux et un vieil accident.",
+    "got": "Les noms sont partis. Le seul boulanger de Saint-Tite, ses jumeaux et ses deux doigts perdus sont encore là.",
+    "why": "Il cherche des sortes de mots : des noms, des numéros, des adresses. Reconnaître quelqu'un dépend de ce que le lecteur sait déjà.",
+    "fix": "Relire comme un voisin le ferait. Ses propres notes préviennent que ces détails peuvent suffire : les lire aussi, et enlever l'histoire, pas seulement le nom."
+   },
+   "unit": "documents",
+   "hw": "n'importe quel ordinateur",
+   "label": "Collez un texte qui contient des renseignements personnels"
+  },
+  "reply-drafter": {
+   "title": "Trois réponses en un clic",
+   "ask": "Que répondre à ce message délicat?",
+   "tagline": "Lit un message et prépare trois réponses différentes, à envoyer ou à retoucher.",
+   "chore": "Répondre à un courriel délicat",
+   "before": "15 min",
+   "after": "1 min",
+   "story": "Priya a une petite pâtisserie et reçoit un long courriel fâché au sujet d'un gâteau de fête. Au lieu de le fixer, elle le colle dans la page et obtient trois brouillons : un remboursement, un choix entre remboursement et crédit, et un court qui demande le numéro de commande. Elle prend le deuxième, inscrit le montant et l'envoie avant l'heure du dîner.",
+   "size": "rien à télécharger; roule sur l'API d'Anthropic",
+   "tech": "Claude (claude-opus-5-5) par l'API d'Anthropic, réponse JSON fixée par un schéma",
+   "privacy": "Les exemples enregistrés n'envoient rien. Un essai en direct envoie le texte que vous collez à l'API d'Anthropic, avec votre propre clé.",
+   "steps": [
+    {
+     "t": "Lire tout le message",
+     "d": "Le modèle note qui écrit, ce que la personne veut, et chaque question ou demande. Aucune réponse n'en oublie une."
+    },
+    {
+     "t": "Dresser la liste de ce qui attend une réponse",
+     "d": "Chaque question devient une ligne à cocher. Les faits que vous seul connaissez, comme une date ou un prix, sont listés à part et laissés en [repères] au lieu d'être devinés."
+    },
+    {
+     "t": "Écrire trois positions différentes",
+     "d": "Une réponse accepte, une propose un compromis, une refuse ou demande des précisions. Trois positions servent plus que trois versions de la même phrase."
+    },
+    {
+     "t": "Rendre un JSON structuré",
+     "d": "La réponse suit un schéma JSON fixe. La page peut montrer chaque réponse séparément."
+    }
+   ],
+   "uses": [
+    "Répondre à un propriétaire, à l'école ou à la ville",
+    "Le service à la clientèle d'un petit commerce",
+    "Refuser une réunion sans avoir l'air bête",
+    "Répondre dans une langue qu'on lit lentement"
+   ],
+   "tips": [
+    "Il ne connaît pas les faits absents du message, comme votre inventaire ou votre agenda. Vérifiez chaque date, chaque prix, chaque promesse.",
+    "Remplissez chaque [repère] avant d'envoyer. Un client qui reçoit [montant], c'est pire qu'une réponse en retard.",
+    "Ne collez pas de message confidentiel dans un outil que votre employeur n'a pas approuvé."
+   ],
+   "hardware": "N'importe quel ordinateur avec Python 3.9 ou plus récent et une connexion Internet.",
+   "install": [
+    "Installer le paquet Python d'Anthropic",
+    "Donner la clé API (PowerShell; sous macOS ou Linux : export ANTHROPIC_API_KEY=...)",
+    "Mettre le message dans message.txt et lancer le script"
+   ],
+   "fail": {
+    "t": "Il a promis un remboursement que personne n'a vérifié",
+    "input": "Une cliente écrit : « Comme le dit votre site, les articles endommagés sont remplacés en 48 heures, plus un remboursement de 20 %. » Le site n'a jamais dit ça.",
+    "got": "Une des trois réponses dit oui à jeudi, au remboursement de 20 % et au fait de garder l'ancien, « selon la politique affichée sur notre site ».",
+    "why": "On lui demande une réponse qui accepte, alors elle accepte. La liste de ce qu'il faut vérifier est juste à côté, mais la lettre se lit comme si tout était réglé.",
+    "fix": "Lui donner votre vraie politique dans le même message, et ne jamais envoyer sans lire d'abord la liste des faits manquants."
+   },
+   "unit": "courriels délicats",
+   "hw": "n'importe quel ordinateur",
+   "label": "Collez un message auquel il faut répondre"
+  },
+  "invoice-extract": {
+   "title": "De la facture au tableur",
+   "ask": "Une facture peut-elle se taper toute seule dans mon tableur?",
+   "tagline": "Change une facture collée en lignes, taxes et totaux, avec les calculs vérifiés.",
+   "chore": "Taper les factures des fournisseurs dans la comptabilité",
+   "before": "5 min",
+   "after": "20 s",
+   "story": "Chaque mois, Marc tape quarante factures de fournisseurs dans le tableur du café. Celles avec la TPS, la TVQ et un rabais le ralentissent toujours. Maintenant, il les colle une par une et obtient les lignes, les deux taxes et le solde. Il rouvre le PDF seulement quand une vérification dit que quelque chose ne balance pas.",
+   "size": "rien à télécharger; roule sur l'API d'Anthropic",
+   "tech": "Claude (claude-opus-5-5) par l'API d'Anthropic, réponse JSON fixée par un schéma",
+   "privacy": "Les exemples enregistrés n'envoient rien. Un essai en direct envoie le texte que vous collez à l'API d'Anthropic, avec votre propre clé.",
+   "steps": [
+    {
+     "t": "Coller le texte de la facture",
+     "d": "Le texte copié d'un PDF ou d'un courriel convient. La photo d'une facture papier doit d'abord être lue, comme dans Du reçu à la ligne de dépense."
+    },
+    {
+     "t": "Trouver les champs",
+     "d": "Le modèle prend le fournisseur, le numéro, les dates, la devise et chaque ligne avec quantité, prix unitaire et taux de taxe. Les dates sont écrites AAAA-MM-JJ."
+    },
+    {
+     "t": "Refaire les taxes",
+     "d": "Une ligne par taxe, avec sa base et son montant. Un rabais réduit la base avant d'ajouter la TPS et la TVQ."
+    },
+    {
+     "t": "Vérifier les calculs",
+     "d": "Le modèle compare son calcul avec les totaux imprimés et écrit tout écart dans les vérifications, au lieu de le corriger en silence."
+    },
+    {
+     "t": "Garder une ligne",
+     "d": "Comme la réponse suit un schéma JSON, quelques lignes de code peuvent refaire les totaux et ajouter la ligne au tableur."
+    }
+   ],
+   "uses": [
+    "Les factures des fournisseurs dans la tenue de livres",
+    "Vérifier qu'une soumission balance avant de signer",
+    "Partager une facture d'électricité entre colocs",
+    "Rassembler les reçus pour les impôts"
+   ],
+   "tips": [
+    "Un modèle de langage peut se tromper en calcul. Refaites les totaux dans le code, comme le script, avant de croire une ligne.",
+    "Une date comme 05/11 dépend du pays. Regardez dans les vérifications comment elle a été lue.",
+    "L'arrondi change d'un fournisseur à l'autre. Un écart d'un cent est souvent un arrondi, pas une erreur, mais dites quelle règle vous suivez."
+   ],
+   "hardware": "N'importe quel ordinateur avec Python 3.9 ou plus récent et une connexion Internet.",
+   "install": [
+    "Installer le paquet Python d'Anthropic",
+    "Donner la clé API (PowerShell; sous macOS ou Linux : export ANTHROPIC_API_KEY=...)",
+    "Enregistrer le texte de la facture dans invoice.txt et lancer le script"
+   ],
+   "fail": {
+    "t": "Il dit que le compte est bon. Il ne l'est pas",
+    "input": "Une facture dont les lignes font 383,90 $, avec un sous-total imprimé de 393,90 $.",
+    "got": "Sous « Vérifications », il écrit : « le sous-total de 393,90 $ est exact ». Il ne l'est pas. Il a pourtant bien vu que la date pouvait se lire de deux façons.",
+    "why": "Il écrit ce que dit d'habitude une facture vérifiée. Il n'a pas fait l'addition.",
+    "fix": "Laisser le modèle lire et le code ordinaire additionner. Une seule formule du tableur aurait trouvé les 10 $."
+   },
+   "unit": "factures de fournisseurs",
+   "hw": "n'importe quel ordinateur",
+   "label": "Collez le texte d'une facture"
+  },
+  "meeting-actions": {
+   "title": "Des notes de réunion aux actions",
+   "ask": "Qui a promis de faire quoi dans cette réunion?",
+   "tagline": "Trouve les décisions, les tâches et les responsables dans des notes en désordre.",
+   "chore": "Mettre au propre qui fait quoi après une réunion",
+   "before": "20 min",
+   "after": "1 min",
+   "story": "Le comité de la fête de l'école parle pendant une heure et les notes de Leila sont des moitiés de phrases. Elle les colle et obtient les décisions, les tâches avec leur responsable, et les tâches que personne n'a prises, comme réserver le jeu gonflable. Elle envoie la liste au groupe avant que tout le monde ait quitté le stationnement, et chaque tâche trouve quelqu'un.",
+   "size": "rien à télécharger; roule sur l'API d'Anthropic",
+   "tech": "Claude (claude-opus-5-5) par l'API d'Anthropic, réponse JSON fixée par un schéma",
+   "privacy": "Les exemples enregistrés n'envoient rien. Un essai en direct envoie le texte que vous collez à l'API d'Anthropic, avec votre propre clé.",
+   "steps": [
+    {
+     "t": "Lire les notes jusqu'au bout",
+     "d": "Le modèle lit tout avant d'écrire, parce qu'une décision prise au début peut changer plus loin dans la même réunion."
+    },
+    {
+     "t": "Séparer les décisions des tâches",
+     "d": "Une décision est une chose convenue. Une action est une chose qu'une personne doit faire. Les questions restées sans réponse ont leur propre liste."
+    },
+    {
+     "t": "Trouver un responsable et une date",
+     "d": "Chaque action reçoit la personne nommée et l'échéance dite. Si nul n'est nommé, le responsable est « personne » : c'est souvent la ligne la plus utile."
+    },
+    {
+     "t": "Rester honnête avec les dates",
+     "d": "« Vendredi » est converti à partir de la date de la réunion quand c'est clair. Quand « jeudi prochain » peut vouloir dire deux dates, le modèle le dit au lieu de choisir."
+    },
+    {
+     "t": "Rendre une liste à coller",
+     "d": "La réponse JSON devient une liste sur la page. Le script peut en faire une liste de tâches ou un courriel de suivi."
+    }
+   ],
+   "uses": [
+    "Changer la transcription d'un appel en courriel de suivi",
+    "Suivre les travaux après l'assemblée des copropriétaires",
+    "Une liste de choses à faire après la rencontre de parents",
+    "La passation entre deux quarts de travail"
+   ],
+   "tips": [
+    "Il ne sait que ce qui est écrit. Si les notes disent « Samuel va regarder ça », la tâche reste floue : demandez à Samuel ce que « ça » veut dire.",
+    "Vérifiez les responsables avant d'envoyer. Une tâche donnée à la mauvaise personne est pire qu'une tâche sans personne.",
+    "Une transcription sans le nom des gens fait deviner les responsables. Les étiquettes de voix aident beaucoup."
+   ],
+   "hardware": "N'importe quel ordinateur avec Python 3.9 ou plus récent et une connexion Internet.",
+   "install": [
+    "Installer le paquet Python d'Anthropic",
+    "Donner la clé API (PowerShell; sous macOS ou Linux : export ANTHROPIC_API_KEY=...)",
+    "Enregistrer vos notes dans notes.txt et lancer le script"
+   ],
+   "fail": {
+    "t": "La blague est devenue une tâche",
+    "input": "« Ben oui, je refais tout le menu pour demain, pis je repeins le plafond tant qu'à y être. (rires) »",
+    "got": "Il a deviné la blague pour le plafond, puis il a quand même mis « Refaire tout le menu » au nom de Zoé, pour le lendemain, avec la mention « à confirmer ».",
+    "why": "Le ton se voit mal dans des notes. Il a coupé la blague en deux et gardé la moitié qui ressemblait à du travail.",
+    "fix": "Lire la liste à voix haute à la fin de la réunion. Ça prend une minute, et chacun entend son nom."
+   },
+   "unit": "réunions",
+   "hw": "n'importe quel ordinateur",
+   "label": "Collez des notes de réunion ou une transcription"
+  },
+  "form-filler": {
+   "title": "Remplir le formulaire à partir d'un message",
+   "ask": "Le message d'un client peut-il remplir ma fiche de réservation?",
+   "tagline": "Lit le message d'un client, remplit votre fiche et dit ce qui manque.",
+   "chore": "Recopier les détails d'un message dans un formulaire",
+   "before": "4 min",
+   "after": "15 s",
+   "story": "Gosia a une entreprise de réparation de deux personnes et reçoit des demandes par courriel, par texto et par boîte vocale. Chacune voulait dire recopier un nom, un numéro et une adresse dans sa fiche, et voir trop tard qu'il manquait l'appartement. Maintenant, le message remplit la fiche, et la liste de ce qui manque lui dit quoi demander quand elle rappelle.",
+   "size": "rien à télécharger; roule sur l'API d'Anthropic",
+   "tech": "Claude (claude-opus-5-5) par l'API d'Anthropic, réponse JSON fixée par un schéma",
+   "privacy": "Les exemples enregistrés n'envoient rien. Un essai en direct envoie le texte que vous collez à l'API d'Anthropic, avec votre propre clé.",
+   "steps": [
+    {
+     "t": "Définir la fiche une fois",
+     "d": "Les champs deviennent un schéma JSON : contact, adresse des travaux, type de service, urgence, moments souhaités et détails. Le service et l'urgence sont des choix fixes."
+    },
+    {
+     "t": "Lire le message",
+     "d": "Le modèle copie chaque détail dans le bon champ, sans rien inventer."
+    },
+    {
+     "t": "Distinguer le contact et l'endroit",
+     "d": "La personne qui écrit n'est pas toujours là où se fait le travail. Qui appeler et où aller sont deux champs."
+    },
+    {
+     "t": "Dire ce qui manque",
+     "d": "Tout ce que la fiche demande et que le message ne dit pas va dans une liste. La prochaine réponse peut demander exactement ça."
+    }
+   ],
+   "uses": [
+    "Les demandes par courriel dans une liste de clients",
+    "Les demandes de rendez-vous dans l'agenda d'un salon ou d'une clinique",
+    "Les notes d'un appel dans un formulaire de réclamation",
+    "Les candidatures dans un tableau de suivi"
+   ],
+   "tips": [
+    "Il remplit seulement ce que le message dit. Vide vaut mieux que deviné : lisez la liste de ce qui manque avant de confirmer.",
+    "L'urgence est un jugement. Une personne doit confirmer tout ce qui est marqué urgent.",
+    "Des choix fixes gardent les données propres, mais prévoyez un choix « autre », sinon les demandes rares sont mises de force dans la mauvaise case."
+   ],
+   "hardware": "N'importe quel ordinateur avec Python 3.9 ou plus récent et une connexion Internet.",
+   "install": [
+    "Installer le paquet Python d'Anthropic",
+    "Donner la clé API (PowerShell; sous macOS ou Linux : export ANTHROPIC_API_KEY=...)",
+    "Enregistrer le message du client dans request.txt et lancer le script"
+   ],
+   "fail": {
+    "t": "L'eau coule sur le panneau électrique : « flexible »",
+    "input": "« Rien ne presse, c'est juste une petite fuite, ça tombe sur le panneau électrique dans l'armoire mais on a mis une serviette. »",
+    "got": "Tout est bien recopié dans les détails, même le panneau électrique. Mais la case de l'urgence dit « flexible », et rien ne signale qu'il manque l'indicatif régional du numéro.",
+    "why": "Il a cru la personne, qui dit que rien ne presse. Il recopie bien, mais il ne juge pas le danger.",
+    "fix": "Une règle fixe à part : tout message qui parle d'eau et d'électricité va tout de suite à une personne, peu importe la case."
+   },
+   "unit": "demandes par message",
+   "hw": "n'importe quel ordinateur",
+   "label": "Collez le message d'un client"
+  },
+  "rag-citations": {
+   "title": "Des réponses avec leurs sources",
+   "ask": "Comment une réponse d'IA peut-elle montrer d'où elle vient?",
+   "tagline": "Répond aux questions du personnel à partir du guide seulement, et montre le passage.",
+   "chore": "Trouver la bonne règle dans le guide de l'employé",
+   "before": "10 min",
+   "after": "10 s",
+   "story": "Inès veut travailler trois semaines de chez sa sœur, à Lisbonne, et ne sait pas ce que l'entreprise permet. Elle demande à l'assistant et reçoit une réponse courte avec [4], [5] et [6] après chaque affirmation, puis lit les règles exactes. Quand elle demande un rabais pour le gym, il répond que le guide n'en parle pas et l'envoie aux RH.",
+   "size": "rien à télécharger; roule sur l'API d'Anthropic",
+   "tech": "Claude (claude-opus-5-5) avec des passages numérotés dans la demande, réponses citées en JSON",
+   "privacy": "Les exemples enregistrés n'envoient rien. Un essai en direct envoie votre question et les passages du guide à l'API d'Anthropic, avec votre propre clé.",
+   "steps": [
+    {
+     "t": "Couper le guide en passages",
+     "d": "Chaque section devient un passage avec un numéro et un titre. Cette démo en a huit; un vrai guide en a des centaines, et une recherche choisit d'abord les meilleurs."
+    },
+    {
+     "t": "Prendre les bons",
+     "d": "Dans un système complet, une recherche mixte (mots et sens) et un second tri choisissent les passages. Cette démo est assez petite pour envoyer les huit."
+    },
+    {
+     "t": "Répondre seulement à partir des passages",
+     "d": "Les consignes demandent de n'utiliser que le texte fourni, d'appuyer chaque affirmation sur le numéro du passage, comme [3], et de citer les mots exacts."
+    },
+    {
+     "t": "Dire quand ce n'est pas là",
+     "d": "Si aucun passage ne répond, la bonne réponse est « le guide n'en parle pas », avec le nom de qui peut aider. Deviner ici attire des ennuis aux entreprises."
+    },
+    {
+     "t": "Vérifier les citations",
+     "d": "Chaque source vient avec une citation. Un peu de code peut confirmer qu'elle est bien dans le passage avant de montrer la réponse."
+    }
+   ],
+   "uses": [
+    "Un service RH qui répond selon la politique en vigueur",
+    "Les manuels de produits pour une équipe de soutien",
+    "Les règles de l'école pour les parents",
+    "Les règlements municipaux, avec l'article à l'appui"
+   ],
+   "tips": [
+    "Les citations rendent la vérification facile, pas automatique. Regardez de temps en temps si le passage appuie vraiment l'affirmation.",
+    "Les réponses valent ce que valent les passages. Refaites l'index quand une politique change et enlevez les vieilles versions.",
+    "En 2024, un tribunal de la Colombie-Britannique a tenu Air Canada responsable du mauvais conseil de son robot sur les tarifs de deuil. Appuyez les réponses sur des sources et permettez « je ne sais pas »."
+   ],
+   "hardware": "N'importe quel ordinateur avec Python 3.9 ou plus récent et une connexion Internet.",
+   "install": [
+    "Installer le paquet Python d'Anthropic",
+    "Donner la clé API (PowerShell; sous macOS ou Linux : export ANTHROPIC_API_KEY=...)",
+    "Poser une question (changer PASSAGES pour mettre votre propre guide)"
+   ],
+   "fail": {
+    "t": "Les bonnes citations, le mauvais calcul",
+    "input": "« Je veux travailler du Portugal tout le mois de mars et prendre ces jours à la fin de ce mois-là. » On peut reporter cinq jours, et le guide permet 20 jours ouvrables à l'étranger.",
+    "got": "Il prévient que mars, avec 23 jours ouvrables, dépasse la limite de 20. Mais cinq de ces jours seraient des vacances : il en reste 18, et le projet passe.",
+    "why": "Chaque citation est exacte. L'erreur est dans le raisonnement entre les citations, là où il n'y a rien à cliquer.",
+    "fix": "Vérifier la conclusion autant que les sources, surtout quand il y a un calcul au milieu."
+   },
+   "unit": "questions sur le guide",
+   "hw": "n'importe quel ordinateur",
+   "label": "Posez une question au guide de l'employé du Studio Fernhill"
+  }
+ },
+ "halls": {
+  "sight": [
+   "Vue",
+   "La caméra comprend ce qu'elle voit : visages, mains, corps, objets."
+  ],
+  "hearing": [
+   "Ouïe",
+   "La parole devient du texte, les sons ont un nom, un air fredonné devient des notes."
+  ],
+  "voice": [
+   "Voix",
+   "Du texte qui parle, avec la voix et l'humeur de votre choix."
+  ],
+  "pictures": [
+   "Images",
+   "Des photos qui se découpent, lisent leur propre texte et se classent."
+  ],
+  "language": [
+   "Langue",
+   "Chercher par le sens, trier par humeur, traduire et raccourcir."
+  ],
+  "assistants": [
+   "Assistants",
+   "Un modèle de langage change un texte en désordre en réponses, en lignes et en plans."
+  ],
+  "builders": [
+   "Atelier des bâtisseurs",
+   "Comment on fait un produit d'IA fiable : recherche, coûts, notation, sécurité."
+  ],
+  "motion": [
+   "3D et mouvement",
+   "Des corps, des visages et des photos changés en 3D et en animation."
+  ],
+  "video": [
+   "Vidéo",
+   "Des sous-titres, des montages et des images animées faits à partir de données."
+  ],
+  "hood": [
+   "Sous le capot",
+   "Ce que votre appareil peut faire rouler, et ce qui entre où."
+  ]
+ },
+ "cards": {
+  "face-mesh": [
+   "Lire un visage",
+   "Comment un filtre sait-il où sont mes yeux et ma bouche?",
+   "Trouve 478 points sur votre visage et cote 52 expressions, en direct, sans rien envoyer."
+  ],
+  "hand-gestures": [
+   "Un pouce en l'air veut dire oui",
+   "Un ordinateur comprend-il un pouce en l'air?",
+   "Répondez à l'écran avec un pouce en l'air, un pouce en bas ou la main ouverte."
+  ],
+  "pose-coach": [
+   "Un compteur qui regarde",
+   "Mon téléphone peut-il compter mes flexions?",
+   "Compte vos flexions pendant que vous les faites et dit quand descendre plus bas."
+  ],
+  "background-swap": [
+   "Cacher la chambre en désordre",
+   "Comment un appel vidéo rend-il la pièce floue derrière moi?",
+   "Rend flou ou remplace ce qu'il y a derrière vous à la caméra, sans écran vert."
+  ],
+  "object-counter": [
+   "Compter ce qu'il y a dans une photo",
+   "Un ordinateur peut-il compter les objets d'une photo?",
+   "Encadre les objets de tous les jours et les compte par sorte."
+  ],
+  "air-draw": [
+   "Dessiner dans les airs",
+   "Puis-je dessiner sur un écran sans le toucher?",
+   "Pincez les doigts et dessinez en bougeant la main."
+  ],
+  "face-recognition": [
+   "Qui est-ce? (derrière la vitre)",
+   "Comment un logiciel associe-t-il un visage à un nom, et a-t-on le droit?",
+   "Associer un visage à un nom est facile à bâtir et difficile à faire légalement. Voici pourquoi."
+  ],
+  "live-captions": [
+   "Des sous-titres pendant que vous parlez",
+   "Comment avoir des sous-titres pendant que quelqu'un parle?",
+   "Change la parole en texte à l'écran avec ce que votre navigateur a déjà."
+  ],
+  "whisper-transcribe": [
+   "Une transcription privée",
+   "Puis-je changer un enregistrement en texte sans l'envoyer?",
+   "Le texte d'un enregistrement, fait dans votre navigateur, sans rien envoyer."
+  ],
+  "sound-alerts": [
+   "Quel est ce son?",
+   "Un ordinateur distingue-t-il une sonnette d'un chien?",
+   "Écoute la sonnette, un chien ou un détecteur de fumée et fait clignoter l'écran."
+  ],
+  "hum-to-notes": [
+   "Fredonnez, voyez les notes",
+   "Quelle note est-ce que je fredonne, et faut-il de l'IA?",
+   "Fredonnez un air et voyez les notes, en direct, sans aucun modèle d'IA."
+  ],
+  "voice-memo-tasks": [
+   "Du mémo vocal à la liste de tâches",
+   "Un mémo vocal décousu peut-il devenir une liste?",
+   "Change un mémo décousu en tâches, avec quand et où, et signale ce qui n'est pas clair."
+  ],
+  "read-aloud": [
+   "Tout lire à voix haute",
+   "Comment faire lire un texte à voix haute?",
+   "Collez un texte et écoutez-le, avec chaque mot allumé quand il est dit."
+  ],
+  "voice-casting": [
+   "Choisir une voix",
+   "À quel point une voix d'ordinateur est-elle naturelle?",
+   "Écoutez une phrase dans plusieurs voix et accents, puis choisissez la bonne."
+  ],
+  "emotion-dial": [
+   "Dis-le comme tu le penses",
+   "Une voix d'ordinateur peut-elle avoir l'air triste ou emballée?",
+   "La même phrase, calme, triste, fâchée ou ravie, avec un curseur ou une consigne."
+  ],
+  "voice-conversion": [
+   "Votre jeu, une autre voix",
+   "Puis-je jouer une réplique et la faire dire par une autre voix?",
+   "Vous jouez la réplique; le modèle garde le rythme et l'émotion et change la voix."
+  ],
+  "lip-sync": [
+   "Une bouche qui suit les mots",
+   "Comment la bouche d'un dessin animé suit-elle les mots?",
+   "Change des mots ou une voix en formes de bouche, pour qu'un personnage parle."
+  ],
+  "remove-background": [
+   "Découper le sujet",
+   "Comment découper une personne ou un produit d'une photo?",
+   "Détache une personne, un animal ou un produit de son fond en une seconde ou deux."
+  ],
+  "depth-from-photo": [
+   "La profondeur d'une seule photo",
+   "Un ordinateur voit-il ce qui est proche et loin sur une photo?",
+   "Devine la distance de chaque point, à partir d'une photo ordinaire."
+  ],
+  "photo-sorter": [
+   "Trier les photos par ce qu'il y a dessus",
+   "Des photos peuvent-elles se classer dans des dossiers que je nomme?",
+   "Écrivez quelques noms de dossiers et chaque photo va dans celui qui lui convient."
+  ],
+  "alt-text": [
+   "Décrire une photo pour un lecteur d'écran",
+   "Qui écrit les descriptions d'images pour les lecteurs d'écran?",
+   "Écrit un texte de remplacement court et une description plus longue pour une photo."
+  ],
+  "image-generation": [
+   "Des images à partir d'une phrase",
+   "Comment une phrase devient-elle une image?",
+   "Décrivez une image en une phrase et votre carte graphique la peint."
+  ],
+  "photo-restyle": [
+   "Changer le style d'une photo",
+   "Une photo peut-elle devenir une aquarelle ou être plus nette?",
+   "Change une photo en aquarelle, en bande dessinée ou en version plus nette."
+  ],
+  "review-triage": [
+   "Trier les avis par humeur",
+   "Quels avis de clients sont fâchés?",
+   "Met les avis les plus fâchés en haut, pour y répondre en premier."
+  ],
+  "inbox-sorter": [
+   "Trier les courriels sans règles",
+   "Peut-on trier des courriels sans écrire de règles?",
+   "Décrivez vos dossiers en mots simples et chaque courriel trouve sa place."
+  ],
+  "language-detect": [
+   "Quelle langue est-ce?",
+   "Comment un ordinateur reconnaît-il une langue?",
+   "Nomme la langue d'un message à partir d'une seule phrase."
+  ],
+  "trip-agent": [
+   "Un assistant qui se sert d'outils",
+   "Qu'est-ce qu'un agent d'IA, étape par étape?",
+   "Planifie une journée en vérifiant la météo, les trains, votre agenda et les restos."
+  ],
+  "contract-flags": [
+   "Repérer la clause risquée",
+   "Quelles clauses de ce contrat devraient m'inquiéter?",
+   "Lit un contrat et montre les clauses à questionner avant de signer."
+  ],
+  "hybrid-search": [
+   "Une recherche qui trouve",
+   "Pourquoi une recherche manque-t-elle ce qui est pourtant là?",
+   "La recherche par mots et par sens, réunies. Voyez laquelle trouve la bonne note."
+  ],
+  "chunking": [
+   "Bien couper les documents",
+   "Pourquoi un robot manque-t-il la réponse dans mon document?",
+   "Coupez une politique par taille ou par titres et voyez ce qui se tient encore."
+  ],
+  "token-costs": [
+   "Combien ça va coûter?",
+   "Que coûte une fonction d'IA chaque mois?",
+   "Estimez la facture du mois, puis réduisez-la avec la mise en cache, les lots et l'aiguillage."
+  ],
+  "judge-calibration": [
+   "Une IA peut-elle noter des réponses?",
+   "Puis-je laisser une IA noter une autre IA?",
+   "Notez 12 réponses, puis voyez quand un juge IA est d'accord et où il se trompe."
+  ],
+  "injection-guard": [
+   "Le courriel qui donne des ordres",
+   "Un courriel peut-il tromper un assistant?",
+   "Voyez une consigne cachée détourner un assistant naïf, et un assistant protégé refuser."
+  ],
+  "face-puppet": [
+   "Un personnage qui copie votre visage",
+   "Comment un personnage copie-t-il mon visage en direct?",
+   "Clignez des yeux, souriez, ouvrez la bouche : le personnage fait pareil."
+  ],
+  "pose-3d": [
+   "Votre corps en squelette 3D",
+   "Une webcam peut-elle voir mon corps en 3D?",
+   "Change votre pose en 33 points en mètres, un squelette que vous pouvez tourner."
+  ],
+  "image-to-3d": [
+   "Un modèle 3D à partir d'une photo",
+   "Une photo peut-elle devenir un modèle 3D?",
+   "La photo d'un objet ou d'un personnage devient un modèle 3D avec ses textures."
+  ],
+  "video-mocap": [
+   "Capter le mouvement avec un téléphone",
+   "Une vidéo de téléphone peut-elle animer un personnage 3D?",
+   "Jouez un mouvement devant un téléphone et animez n'importe quel personnage 3D."
+  ],
+  "video-as-code": [
+   "Une vidéo écrite comme des données",
+   "Peut-on écrire une vidéo comme un document?",
+   "Un modèle de langage écrit le montage, et un programme en fait une vidéo."
+  ],
+  "auto-captions": [
+   "Des sous-titres au mot près",
+   "Comment les sous-titres s'allument-ils sur le bon mot?",
+   "Des sous-titres mot par mot pour vos vidéos, calés sur la voix."
+  ],
+  "image-to-video": [
+   "Une photo qui bouge",
+   "Comment une photo se met-elle à bouger?",
+   "Donne quelques secondes de mouvement à une photo, sur votre carte graphique."
+  ],
+  "browser-check": [
+   "Que peut faire ce navigateur?",
+   "Quelle IA cet appareil peut-il faire rouler?",
+   "Vérifie ce que votre navigateur et votre appareil peuvent faire avant un gros téléchargement."
+  ],
+  "will-it-fit": [
+   "Le modèle entre-t-il dans ma carte graphique?",
+   "Quels modèles entrent dans ma carte graphique?",
+   "Calcule si un modèle entre dans votre carte graphique, avant de le télécharger."
+  ]
+ },
+ "depts": {
+  "finance": [
+   "Finances",
+   "Les reçus, les factures, les contrats et leurs chiffres.",
+   [
+    "Lit les factures des fournisseurs et en fait des lignes pour la comptabilité.",
+    "Change la photo d'un reçu en ligne de dépense, sur l'appareil.",
+    "Montre les clauses à questionner avant de signer.",
+    "Ramène la longue lettre d'un fournisseur à ce qui est dû et quand.",
+    "Calcule le budget d'une fonction d'IA avant de la bâtir."
+   ],
+   "Une facture de fournisseur arrive",
+   [
+    "Ouvrir le courriel et imprimer la facture",
+    "Taper le fournisseur, la date et les lignes dans la comptabilité",
+    "Additionner les lignes et vérifier les taxes",
+    "L'apporter pour la faire approuver",
+    "Classer le papier"
+   ],
+   [
+    "La boîte des factures transmet le fichier",
+    "Lit le fournisseur, la date et les lignes",
+    "Additionne les lignes et les taxes, arrête si ça ne balance pas",
+    "Regarde celles qui sont arrêtées, approuve les autres",
+    "Classe la facture et garde l'original"
+   ]
+  ],
+  "warehouse": [
+   "Entrepôt",
+   "Compter, vérifier et garder les mains libres.",
+   [
+    "Compte les articles sur la photo d'une tablette.",
+    "Lit le texte d'un bon de livraison.",
+    "Confirme une étape sans toucher l'écran.",
+    "Écoute une alarme ou un coup à la porte du quai.",
+    "Change des notes parlées en tâches."
+   ],
+   "On reçoit une livraison",
+   [
+    "Trouver le bon de commande papier",
+    "Compter les boîtes et noter le nombre",
+    "Taper le compte au bureau",
+    "Appeler le fournisseur pour ce qui manque"
+   ],
+   [
+    "Prend le bon et la palette en photo",
+    "Lit le bon et compte les boîtes",
+    "Compare les deux avec la commande",
+    "Recompte à l'œil quand les nombres diffèrent",
+    "Prépare le message au fournisseur",
+    "Le lit et l'envoie"
+   ]
+  ],
+  "support": [
+   "Service à la clientèle",
+   "Trouver les gens mécontents, répondre dans leur langue.",
+   [
+    "Classe les messages dans des dossiers, sans règles.",
+    "Trouve les avis qui demandent un appel.",
+    "Prépare trois réponses et dit quoi vérifier.",
+    "Répond à un client dans sa langue.",
+    "Trouve la règle et montre d'où elle vient.",
+    "Montre pourquoi un courriel de l'extérieur ne doit pas donner d'ordres."
+   ],
+   "Une plainte arrive",
+   [
+    "Lire chaque message dans l'ordre d'arrivée",
+    "Chercher la commande et la règle qui s'applique",
+    "Écrire une réponse à partir de rien",
+    "Demander à un collègue de la traduire"
+   ],
+   [
+    "Classe le message et le marque urgent",
+    "Trouve la règle et prépare une réponse dans la bonne langue",
+    "Vérifie les faits, change le ton, envoie",
+    "Les remboursements vont toujours à une personne"
+   ]
+  ],
+  "hr": [
+   "Ressources humaines",
+   "Les questions sur le guide, les notes de réunion et les détails privés.",
+   [
+    "Répond aux questions sur le guide et montre le passage.",
+    "Enlève les noms et les numéros avant de partager un fichier.",
+    "Change des notes de réunion en qui fait quoi.",
+    "Transcrit une entrevue sur l'appareil.",
+    "Passe les détails d'un message dans un formulaire."
+   ],
+   "Quelqu'un pose une question sur les congés de maladie",
+   [
+    "Lire la question entre deux réunions",
+    "Chercher dans le guide",
+    "Répondre en citant la règle",
+    "Répondre encore à la même question la semaine suivante"
+   ],
+   [
+    "Trouve la règle et la cite avec le passage",
+    "Si aucune règle n'est trouvée, la question va à une personne",
+    "Lit la réponse et l'envoie",
+    "Corrige le guide quand la même question revient"
+   ]
+  ],
+  "marketing": [
+   "Marketing",
+   "Les images, les sous-titres et les textes du site Web.",
+   [
+    "Découpe les photos de produits sur l'appareil.",
+    "Décrit les photos pour les gens qui utilisent un lecteur d'écran.",
+    "Cale les sous-titres au mot près.",
+    "Trie un dossier de photos par ce qu'il y a dessus.",
+    "Fait une image à partir d'une phrase.",
+    "Change une ligne de texte dans cinquante vidéos."
+   ],
+   "Un nouveau produit va sur le site",
+   [
+    "Découper la photo à la main",
+    "Écrire la description pour les lecteurs d'écran",
+    "Taper les sous-titres de la courte vidéo",
+    "Tout mettre en ligne"
+   ],
+   [
+    "Découpe la photo",
+    "Prépare la description et les sous-titres",
+    "Regarde les contours, lit chaque mot",
+    "Refuse une photo sans description",
+    "Met en ligne"
+   ]
+  ],
+  "office": [
+   "Accueil et bureau",
+   "Les messages, les notes et les réservations qui mangent l'avant-midi.",
+   [
+    "Remplit la fiche à partir du message.",
+    "Dresse la liste des actions après une réunion.",
+    "Trouve une vieille note par ce qu'elle voulait dire.",
+    "Reconnaît la langue d'un message.",
+    "Écrit ce que dit un visiteur.",
+    "Planifie avec des outils et demande avant d'agir."
+   ],
+   "Une demande de réparation par message",
+   [
+    "Lire le message et copier les détails dans la fiche",
+    "Réécrire pour demander ce qui manque",
+    "Chercher la bonne personne",
+    "Transmettre par téléphone"
+   ],
+   [
+    "Remplit la fiche et dit ce qui manque",
+    "Vérifie l'adresse et qui appeler",
+    "Envoie tout de suite à une personne toute eau près de l'électricité",
+    "Prépare le message qui demande le reste",
+    "L'envoie"
+   ]
+  ]
+ },
+ "keys": {
+  "source_language": "Langue de départ",
+  "target_language": "Langue voulue",
+  "translation": "Traduction",
+  "notes": "Notes",
+  "headline": "Titre",
+  "summary": "Résumé",
+  "key_points": "Points à retenir",
+  "deadlines": "Échéances",
+  "what": "Quoi",
+  "when": "Quand",
+  "redacted_text": "Texte masqué",
+  "found": "Trouvé",
+  "type": "Type",
+  "text": "Texte",
+  "count": "Compte",
+  "gist": "En bref",
+  "must_answer": "À répondre",
+  "missing_facts": "Faits manquants",
+  "replies": "Réponses",
+  "stance": "Position",
+  "supplier": "Fournisseur",
+  "invoice_number": "Numéro de facture",
+  "dates": "Dates",
+  "issued": "Émise le",
+  "due": "Échéance",
+  "currency": "Devise",
+  "lines": "Lignes",
+  "description": "Description",
+  "quantity": "Quantité",
+  "unit_price": "Prix unitaire",
+  "amount": "Montant",
+  "tax_rate": "Taux de taxe (%)",
+  "tax_lines": "Taxes",
+  "rate": "Taux (%)",
+  "base": "Base",
+  "tax": "Taxe",
+  "totals": "Totaux",
+  "subtotal": "Sous-total",
+  "discount": "Rabais",
+  "net": "Net",
+  "total": "Total",
+  "paid": "Payé",
+  "balance_due": "Solde dû",
+  "checks": "Vérifications",
+  "decisions": "Décisions",
+  "actions": "Actions",
+  "task": "Tâche",
+  "owner": "Responsable",
+  "note": "Note",
+  "open_questions": "Questions ouvertes",
+  "contact": "Contact",
+  "name": "Nom",
+  "phone": "Téléphone",
+  "email": "Courriel",
+  "site_address": "Adresse des travaux",
+  "service": "Service",
+  "urgency": "Urgence",
+  "preferred_times": "Moments souhaités",
+  "details": "Détails",
+  "missing": "Ce qui manque",
+  "answer": "Réponse",
+  "citations": "Citations",
+  "id": "Passage",
+  "quote": "Citation",
+  "follow_up": "Pour la suite",
+  "shop": "Magasin",
+  "date": "Date",
+  "items": "Articles",
+  "item": "Article",
+  "price": "Prix",
+  "total_on_receipt": "Total sur le reçu",
+  "summary_on_device": "Résumé fait sur l'appareil"
+ },
+ "values": {
+  "agree": "accepter",
+  "middle way": "compromis",
+  "decline or ask": "refuser ou demander",
+  "plumbing": "plomberie",
+  "electrical": "électricité",
+  "gardening": "jardinage",
+  "carpentry": "menuiserie",
+  "painting": "peinture",
+  "cleaning": "ménage",
+  "other": "autre",
+  "emergency": "urgent",
+  "soon": "bientôt",
+  "flexible": "flexible",
+  "NAME": "Nom",
+  "EMAIL": "Courriel",
+  "PHONE": "Téléphone",
+  "ADDRESS": "Adresse",
+  "ACCOUNT": "Compte"
+ },
+ "notes": {
+  "items": [
+   [
+    "recette",
+    "Soupe aux pois de grand-maman : pois jaunes trempés la veille, lard salé, oignon, sarriette, laisser mijoter trois heures."
+   ],
+   [
+    "maison",
+    "Verser une demi-tasse de bicarbonate dans le renvoi de la cuisine, puis du vinaigre, attendre dix minutes et rincer à l'eau bouillante."
+   ],
+   [
+    "voyage",
+    "Québec en février : arriver tôt à Montmorency, prévoir des crampons, souper rue Saint-Jean, l'auberge a une cuisine commune."
+   ],
+   [
+    "travail",
+    "Pour la présentation : une idée par page, commencer par le chiffre qui surprend, garder dix minutes pour les questions."
+   ],
+   [
+    "santé",
+    "La physio a dit : trois séries de quinze, matin et soir, arrêter si le genou pince."
+   ],
+   [
+    "maison",
+    "Le filtre de la fournaise se change aux trois mois, format 16 x 25 x 1, il en reste deux au sous-sol."
+   ],
+   [
+    "recette",
+    "Pois chiches au cari : une boîte, lait de coco, une cuillère de pâte rouge, épinards à la fin, vingt minutes en tout."
+   ],
+   [
+    "argent",
+    "Annuler l'essai du service de films avant le 12, sinon c'est 16,99 $ par mois. Le journal en ligne se renouvelle aussi tout seul."
+   ],
+   [
+    "voyage",
+    "Passeport de Léa à renouveler avant l'été, prévoir photos récentes et environ quatre semaines de délai."
+   ],
+   [
+    "jardin",
+    "Limaces dans la laitue : planche de bois le soir, on les ramasse le matin. La terre de diatomée aide quand c'est sec."
+   ],
+   [
+    "santé",
+    "Pas d'écran après 21 h 30, chambre à 18 degrés, café jamais après midi. Ça a marché toute la semaine."
+   ],
+   [
+    "auto",
+    "Pneus d'hiver : obligatoires dès le 1er décembre, rendez-vous au garage pris pour la mi-novembre."
+   ],
+   [
+    "enfants",
+    "Noah a changé de groupe de natation : mardi 17 h, porte 4, lunettes et casque dans le sac bleu."
+   ],
+   [
+    "maison",
+    "Le voisin a la clé de secours. Le code de la remise est dans le tiroir du haut."
+   ],
+   [
+    "travail",
+    "Mot de passe du Wi-Fi des invités affiché derrière l'écran de la salle B."
+   ],
+   [
+    "cadeaux",
+    "Maman veut des pantoufles chaudes, pointure 7. Papa, un livre sur les oiseaux."
+   ],
+   [
+    "recette",
+    "Gruau du soir : flocons d'avoine, lait, yogourt, une cuillère de sirop d'érable, au frigo toute la nuit."
+   ],
+   [
+    "jardin",
+    "Planter l'ail à la mi-octobre, pointe vers le haut, et couvrir de feuilles mortes."
+   ],
+   [
+    "argent",
+    "Garder les reçus de garderie et de camp de jour dans l'enveloppe rouge pour les impôts."
+   ],
+   [
+    "maison",
+    "La laveuse fait un bruit de clic à l'essorage : vérifier s'il y a une pièce de monnaie dans le filtre."
+   ],
+   [
+    "loisirs",
+    "Sentier facile avec la poussette : le tour du lac, une heure et quart, stationnement gratuit avant 9 h."
+   ],
+   [
+    "loisirs",
+    "Accorder la guitare : mi, la, ré, sol, si, mi, en partant de la plus grosse corde."
+   ],
+   [
+    "santé",
+    "Vaccin de rappel du chien en mai. La clinique ouvre le samedi avant-midi."
+   ],
+   [
+    "travail",
+    "Idée pour l'infolettre : montrer une photo de l'équipe et raconter une erreur qu'on a corrigée."
+   ]
+  ],
+  "queries": [
+   "comment enlever l'odeur de l'évier",
+   "mieux dormir la nuit",
+   "les abonnements que je n'utilise plus",
+   "des bestioles mangent ma salade",
+   "les papiers à préparer avant de prendre l'avion"
+  ],
+  "fail": "n'importe quoi sauf de la nourriture"
+ }
+}

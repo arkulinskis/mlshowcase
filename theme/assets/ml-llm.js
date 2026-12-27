@@ -86,10 +86,10 @@
   /* ------------------------------------------------------------------ helpers */
   function markTokens(root) { // highlight [NAME]-style placeholders in redacted text
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [], n;
-    while ((n = walker.nextNode())) if (/\[[A-Z_]{3,}\]/.test(n.nodeValue)) nodes.push(n);
+    while ((n = walker.nextNode())) if (/\[[A-ZÉ_]{3,}\]/.test(n.nodeValue)) nodes.push(n);
     nodes.forEach(function (t) {
-      var frag = document.createDocumentFragment(), parts = t.nodeValue.split(/(\[[A-Z_]{3,}\])/);
-      parts.forEach(function (p) { frag.appendChild(/^\[[A-Z_]{3,}\]$/.test(p) ? h('mark', { class: 'dm-mark', text: p }) : document.createTextNode(p)); });
+      var frag = document.createDocumentFragment(), parts = t.nodeValue.split(/(\[[A-ZÉ_]{3,}\])/);
+      parts.forEach(function (p) { frag.appendChild(/^\[[A-ZÉ_]{3,}\]$/.test(p) ? h('mark', { class: 'dm-mark', text: p }) : document.createTextNode(p)); });
       t.parentNode.replaceChild(frag, t);
     });
   }
@@ -105,6 +105,8 @@
     tabs.appendChild(seg);
     out.appendChild(tabs); out.appendChild(view);
     MLX.render(view, value); markTokens(view);
+    var alt = value && (value.alt || value.alt_text); // counted here, not by the model
+    if (alt) out.appendChild(h('p', { class: 'dm-action', text: 'The short text has ' + alt.length + ' characters' + (alt.length > 125 ? ', over the 125 it was asked for.' : ', within the 125 it was asked for.') }));
   }
   function photoFor(ref, S) {
     var name = String(ref).replace(/^photo:/, ''), P = S.photos || {};
@@ -127,9 +129,10 @@
   }
   var CHROME = {
     translate: function (input) {
-      var m = /^Target:\s*(.+)\n([\s\S]*)$/i.exec(input.trim());
+      var m = /^(?:Target|Cible)\s*:\s*(.+)\n([\s\S]*)$/i.exec(input.trim());
       var target = m ? m[1].trim() : 'English', text = m ? m[2] : input;
-      var codes = { english: 'en', french: 'fr', spanish: 'es', german: 'de', italian: 'it', latvian: 'lv', russian: 'ru', portuguese: 'pt', polish: 'pl', japanese: 'ja', chinese: 'zh', dutch: 'nl', ukrainian: 'uk' };
+      var codes = { english: 'en', french: 'fr', spanish: 'es', german: 'de', italian: 'it', latvian: 'lv', russian: 'ru', portuguese: 'pt', polish: 'pl', japanese: 'ja', chinese: 'zh', dutch: 'nl', ukrainian: 'uk',
+        anglais: 'en', 'français': 'fr', espagnol: 'es', allemand: 'de', italien: 'it', letton: 'lv', russe: 'ru', portugais: 'pt', polonais: 'pl', japonais: 'ja', chinois: 'zh', 'néerlandais': 'nl', ukrainien: 'uk' };
       var to = codes[target.toLowerCase()] || 'en';
       return window.LanguageDetector.create().then(function (det) { return det.detect(text); }).then(function (r) {
         var from = r[0] && r[0].detectedLanguage || 'en';
@@ -373,7 +376,7 @@
       light(top.map(function (r) { return r.doc.id; }));
       MLX.busy(runB, true); st.status.set('Found ' + top.length + ' likely documents by keyword (BM25). Asking Claude...', 'busy');
       var context = top.map(function (r) { return '[' + r.doc.id + '] ' + r.doc.title + '\n' + r.doc.text + '\n'; }).join('\n');
-      MLX.claude({ max_tokens: 3000, system: String(d.system || '').replace('the eight numbered', 'the numbered'), messages: [{ role: 'user', content: context + '\n\nQuestion: ' + question }],
+      MLX.claude({ max_tokens: 3000, system: String(d.system || '').replace('the eight numbered', 'the numbered').replace('des huit passages', 'des passages'), messages: [{ role: 'user', content: context + '\n\nQuestion' + (MLX.lang === 'fr' ? ' : ' : ': ') + question }],
         output_config: { effort: 'low', format: { type: 'json_schema', schema: d.schema } } }).then(function (r) {
         var val; try { val = JSON.parse(textOf(r)); } catch (e) { val = textOf(r); }
         show(out, val); light(cited(val));

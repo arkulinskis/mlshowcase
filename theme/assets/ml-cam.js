@@ -16,7 +16,7 @@
     segment: M + 'image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite',
     objects: M + 'object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite'
   };
-  var SIZE = { face: '3.8 MB', gesture: '8.4 MB', hand: '7.8 MB', pose: '5.8 MB', segment: '0.2 MB', objects: '4.6 MB' };
+  var SIZE = { face: '3.8 MB', gesture: '8.4 MB', hand: '7.8 MB', pose: '5.8 MB', segment: '0.2 MB', objects: '7.3 MB' };
   var TASK = { face: 'face', puppet: 'face', gesture: 'gesture', airdraw: 'hand', pose: 'pose', pose3d: 'pose', segment: 'segment', objects: 'objects' };
   var PHOTO = { face: ['face'], puppet: ['face'], gesture: ['hand'], airdraw: ['hand'], pose: ['body'], pose3d: ['body'], segment: ['face', 'body'], objects: ['street', 'kitchen'] };
   var PHOTO_LABEL = { face: 'Portrait', hand: 'Thumbs up', body: 'Standing figure', street: 'Street', kitchen: 'Kitchen' };

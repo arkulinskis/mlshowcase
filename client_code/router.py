@@ -10,7 +10,7 @@ import anvil
 import anvil.js
 from anvil.js import window
 
-from . import state
+from . import mlx, state
 
 PAGES = {
     "landing": (None, "Machine learning you can try"),
@@ -29,7 +29,7 @@ PAGES = {
 }
 NAV = [("collection", "Collection", "grid"), ("lab", "Lab", "sliders"), ("tours", "Tours", "route"), ("bench", "Bench", "flask")]  # shown to everyone
 APP_NAME = "ML Showcase"
-_r: dict = {"after": "", "listening": False}
+_r: dict = {"after": "", "listening": False, "turn": 0}
 
 
 def _form(name):
@@ -74,12 +74,14 @@ def _form(name):
 def parse(hash_text):
     h = (hash_text or "").lstrip("#").lstrip("!").lstrip("/").split("?")[0]
     parts = [window.decodeURIComponent(p) for p in h.split("/") if p]
+    if parts and parts[0] in ("fr", "en"):  # the language is the first part of a French address: #fr/exhibit/translate
+        parts = parts[1:]
     return (parts[0] if parts else ""), parts[1:]
 
 
 def href(name, *args):
     """'#name/arg1/arg2' with every part URL-encoded (row ids contain brackets and commas)."""
-    return "#" + "/".join([name] + [window.encodeURIComponent(str(a)) for a in args if a not in (None, "")])
+    return "#" + "/".join((["fr"] if mlx.lang() == "fr" else []) + [name] + [window.encodeURIComponent(str(a)) for a in args if a not in (None, "")])
 
 
 def home_page():
@@ -88,7 +90,13 @@ def home_page():
 
 def show():
     """Open the page for the current address."""
+    if window.MLX.hashLang() not in ("", mlx.lang()):  # the switch, or a link in the other language: the texts load with the page
+        window.MLX.setLang(window.MLX.hashLang())
+        window.location.reload()
+        return
     name, args = parse(window.location.hash)
+    if window.MLX.hashLang() == "en" or (mlx.lang() == "fr" and name and not window.MLX.hashLang()):
+        window.history.replaceState(None, "", href(name or home_page(), *args) + ("?" + window.location.hash.split("?")[1] if "?" in window.location.hash else ""))
     if name not in PAGES:
         name, args = home_page(), []
     who = PAGES[name][0]
@@ -104,11 +112,15 @@ def show():
         name, args = "bench", []
     window.document.title = PAGES[name][1] + " · " + APP_NAME
     window.UI_READY = False
+    _r["turn"] += 1
+    turn = _r["turn"]
     page = _form(name)(args=args)
+    if turn != _r["turn"]:  # a slow page finished after a newer one was asked for: the newer one stays
+        return
     anvil.open_form(page)
     shell = getattr(page, "layout", None)
     if shell is not None and hasattr(shell, "refresh"):
-        shell.refresh("bench" if name == "home" else name)  # Anvil reuses the layout between pages: tell it who is signed in and which page is open
+        shell.refresh("bench" if name == "home" else name, args)  # Anvil reuses the layout between pages: tell it who is signed in and which page is open
     window.scrollTo(0, 0)
     window.UI_READY = True  # tests and screenshots wait for this
 

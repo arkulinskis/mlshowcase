@@ -219,7 +219,7 @@
   "lip-sync": {
    "t": "The mouth sings along to a piano",
    "input": "A short music clip. Nobody speaks in it.",
-   "got": "The mouth moves all the way through, and the jaw opens to 48%.",
+   "got": "The mouth moves all the way through, and the jaw opens about halfway.",
    "why": "It follows how loud and how bright the sound is. It does not know what a voice is.",
    "fix": "Give it the clean voice track before the music is mixed in.",
    "set": {
@@ -248,9 +248,9 @@
    }
   },
   "receipt-reader": {
-   "t": "89% sure, and the total is missing",
+   "t": "Over 80% sure, and the total is missing",
    "input": "The sample receipt with a strip of it covered, as a thumb would do.",
-   "got": "It reported 89% confidence, found only 2 items and no total.",
+   "got": "It reported more than 80% confidence, found only 2 items and no total.",
    "why": "The confidence is about the letters it could read. It says nothing about the ones that were hidden.",
    "fix": "Check that the lines add up to the total before saving, and ask for a new photo when there is no total.",
    "set": {
@@ -320,7 +320,7 @@
   "meaning-search": {
    "t": "\"Not about food\" finds food",
    "input": "The sample notes, searched for \"anything that is not about food\".",
-   "got": "First place: the chickpea curry. The overnight oats are close behind.",
+   "got": "First place: the chickpea curry. The overnight oats come third.",
    "why": "The search compares subjects. \"Food\" is a strong subject and \"not\" hardly moves the needle.",
    "fix": "Use a plain filter for what must be left out, or let a language model read the first results and strike some off.",
    "set": {
@@ -2200,5 +2200,66 @@
  },
  "checked": "26 December 2026",
  "lang": {},
- "clips": {}
+ "clips": {
+  "receipt-reader": {
+   "file": "clip-receipt-reader.mp4",
+   "poster": "clip-receipt-reader.jpg",
+   "caption": "A photo of a receipt becomes an expense line, in the browser. Then a covered strip, and the total goes missing.",
+   "kb": 0
+  },
+  "remove-background": {
+   "file": "clip-remove-background.mp4",
+   "poster": "clip-remove-background.jpg",
+   "caption": "A cat, cut out of its photo in the browser. Nothing is uploaded.",
+   "kb": 0
+  },
+  "object-counter": {
+   "file": "clip-object-counter.mp4",
+   "poster": "clip-object-counter.jpg",
+   "caption": "A street and a kitchen, counted by kind. Then two people who get one box between them.",
+   "kb": 0
+  },
+  "meaning-search": {
+   "file": "clip-meaning-search.mp4",
+   "poster": "clip-meaning-search.jpg",
+   "caption": "Looking for a note without remembering its words. Compare it with keyword search on the left.",
+   "kb": 0
+  },
+  "background-swap": {
+   "file": "clip-background-swap.mp4",
+   "poster": "clip-background-swap.jpg",
+   "caption": "The background gone, blurred or replaced, with no green screen.",
+   "kb": 0
+  },
+  "hybrid-search": {
+   "file": "clip-hybrid-search.mp4",
+   "poster": "clip-hybrid-search.jpg",
+   "caption": "The same question asked by keyword, by meaning, and by both together.",
+   "kb": 0
+  },
+  "chunking": {
+   "file": "clip-chunking.mp4",
+   "poster": "clip-chunking.jpg",
+   "caption": "One handbook cut into pieces that are too big, too small, then split at its headings.",
+   "kb": 0
+  },
+  "video-as-code": {
+   "file": "clip-video-as-code.mp4",
+   "poster": "clip-video-as-code.jpg",
+   "caption": "A short video written as text on the left and played on the right.",
+   "kb": 0
+  },
+  "language-detect": {
+   "file": "clip-language-detect.mp4",
+   "poster": "clip-language-detect.jpg",
+   "caption": "Four messages, four languages, named from counting letters.",
+   "kb": 0
+  },
+  "lip-sync": {
+   "file": "clip-lip-sync.mp4",
+   "poster": "clip-lip-sync.jpg",
+   "caption": "A cartoon mouth that follows a recorded voice. The clip is silent: open the demo to hear it.",
+   "kb": 0
+  }
+ }
 }

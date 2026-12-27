@@ -555,7 +555,13 @@
 
   /* ================================================================== OCR: read a receipt with Tesseract.js */
   var TESS = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+  var PAPER = { shop: 'GREENLEAF GROCER', at: '12 Mill Road, Riverton', when: '14/03/2026  18:42', end: 'VAT included. Thank you!',
+    items: [['OAT MILK 1L', '1.85'], ['SOURDOUGH LOAF', '4.20'], ['FREE RANGE EGGS 6', '2.95'], ['BANANAS 0.9KG', '1.08'], ['CHEDDAR 250G', '3.40'], ['AA BATTERIES 4PK', '4.99'], ['TOMATOES', '2.10']], sums: [['TOTAL', '20.57'], ['CARD', '20.57']] };
+  /* groceries carry no tax in Québec, the batteries do: 5% (0.25) and 9.975% (0.50) of 4.99 */
+  var PAPIER = { shop: 'ÉPICERIE DU BLUET', at: '12, rue du Moulin, Fictiville', when: '14/03/2026  18:42', end: 'Merci de votre visite!',
+    items: [['LAIT D AVOINE 1L', '3,49'], ['PAIN AU LEVAIN', '5,25'], ['OEUFS X12', '4,79'], ['BANANES 0,9KG', '1,58'], ['CHEDDAR 250G', '5,40'], ['PILES AA X4 *', '4,99'], ['TOMATES', '2,10']], sums: [['SOUS-TOTAL', '27,60'], ['TPS', '0,25'], ['TVQ', '0,50'], ['TOTAL', '28,35'], ['DÉBIT', '28,35']] };
   function drawReceipt() {
+    var P = MLX.lang === 'fr' ? PAPIER : PAPER;
     var c = document.createElement('canvas'); c.width = 420; c.height = 640;
     var g = c.getContext('2d');
     g.fillStyle = '#efeee8'; g.fillRect(0, 0, c.width, c.height);
@@ -565,11 +571,11 @@
     var y = 44;
     function line(t, size, align, bold) { g.font = (bold ? '700 ' : '400 ') + size + 'px "Courier New", monospace'; g.textAlign = align || 'left'; g.fillText(t, align === 'center' ? 210 : align === 'right' ? 360 : 60, y); y += size + 9; }
     function item(name, price) { g.font = '400 17px "Courier New", monospace'; g.textAlign = 'left'; g.fillText(name, 60, y); g.textAlign = 'right'; g.fillText(price, 360, y); y += 26; }
-    line('GREENLEAF GROCER', 22, 'center', true); line('12 Mill Road, Riverton', 15, 'center'); line('14/03/2026  18:42', 15, 'center'); y += 10;
-    item('OAT MILK 1L', '1.85'); item('SOURDOUGH LOAF', '4.20'); item('FREE RANGE EGGS 6', '2.95'); item('BANANAS 0.9KG', '1.08'); item('CHEDDAR 250G', '3.40'); item('AA BATTERIES 4PK', '4.99'); item('TOMATOES', '2.10');
+    line(P.shop, 22, 'center', true); line(P.at, 15, 'center'); line(P.when, 15, 'center'); y += 10;
+    P.items.forEach(function (x) { item(x[0], x[1]); });
     y += 8; g.fillRect(60, y, 300, 2); y += 14;
-    item('TOTAL', '20.57'); item('CARD', '20.57'); y += 16;
-    line('VAT included. Thank you!', 14, 'center');
+    P.sums.forEach(function (x) { item(x[0], x[1]); }); y += 16;
+    line(P.end, 14, 'center');
     g.restore();
     var id = g.getImageData(0, 0, c.width, c.height); // a little paper grain
     for (var i = 0; i < id.data.length; i += 4) { var n = (Math.random() - 0.5) * 18; id.data[i] += n; id.data[i + 1] += n; id.data[i + 2] += n; }
@@ -578,16 +584,18 @@
   }
   function parseReceipt(text) {
     var lines = text.split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
-    var items = [], total = null, date = null, shop = lines[0] || '';
+    var items = [], tax = 0, total = null, date = null, shop = lines[0] || '';
     lines.forEach(function (l) {
       var d = l.match(/(\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4})/); if (d && !date) date = d[1];
-      var m = l.match(/^(.*?)[\s.]+(\d+[.,]\d{2})$/);
+      var m = l.match(/^(.*?)[\s.]+(\d+[.,]\d{2})\s*\$?$/);
       if (!m) return;
-      var name = m[1].replace(/[^A-Za-z0-9 ]+/g, ' ').trim(), price = parseFloat(m[2].replace(',', '.'));
-      if (/total/i.test(name)) total = price;
-      else if (!/card|cash|change|vat/i.test(name) && name.length > 1) items.push({ item: name, price: price.toFixed(2) });
+      var name = m[1].replace(/[^A-Za-z0-9À-ÿ, ]+/g, ' ').trim(), price = parseFloat(m[2].replace(',', '.'));
+      if (/^(sous|sub)[ -]?total/i.test(name)) return;
+      if (/\b(tps|tv[qo0]|tvh|gst|[qo]st|hst)\b/i.test(name)) tax += price;
+      else if (/total/i.test(name)) total = price;
+      else if (!/card|cash|change|vat|carte|comptant|monnaie|d[ée]bit|cr[ée]dit|visa|mastercard/i.test(name) && name.length > 1) items.push({ item: name, price: price.toFixed(2) });
     });
-    var sum = items.reduce(function (a, x) { return a + parseFloat(x.price); }, 0);
+    var sum = items.reduce(function (a, x) { return a + parseFloat(x.price); }, 0) + tax;
     return { shop: shop, date: date || 'not found', items: items, total: total, sum: sum };
   }
   MLX.engines.ocr = function (el, ex, ctx) {
@@ -599,7 +607,7 @@
       MLX.busy(btn, true); st.status.set('Loading Tesseract.js...', 'busy');
       var t0 = performance.now();
       MLX.loadScript(TESS).then(function () {
-        return window.Tesseract.recognize(src, 'eng', { logger: function (m) { if (m.status && alive) st.status.set(m.status.replace(/^./, function (c) { return c.toUpperCase(); }) + (m.progress ? ' ' + Math.round(m.progress * 100) + '%' : ''), 'busy'); } });
+        return window.Tesseract.recognize(src, MLX.lang === 'fr' ? 'fra' : 'eng', { logger: function (m) { if (m.status && alive) st.status.set(m.status.replace(/^./, function (c) { return c.toUpperCase(); }) + (m.progress ? ' ' + Math.round(m.progress * 100) + '%' : ''), 'busy'); } });
       }).then(function (r) {
         if (!alive) return;
         var p = parseReceipt(r.data.text);

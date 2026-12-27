@@ -8,6 +8,7 @@ Python asks for small JSON slices of it, so the pages stay quick under Skulpt:
     mlx.halls() / mlx.tours() / mlx.tour(id)    the halls and the guided tours
     mlx.labs() / mlx.lab(id)                    the Lab's experiments (ml-lab.js); lab_judge = what really happened
     mlx.depts() / mlx.dept(id)                  the departments (content/_more.json) with their process maps
+    mlx.lang() / mlx.tr(text)                   the language, and the French for a text
     mlx.counts()                                {total, browser, pc, cloud, halls, tours}
     mlx.local_*                                 the guest bench kept in this browser
     mlx.has_key() / mlx.key_masked()            the visitor's own Claude key (kept in this browser only)
@@ -23,6 +24,24 @@ def _mlx():
 
 def _j(text):
     return json.loads(text) if text else None
+
+
+def lang():
+    """"en" or "fr" (theme/assets/ml-lang.js: from the address, then from what this browser chose before)."""
+    return str(_mlx().lang)
+
+
+def tr(text):
+    """The French for a text of the interface when the visitor reads in French; the same text otherwise. Labels on a page
+    are swapped by ml-lang.js on their own: this is for text that leaves the page (a brief, a caption to copy)."""
+    return str(_mlx().tr(text))
+
+
+def english_page(name, args):
+    """True when somebody reading in French is on a page that has no French yet."""
+    if lang() != "fr" or name not in ("lab", "tours", "exhibit", "profile", "auth", "admin"):
+        return False
+    return not (name == "exhibit" and args and _mlx().french(args[0]))
 
 
 def cards(hall=None, runs=None, level=None, q=None, ids=None, dept=None):

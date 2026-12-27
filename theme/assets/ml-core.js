@@ -30,9 +30,12 @@
     return n;
   }
 
+  /* in French, an exhibit whose own page is still English says so on its card */
+  function noText(e) { return MLX.lang === 'fr' ? 'No ' + pad(e.no) + (MLX.french(e.id) ? '' : ' · démo en anglais') : 'No. ' + pad(e.no); }
+
   function card(e) {
     var h = hall(e.hall);
-    return { id: e.id, no: e.no, ask: e.ask || '', no_text: 'No. ' + pad(e.no), title: e.title, tagline: e.tagline || '', hall: e.hall,
+    return { id: e.id, no: e.no, ask: e.ask || '', no_text: noText(e), title: e.title, tagline: e.tagline || '', hall: e.hall,
       hall_title: h.title, icon: HALL_ICON[e.hall] || 'sparkle', runs: e.runs, runs_label: RUNS[e.runs] || e.runs,
       level: e.level, level_label: LEVEL[e.level] || e.level, chore: e.chore || '', before: e.before || '',
       after: e.after || '', needs: needs(e).join(','), href: '#exhibit/' + e.id,
@@ -40,14 +43,15 @@
   }
   MLX.card = function (id) { var e = byId(id); return JSON.stringify(e ? card(e) : null); };
 
+  function plain(t) { return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
   function words(e) {
-    return [e.ask, e.title, e.tagline, e.chore, e.tech, e.story, (e.uses || []).join(' '), hall(e.hall).title].join(' ').toLowerCase();
+    return [e.ask, e.title, e.tagline, e.chore, e.tech, e.story, (e.uses || []).join(' '), hall(e.hall).title].join(' ');
   }
 
   /* filter: {hall, runs, level, q, ids:[...]} */
   MLX.cards = function (json) {
     var f = json ? JSON.parse(json) : {};
-    var q = (f.q || '').toLowerCase().trim().split(/\s+/).filter(Boolean);
+    var q = plain(f.q || '').trim().split(/\s+/).filter(Boolean);
     var list = cat().exhibits;
     if (f.ids) list = f.ids.map(byId).filter(Boolean);
     var out = list.filter(function (e) {
@@ -55,10 +59,11 @@
       if (f.runs && e.runs !== f.runs) return false;
       if (f.level && e.level !== f.level) return false;
       if (f.dept && !MLX.inDept(e.id, f.dept)) return false;
-      if (q.length) { var w = words(e); for (var i = 0; i < q.length; i++) if (w.indexOf(q[i]) < 0) return false; }
+      if (q.length) { var w = plain(words(e)); for (var i = 0; i < q.length; i++) if (w.indexOf(q[i]) < 0) return false; }
       return true;
-    }).map(card);
-    return JSON.stringify(out);
+    });
+    if (MLX.lang === 'fr' && !f.ids) out = out.filter(function (e) { return MLX.french(e.id); }).concat(out.filter(function (e) { return !MLX.french(e.id); }));
+    return JSON.stringify(out.map(card));
   };
 
   MLX.halls = function () {
@@ -83,7 +88,7 @@
     var o = JSON.parse(JSON.stringify(e));
     var h = hall(e.hall);
     o.hall_title = h.title; o.hall_line = h.line; o.icon = HALL_ICON[e.hall] || 'sparkle';
-    o.no_text = 'No. ' + pad(e.no); o.runs_label = RUNS[e.runs] || e.runs; o.level_label = LEVEL[e.level] || e.level;
+    o.no_text = noText(e); o.runs_label = RUNS[e.runs] || e.runs; o.level_label = LEVEL[e.level] || e.level;
     o.needs = needs(e); o.cost = MLX.cost(e); o.clip = MLX.clipOf(e);
     if (o.fail) {
       o.fail.live = !!(o.fail.set && !o.fail.rec); o.fail.saved = !!(o.fail.set && o.fail.set.output);
@@ -201,7 +206,8 @@
     });
   };
   /* a generic, readable view of a JSON answer: strings -> paragraphs, lists -> lists, lists of objects -> tables */
-  function label(k) { return String(k).replace(/_/g, ' ').replace(/^./, function (c) { return c.toUpperCase(); }); }
+  function label(k) { return (MLX.keyName && MLX.keyName(k)) || String(k).replace(/_/g, ' ').replace(/^./, function (c) { return c.toUpperCase(); }); }
+  function word(v) { return MLX.word ? MLX.word(v) : v; }
   MLX.render = function (parent, v) {
     parent.textContent = '';
     parent.appendChild(renderValue(v, 0));
@@ -216,7 +222,7 @@
         var t = h('table', { class: 'dm-table' });
         t.appendChild(h('thead', {}, [h('tr', {}, keys.map(function (k) { return h('th', { text: label(k) }); }))]));
         t.appendChild(h('tbody', {}, v.map(function (row) {
-          return h('tr', {}, keys.map(function (k) { var c = row[k]; return h('td', {}, [typeof c === 'object' && c !== null ? renderValue(c, depth + 1) : document.createTextNode(c == null ? '' : String(c))]); }));
+          return h('tr', {}, keys.map(function (k) { var c = row[k]; return h('td', {}, [typeof c === 'object' && c !== null ? renderValue(c, depth + 1) : document.createTextNode(c == null ? '' : word(String(c)))]); }));
         })));
         wrap.appendChild(t);
         return wrap;
@@ -227,11 +233,11 @@
       return h('dl', { class: 'dm-kv' + (depth ? ' nested' : '') }, Object.keys(v).reduce(function (acc, k) {
         acc.push(h('dt', { text: label(k) }));
         var x = v[k];
-        acc.push(h('dd', {}, [typeof x === 'object' && x !== null ? renderValue(x, depth + 1) : document.createTextNode(typeof x === 'boolean' ? (x ? 'yes' : 'no') : String(x))]));
+        acc.push(h('dd', {}, [typeof x === 'object' && x !== null ? renderValue(x, depth + 1) : document.createTextNode(word(typeof x === 'boolean' ? (x ? 'yes' : 'no') : String(x)))]));
         return acc;
       }, []));
     }
-    return h('p', { class: 'dm-text', text: String(v) });
+    return h('p', { class: 'dm-text', text: word(String(v)) });
   }
 
   var modCache = {}, scriptCache = {};
@@ -290,7 +296,7 @@
   /* ---------------------------------------------------------------- mounting an exhibit's demo */
   MLX.mount = function (el, id, onRun, settings) {
     var e = byId(id);
-    el.textContent = '';
+    el.textContent = ''; if (e && MLX.lang === 'fr') el.lang = MLX.french(id) ? 'fr' : 'en';
     if (!e) { el.appendChild(h('p', { class: 'dm-note', text: 'This exhibit is not in the catalogue.' })); return { destroy: function () {} }; }
     var ctx = {
       ex: e, settings: settings || '', samples: MLX.samples(),

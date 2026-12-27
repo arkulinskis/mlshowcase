@@ -3,7 +3,7 @@ import anvil.js
 from anvil.js import window
 
 from ._anvil_designer import AtWorkTemplate
-from ... import mlx, state, worth
+from ... import mlx, router, state, worth
 
 
 class AtWork(AtWorkTemplate):
@@ -69,7 +69,7 @@ class AtWork(AtWorkTemplate):
     def copy_button_click(self, **event_args):
         clip = self.ex.get("clip") or {}
         words = clip.get("caption") or self.ex["tagline"]
-        ok = mlx.copy(words + "\n" + mlx.site() + "#exhibit/" + self.ex["id"])
+        ok = mlx.copy(words + "\n" + mlx.site() + router.href("exhibit", self.ex["id"]))
         state.toast("Copied the caption and the link" if ok else "Copy did not work here.", "ok" if ok else "error")
 
     @handle("record_button", "click")

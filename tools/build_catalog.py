@@ -45,6 +45,39 @@ def lab_questions():
     return out
 
 
+def french(exhibits, more):
+    """theme/assets/ml-fr.js: the French texts (_fr.json), the word list of the interface (_fr_ui.json) and the recorded runs
+    (_fr_runs.json: French instructions, inputs and the answers Claude really gave). Stops when something does not line up."""
+    fr, ui, runs = load("_fr.json"), load("_fr_ui.json"), load("_fr_runs.json", {})
+    by = {e["id"]: e for e in exhibits}
+    bad = [i for i in by if i not in fr["exhibits"] and i not in fr["cards"]]
+    for i, x in fr["exhibits"].items():
+        for k in ("steps", "uses", "tips"):
+            if len(x[k]) != len(by[i][k]):
+                bad.append("%s: %d %s, English has %d" % (i, len(x[k]), k, len(by[i][k])))
+        if len(x["install"]) != len(by[i]["install"]["steps"]):
+            bad.append(i + ": install steps")
+        r = runs.get(i)
+        if r:
+            x.update({k: r[k] for k in ("system", "samples", "docs") if k in r})
+            x["fail"]["set"] = r["fail"]
+        if by[i]["engine"] == "llm" and not r:
+            bad.append(i + ": no French runs")
+    for d in more["depts"]:
+        x = fr["depts"][d["id"]]
+        if [len(x[2]), len(x[4]), len(x[5])] != [len(d["demos"]), len(d["before"]), len(d["after"])]:
+            bad.append("department " + d["id"])
+    if bad:
+        raise SystemExit("content/_fr*.json: " + "; ".join(bad))
+    fr["notes"] = {"model": "multilingual-e5-small", "queries": runs.get("notes", {}).get("queries", []),
+                   "items": [{"id": "f%d" % (n + 1), "tag": t, "text": x} for n, (t, x) in enumerate(fr["notes"]["items"])]}
+    fr.update(ui)
+    body = json.dumps(fr, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    with open(os.path.join(ROOT, "theme", "assets", "ml-fr.js"), "w", encoding="utf-8", newline="\n") as f:
+        f.write("/* ml-fr.js: French texts, made by tools/build_catalog.py from content/_fr*.json. Don't edit by hand. */\nwindow.MLFR = " + body + ";\n")
+    print("French: %d exhibits, %d interface texts, %d KB" % (len(fr["exhibits"]), len(fr["ui"]), len(body) // 1024))
+
+
 def main():
     skel = load("_skeleton.json")
     written = {}
@@ -60,6 +93,11 @@ def main():
     missing = [s["id"] for s in skel["exhibits"] if any(not more[k].get(s["id"]) for k in ("fail", "est", "cost"))]
     if missing:
         raise SystemExit("content/_more.json needs fail, est and cost for: " + ", ".join(missing))
+    for k, c in more["clips"].items():
+        for f in (c["file"], c["poster"]):
+            if not os.path.exists(os.path.join(ROOT, "theme", "assets", f)):
+                raise SystemExit("content/_more.json: the clip of %s needs theme/assets/%s" % (k, f))
+        c["kb"] = round(os.path.getsize(os.path.join(ROOT, "theme", "assets", c["file"])) / 1024)
     exhibits = []
     for n, s in enumerate(skel["exhibits"], 1):
         e = dict(written.get(s["id"]) or {})
@@ -85,6 +123,7 @@ def main():
           "window.MLC = " + body.replace("</", "<\\/") + ";\nwindow.MLC.version = '" + version + "';\n")
     with open(os.path.join(ROOT, "theme", "assets", "ml-catalog.js"), "w", encoding="utf-8", newline="\n") as f:
         f.write(js)
+    french(exhibits, more)
     ids = [e["id"] for e in exhibits]
     py = ['"""Exhibit ids and titles for the server. Made by tools/build_catalog.py from content/*.json: don\'t edit."""',
           "IDS: set = set(%s)" % json.dumps(ids),

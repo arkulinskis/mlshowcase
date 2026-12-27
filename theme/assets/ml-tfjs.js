@@ -8,11 +8,12 @@
   var MODEL = {
     whisper: ['automatic-speech-recognition', 'Xenova/whisper-tiny.en', '41 MB'],
     depth: ['depth-estimation', 'onnx-community/depth-anything-v2-small', '27 MB'],
-    clip: ['zero-shot-image-classification', 'Xenova/clip-vit-base-patch32', '88 MB'],
+    clip: ['zero-shot-image-classification', 'Xenova/clip-vit-base-patch32', '154 MB'],
     embed: ['feature-extraction', 'Xenova/all-MiniLM-L6-v2', '23 MB'],
-    sentiment: ['sentiment-analysis', 'Xenova/distilbert-base-uncased-finetuned-sst-2-english', '67 MB'],
-    zeroshot: ['zero-shot-classification', 'Xenova/mobilebert-uncased-mnli', '26 MB'],
-    rmbg: ['background-removal', 'Xenova/modnet', '25 MB']
+    embedfr: ['feature-extraction', 'Xenova/multilingual-e5-small', '118 MB'],
+    sentiment: ['sentiment-analysis', 'Xenova/distilbert-base-uncased-finetuned-sst-2-english', '68 MB'],
+    zeroshot: ['zero-shot-classification', 'Xenova/mobilebert-uncased-mnli', '27 MB'],
+    rmbg: ['background-removal', 'Xenova/modnet', '26 MB']
   };
   var pipes = {}, listeners = {};
 
@@ -413,8 +414,8 @@
 
   /* ------------------------------------------------------------------ embed: search notes by meaning */
   VARIANTS.embed = function (el, ex, ctx, S, alive) {
-    var N = S.notes || { items: [], queries: [] };
-    var st = MLX.stage(el, { note: 'Saved results come from ' + (N.model || 'all-MiniLM-L6-v2') + '. Live search uses ' + MODEL.embed[1] + ' (' + MODEL.embed[2] + ') in this browser.' });
+    var EM = MLX.lang === 'fr' ? 'embedfr' : 'embed', PRE = EM === 'embedfr' ? ['passage: ', 'query: '] : ['', ''], N = (EM === 'embedfr' ? S.notes_fr : S.notes) || { items: [], queries: [] };
+    var st = MLX.stage(el, { note: 'Saved results come from ' + (N.model || 'all-MiniLM-L6-v2') + '. Live search uses ' + MODEL[EM][1] + ' (' + MODEL[EM][2] + ') in this browser.' });
     var q = h('input', { type: 'search', class: 'dm-input', placeholder: 'Search the notes in your own words', 'aria-label': 'Search the notes' });
     var go = MLX.btn('Search by meaning', 'search', 'primary', function () { live(q.value); });
     q.addEventListener('keydown', function (e) { if (e.key === 'Enter') live(q.value); });
@@ -428,7 +429,7 @@
     var noteById = {}; (N.items || []).forEach(function (n) { noteById[n.id] = n; });
     var vecs = null;
     function keyword(text) {
-      var words = text.toLowerCase().split(/\W+/).filter(function (w) { return w.length > 2; });
+      var words = text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(function (w) { return w.length > 2; });
       return (N.items || []).filter(function (n) { var t = n.text.toLowerCase(); return words.some(function (w) { return t.indexOf(w) >= 0; }); }).slice(0, 4);
     }
     function list(col, title, rows, emptyText) {
@@ -451,10 +452,10 @@
       text = (text || '').trim();
       if (!text) { st.status.set('Type something to search for.', 'err'); return; }
       MLX.busy(go, true); st.status.set('Loading the embedding model...', 'busy');
-      pipe('embed', function (m) { st.status.set(m, 'busy'); }).then(function (p) {
+      pipe(EM, function (m) { st.status.set(m, 'busy'); }).then(function (p) {
         var notes = N.items || [];
-        var first = vecs ? Promise.resolve(vecs) : p.run(notes.map(function (n) { return n.text; }), { pooling: 'mean', normalize: true }).then(function (t) { vecs = t.tolist(); return vecs; });
-        return Promise.all([first, p.run([text], { pooling: 'mean', normalize: true })]).then(function (r) {
+        var first = vecs ? Promise.resolve(vecs) : p.run(notes.map(function (n) { return PRE[0] + n.text; }), { pooling: 'mean', normalize: true }).then(function (t) { vecs = t.tolist(); return vecs; });
+        return Promise.all([first, p.run([PRE[1] + text], { pooling: 'mean', normalize: true })]).then(function (r) {
           var qv = r[1].tolist()[0];
           return r[0].map(function (v, i) { var s = 0; for (var k = 0; k < v.length; k++) s += v[k] * qv[k]; return { note: notes[i], score: s }; })
             .sort(function (a, b) { return b.score - a.score; }).slice(0, 4);
