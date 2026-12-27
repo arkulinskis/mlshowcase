@@ -5,13 +5,16 @@ from ... import mlx, router, state
 
 
 class Collection(CollectionTemplate):
-    """#collection or #collection/<hall>: every exhibit as the question it answers, filtered by hall (links), where it runs and a search.
+    """#collection or #collection/<hall>: every exhibit as the question it answers, filtered by hall (links), department, where it runs and a search.
     The rows come from the catalogue in the browser (mlx.cards), so filtering needs no server call."""
 
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
         self.hall = args[0] if args else ""
         self.runs = ""
+        self.dept_box.items = [("Any department", "")] + [(d["title"], d["id"]) for d in mlx.depts()]
+        self.dept_box.selected_value = ""
+        state.set_control_attr(self.dept_box, "aria-label", "Department")
         halls = mlx.halls()
         known = [h["id"] for h in halls]
         if self.hall not in known:
@@ -42,14 +45,20 @@ class Collection(CollectionTemplate):
         for name, el in (("", self.runs_all), ("browser", self.runs_browser), ("cloud", self.runs_cloud), ("pc", self.runs_pc)):
             el.classes["on"] = name == self.runs
             state.set_attr(el, "aria-pressed", "true" if name == self.runs else "false")
-        cards = mlx.cards(hall=self.hall, runs=self.runs, q=(self.search_box.text or "").strip())
+        cards = mlx.cards(hall=self.hall, runs=self.runs, dept=self.dept_box.selected_value, q=(self.search_box.text or "").strip())
         self.grid.items = cards
         self.empty_box.visible = not cards
         n = len(cards)
+        self.work_link.visible = bool(self.dept_box.selected_value)
+        state.set_attr(self.work_link, "href", router.href("work", self.dept_box.selected_value))
         self.count_label.text = "%d exhibit%s" % (n, "" if n == 1 else "s")
 
     def runs_click(self, event):
         self.runs = event.currentTarget.getAttribute("data-runs") or ""
+        self._show()
+
+    @handle("dept_box", "change")
+    def dept_box_change(self, **event_args):
         self._show()
 
     @handle("search_box", "change")
@@ -63,6 +72,7 @@ class Collection(CollectionTemplate):
     @handle("clear_button", "click")
     def clear_button_click(self, **event_args):
         self.search_box.text = ""
+        self.dept_box.selected_value = ""
         self.runs = ""
         if self.hall:
             router.go("collection")

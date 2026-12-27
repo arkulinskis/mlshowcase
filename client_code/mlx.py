@@ -7,6 +7,7 @@ Python asks for small JSON slices of it, so the pages stay quick under Skulpt:
     mlx.exhibit(id)                             one exhibit with links (prev, next, related_cards, tours, steps ...)
     mlx.halls() / mlx.tours() / mlx.tour(id)    the halls and the guided tours
     mlx.labs() / mlx.lab(id)                    the Lab's experiments (ml-lab.js); lab_judge = what really happened
+    mlx.depts() / mlx.dept(id)                  the departments (content/_more.json) with their process maps
     mlx.counts()                                {total, browser, pc, cloud, halls, tours}
     mlx.local_*                                 the guest bench kept in this browser
     mlx.has_key() / mlx.key_masked()            the visitor's own Claude key (kept in this browser only)
@@ -24,8 +25,10 @@ def _j(text):
     return json.loads(text) if text else None
 
 
-def cards(hall=None, runs=None, level=None, q=None, ids=None):
+def cards(hall=None, runs=None, level=None, q=None, ids=None, dept=None):
     f = {}
+    if dept:
+        f["dept"] = dept
     if hall:
         f["hall"] = hall
     if runs:
@@ -45,6 +48,34 @@ def card(exhibit_id):
 
 def exhibit(exhibit_id):
     return _j(_mlx().exhibit(exhibit_id))
+
+
+def depts():
+    """[{id, title, line, count, href}]: the departments of the "at work" pages."""
+    return _j(_mlx().depts()) or []
+
+
+def dept(dept_id):
+    """One department: its demos with a reason each, and one job before and after as numbered steps."""
+    return _j(_mlx().dept(dept_id))
+
+
+def names():
+    """[(title, id)] of every exhibit, for a dropdown."""
+    return [tuple(x) for x in _j(_mlx().names()) or []]
+
+
+def estimate(exhibit_id):
+    """The figures typed on the exhibit's page during this visit, or None: {n, hand, ai}."""
+    return _j(_mlx().est.get(exhibit_id))
+
+
+def set_estimate(exhibit_id, values):
+    _mlx().est.set(exhibit_id, json.dumps(values))
+
+
+def site():
+    return _mlx().site()
 
 
 def halls():

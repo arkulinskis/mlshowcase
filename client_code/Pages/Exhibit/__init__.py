@@ -8,12 +8,13 @@ KIND = {"docs": "Docs", "repo": "Code", "paper": "Paper", "model": "Model", "cou
 WHERE = {"browser": "Your browser, nothing to install", "python": "Your PC, with Python", "app": "A desktop app",
          "node": "Your PC, with Node.js"}
 NEEDS = {"camera": "Uses your camera", "microphone": "Uses your microphone", "key": "Live runs need a Claude key"}
-TABS = ["how", "install", "learn", "privacy"]
+TABS = ["how", "install", "work", "learn", "privacy"]
 
 
 class Exhibit(ExhibitTemplate):
     """#exhibit/<id>[/<settings>]: the label (what it is, where it runs), Try it (the live demo with a saved sample run), the
-    chore it removes, how it works, how to install it at home, where to learn more and the privacy note."""
+    chore it removes, what it gets wrong (a real failure, run in the stage), how it works, how to install it at home, what
+    it is worth and costs at work, where to learn more and the privacy note."""
 
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
@@ -21,7 +22,7 @@ class Exhibit(ExhibitTemplate):
         self.ex = mlx.exhibit(self.ex_id) if self.ex_id else None
         self.ran_modes = set()
         found = bool(self.ex)
-        for c in (self.label_card, self.story_box, self.tabs_box, self.related_box, self.panel_how, self.panel_install, self.panel_learn,
+        for c in (self.label_card, self.story_box, self.tabs_box, self.related_box, self.panel_how, self.panel_install, self.panel_work, self.panel_learn, self.wrong,
                   self.panel_privacy, self.prev_link, self.next_link):
             c.visible = found
         self.missing_box.visible = not found
@@ -53,6 +54,10 @@ class Exhibit(ExhibitTemplate):
         self._key_label()
         self.stage.settings = args[1] if len(args) > 1 else ""
         self.stage.exhibit_id = e["id"]
+        self.cost_line.text = e["cost"]["line"] + ". Needs " + e["cost"]["hw"] + "."
+        state.set_attr(self.brief_link, "href", "#brief/" + e["id"])
+        self.wrong.show(e["fail"], e["title"])
+        self.at_work.show(e)
         self.chore.text = e.get("chore") or ""
         self.before.text = e.get("before") or ""
         self.after.text = e.get("after") or ""
@@ -121,8 +126,8 @@ class Exhibit(ExhibitTemplate):
         state.set_control_attr(self.save_button, "aria-pressed", "true" if self._saved else "false")
 
     def _tab(self, name):
-        for t, btn, panel in zip(TABS, (self.tab_how, self.tab_install, self.tab_learn, self.tab_privacy),
-                                 (self.panel_how, self.panel_install, self.panel_learn, self.panel_privacy)):
+        for t, btn, panel in zip(TABS, (self.tab_how, self.tab_install, self.tab_work, self.tab_learn, self.tab_privacy),
+                                 (self.panel_how, self.panel_install, self.panel_work, self.panel_learn, self.panel_privacy)):
             on = t == name
             btn.classes["on"] = on
             state.set_attr(btn, "aria-selected", "true" if on else "false")
@@ -137,6 +142,10 @@ class Exhibit(ExhibitTemplate):
             return
         self.ran_modes.add(mode)
         state.call_quiet("record_run", self.ex_id, mode)
+
+    @handle("wrong", "run")
+    def wrong_run(self, **event_args):
+        self.stage.run_fail()
 
     @handle("save_button", "click")
     def save_button_click(self, **event_args):

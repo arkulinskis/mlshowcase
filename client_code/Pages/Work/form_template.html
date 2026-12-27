@@ -1,0 +1,34 @@
+<anvil-form layout="ML_Showcase.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap page-work">
+      <div class="mx-pagehead">
+        <div>
+          <anvil-component type="Label" name="heading" prop:role='["mx-h1"]' prop:text="What could it do in your department?"></anvil-component>
+          <anvil-component type="Label" name="line" prop:role='["mx-lead"]'></anvil-component>
+        </div>
+      </div>
+      <nav class="mx-chips" aria-label="Departments">
+        <anvil-component type="RepeatingPanel" name="dept_panel" prop:item_template="ML_Showcase.Items.HallChip" prop:role='["contents"]'></anvil-component>
+      </nav>
+      <section class="mo-maps" aria-labelledby="mo-job">
+        <h2 id="mo-job"><anvil-component type="Label" name="job"></anvil-component></h2>
+        <p class="mo-example"><b>An example we made up.</b> The steps and minutes show the idea. They were not measured anywhere, and yours will differ.</p>
+        <div class="mo-map">
+          <h3>Before: <anvil-component type="Label" name="before_sum"></anvil-component></h3>
+          <div class="mo-flowhost" anvil:name="before_map"></div>
+          <ol class="mo-steps"><anvil-component type="RepeatingPanel" name="before_panel" prop:item_template="ML_Showcase.Items.FlowRow" prop:role='["contents"]'></anvil-component></ol>
+        </div>
+        <div class="mo-map">
+          <h3>After: <anvil-component type="Label" name="after_sum"></anvil-component></h3>
+          <div class="mo-flowhost" anvil:name="after_map"></div>
+          <ol class="mo-steps"><anvil-component type="RepeatingPanel" name="after_panel" prop:item_template="ML_Showcase.Items.FlowRow" prop:role='["contents"]'></anvil-component></ol>
+        </div>
+      </section>
+      <section class="mo-demos">
+        <h2>Demos to try first</h2>
+        <div class="mo-whys"><anvil-component type="RepeatingPanel" name="demo_panel" prop:item_template="ML_Showcase.Items.WhyCard" prop:role='["contents"]'></anvil-component></div>
+        <p><a class="ui-btn" href="#compare" anvil:name="compare_link">Put the first three side by side</a></p>
+      </section>
+    </div>
+  </anvil-block>
+</anvil-form>

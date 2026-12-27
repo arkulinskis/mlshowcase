@@ -54,6 +54,7 @@
       if (f.hall && e.hall !== f.hall) return false;
       if (f.runs && e.runs !== f.runs) return false;
       if (f.level && e.level !== f.level) return false;
+      if (f.dept && !MLX.inDept(e.id, f.dept)) return false;
       if (q.length) { var w = words(e); for (var i = 0; i < q.length; i++) if (w.indexOf(q[i]) < 0) return false; }
       return true;
     }).map(card);
@@ -83,7 +84,12 @@
     var h = hall(e.hall);
     o.hall_title = h.title; o.hall_line = h.line; o.icon = HALL_ICON[e.hall] || 'sparkle';
     o.no_text = 'No. ' + pad(e.no); o.runs_label = RUNS[e.runs] || e.runs; o.level_label = LEVEL[e.level] || e.level;
-    o.needs = needs(e);
+    o.needs = needs(e); o.cost = MLX.cost(e); o.clip = MLX.clipOf(e);
+    if (o.fail) {
+      o.fail.live = !!(o.fail.set && !o.fail.rec); o.fail.saved = !!(o.fail.set && o.fail.set.output);
+      var ph = o.fail.credit && (MLX.samples().photos || {})[o.fail.credit]; if (ph) o.fail.credit_text = 'Photo: ' + ph.credit;
+      delete o.fail.set;
+    }
     o.prev = i > 0 ? card(ex[i - 1]) : null; o.next = i < ex.length - 1 ? card(ex[i + 1]) : null;
     o.related_cards = (e.related || []).map(byId).filter(Boolean).map(card);
     o.tours = cat().tours.filter(function (t) { return t.stops.some(function (s) { return s.id === id; }); })

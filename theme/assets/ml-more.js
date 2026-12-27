@@ -148,4 +148,48 @@
     });
     host.appendChild(svg);
   };
+
+  /* ---------------------------------------------------------------- departments, cost lines, clips, comparing */
+  function more() { return (window.MLC || {}).more || {}; }
+  function depts() { return more().depts || []; }
+  MLX.inDept = function (id, dept) { return depts().some(function (d) { return d.id === dept && d.demos.some(function (x) { return x[0] === id; }); }); };
+  MLX.depts = function () { return JSON.stringify(depts().map(function (d) { return { id: d.id, title: d.t, line: d.line, count: d.demos.length, href: '#work/' + d.id }; })); };
+  function sum(l) { return l.reduce(function (a, x) { return a + (x.who === 'person' ? x.m || 0 : 0); }, 0); }
+  MLX.WHO = { person: 'A person', model: 'The model', rule: 'A fixed rule' };
+  MLX.dept = function (id) {
+    var d = depts().filter(function (x) { return x.id === id; })[0]; if (!d) return 'null';
+    function rows(l) { return l.map(function (x, i) { return { n: i + 1, t: x.t, who: x.who, who_text: MLX.WHO[x.who], min: x.m ? x.m + ' min' : '' }; }); }
+    return JSON.stringify({ id: d.id, title: d.t, line: d.line, job: d.job, before: rows(d.before), after: rows(d.after), before_min: sum(d.before), after_min: sum(d.after),
+      demos: d.demos.map(function (x) { var c = JSON.parse(MLX.card(x[0])); c.why = x[1]; return c; }) });
+  };
+  MLX.drawFlow = function (host, id, which) {
+    var d = depts().filter(function (x) { return x.id === id; })[0]; if (!d) return;
+    MLX.flow(host, d[which], which === 'before' ? ['People'] : ['People', 'Computer']);
+  };
+  function n(x) { return String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function usd(x) { return '$' + (x >= 0.1 ? x.toFixed(2) : x >= 0.001 ? x.toFixed(4) : x.toFixed(5)); }
+  function cents(x) { x *= 100; return x < 0.1 ? 'under 0.1' : x < 1 ? x.toFixed(1) : String(Math.round(x)); }
+  MLX.cost = function (e) {
+    var c = e.cost || {}, p = more().prices || {}, o = { hw: c.hw || 'any computer', note: c.note || '', url: c.url || '', src: '', maths: '' }, day = more().checked || '';
+    if (c.kind === 'claude') {
+      var f = function (m) { return (c.tin * m[1] + c.tout * m[2]) / 1e6; }, lo = f(p.haiku), hi = f(p.opus);
+      o.line = 'About ' + cents(lo) + ' to ' + cents(hi) + ' US cents a run, paid to Anthropic with your own key';
+      o.maths = [p.haiku, p.opus].map(function (m) { return m[0] + ': ' + n(c.tin) + ' tokens in × $' + m[1].toFixed(2) + ' + ' + n(c.tout) + ' out × $' + m[2].toFixed(2) + ', per million = ' + usd(f(m)); }).join('\n');
+      o.src = 'Anthropic\'s price list, read ' + p.date; o.url = p.url;
+      o.note = o.note || 'The token counts come from our own saved runs. Your text will differ.';
+    } else if (c.kind === 'gpu') {
+      o.line = 'Free per run on your own computer' + (c.gb ? ', after ' + (c.gb < 1 ? Math.round(c.gb * 1000) + ' MB' : c.gb + ' GB') + ' of files' : '');
+      o.src = 'File sizes on the model\'s own page, read ' + day;
+    } else {
+      o.line = 'Free to run in this browser, ' + (c.mb ? 'after a ' + (c.mb < 1 ? c.mb : Math.round(c.mb * 10) / 10) + ' MB download' : 'nothing to download');
+      o.src = c.url ? 'The size of the model file itself, read ' + day : '';
+    }
+    return o;
+  };
+  MLX.clipOf = function (e) { var c = (more().clips || {})[e.id]; return c ? { file: MLX.asset(c.file), poster: MLX.asset(c.poster), caption: c.caption, name: c.file, kb: c.kb } : null; };
+  MLX.names = function () { return JSON.stringify(window.MLC.exhibits.map(function (e) { return [e.title, e.id]; })); };
+  /* figures typed on one exhibit's page, kept for this visit only, so the brief can use them */
+  var typed = {};
+  MLX.est = { get: function (id) { return JSON.stringify(typed[id] || null); }, set: function (id, v) { typed[id] = JSON.parse(v); } };
+  MLX.site = function () { return location.origin + location.pathname; };
 })();

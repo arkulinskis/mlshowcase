@@ -17,10 +17,12 @@
             <anvil-component type="Label" name="size" prop:role='["mx-tag", "soft"]'></anvil-component>
             <anvil-component type="Label" name="needs" prop:role='["mx-tag", "soft"]'></anvil-component>
           </div>
+          <anvil-component type="Label" name="cost_line" prop:role='["mo-costline"]'></anvil-component>
         </div>
         <div class="mx-label-side">
           <anvil-component type="Button" name="save_button" prop:text="Save to my bench" prop:role='["btn", "ic-bookmark"]'></anvil-component>
           <anvil-component type="Button" name="key_button" prop:text="Add a Claude key" prop:role='["btn", "btn-ghost", "ic-key"]'></anvil-component>
+          <a class="ui-btn ghost" href="#brief" anvil:name="brief_link"><i class="ic ic-edit"></i>Build this for my company</a>
           <anvil-component type="Label" name="counts" prop:role='["mx-counts"]'></anvil-component>
         </div>
       </section>
@@ -28,6 +30,7 @@
       <section class="mx-try" aria-label="Try it">
         <anvil-component type="ML_Showcase.Components.DemoStage" name="stage"></anvil-component>
       </section>
+      <anvil-component type="ML_Showcase.Components.GetsWrong" name="wrong"></anvil-component>
 
       <section class="mx-story" anvil:name="story_box">
         <div>
@@ -50,6 +53,7 @@
       <div class="ui-tabs mx-tabs" anvil:name="tabs_box" role="tablist" aria-label="More about this exhibit">
         <button type="button" role="tab" anvil:name="tab_how" data-tab="how" anvil:on-dom:click="self.tab_click"><i class="ic ic-layers"></i>How it works</button>
         <button type="button" role="tab" anvil:name="tab_install" data-tab="install" anvil:on-dom:click="self.tab_click"><i class="ic ic-download"></i>Install it</button>
+        <button type="button" role="tab" anvil:name="tab_work" data-tab="work" anvil:on-dom:click="self.tab_click"><i class="ic ic-clock"></i>At work</button>
         <button type="button" role="tab" anvil:name="tab_learn" data-tab="learn" anvil:on-dom:click="self.tab_click"><i class="ic ic-book"></i>Learn more</button>
         <button type="button" role="tab" anvil:name="tab_privacy" data-tab="privacy" anvil:on-dom:click="self.tab_click"><i class="ic ic-shield"></i>Privacy</button>
       </div>
@@ -80,6 +84,10 @@
           </div>
           <anvil-component type="Label" name="script_code" prop:role='["mx-code", "tall"]'></anvil-component>
         </div>
+      </section>
+
+      <section class="mx-panel" anvil:name="panel_work" role="tabpanel">
+        <anvil-component type="ML_Showcase.Components.AtWork" name="at_work"></anvil-component>
       </section>
 
       <section class="mx-panel" anvil:name="panel_learn" role="tabpanel">

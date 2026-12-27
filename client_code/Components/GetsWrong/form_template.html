@@ -1,0 +1,30 @@
+---
+custom_component: true
+events:
+- default_event: true
+  description: The visitor asked to see the failure in the demo above
+  name: run
+properties: []
+toolbox_item:
+  group: ML Showcase
+  title: What it gets wrong
+---
+<section class="mo-wrong" aria-label="What it gets wrong">
+  <div class="mo-wrong-say">
+    <h2>What it gets wrong</h2>
+    <anvil-component type="Label" name="headline" prop:role='["mo-wrong-t"]'></anvil-component>
+    <dl class="mo-dl">
+      <dt>We gave it</dt><dd><anvil-component type="Label" name="given"></anvil-component></dd>
+      <dt>What came back</dt><dd><anvil-component type="Label" name="got"></anvil-component></dd>
+      <dt>Why</dt><dd><anvil-component type="Label" name="why"></anvil-component></dd>
+      <dt>What people do about it</dt><dd><anvil-component type="Label" name="fix"></anvil-component></dd>
+    </dl>
+    <p class="mo-src" anvil:name="src_box"><a href="#" target="_blank" rel="noopener" anvil:name="src_link"><anvil-component type="Label" name="src_text"></anvil-component><i class="ic ic-external"></i></a></p>
+  </div>
+  <div class="mo-wrong-see">
+    <figure anvil:name="image_box"><img alt="" src="" loading="lazy" anvil:name="image"><figcaption><anvil-component type="Label" name="image_credit"></anvil-component></figcaption></figure>
+    <audio controls preload="none" anvil:name="audio" aria-label="The recorded failure"></audio>
+    <anvil-component type="Button" name="run_button" prop:text="See it go wrong" prop:role='["btn", "btn-primary", "ic-play"]'></anvil-component>
+    <anvil-component type="Label" name="how" prop:role='["mo-small"]'></anvil-component>
+  </div>
+</section>

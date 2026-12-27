@@ -20,6 +20,9 @@ PAGES = {
     "lab": (None, "The Lab"),
     "tours": (None, "Guided tours"),
     "bench": (None, "Your bench"),
+    "work": (None, "At work"),
+    "brief": (None, "A brief for your company"),
+    "compare": (None, "Side by side"),
     "home": ("user", "Your bench"),
     "profile": ("user", "Your profile"),
     "admin": ("admin", "Admin"),
@@ -52,6 +55,15 @@ def _form(name):
     if name in ("bench", "home"):
         from .Pages.Bench import Bench
         return Bench
+    if name == "work":
+        from .Pages.Work import Work
+        return Work
+    if name == "brief":
+        from .Pages.Brief import Brief
+        return Brief
+    if name == "compare":
+        from .Pages.Compare import Compare
+        return Compare
     if name == "profile":
         from .Pages.Profile import Profile
         return Profile

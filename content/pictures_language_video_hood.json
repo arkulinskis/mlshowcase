@@ -13,7 +13,7 @@
       "before": "15 min",
       "after": "5 s",
       "story": "Mira sells hand-thrown mugs online. Every Sunday she photographs a dozen new pieces on her kitchen table and used to trace round each one in a photo editor. Now she drops the photos on a page, the model draws the outline, and she saves clean see-through PNGs before her tea goes cold.",
-      "size": "About 40 to 180 MB model, loads once",
+      "size": "26 MB model, loads once",
       "tech": "RMBG-1.4 (BRIA AI) or MODNet, run by Transformers.js in the browser",
       "privacy": "The photo is processed inside your browser tab, so nothing leaves your device.",
       "steps": [
@@ -114,7 +114,7 @@
       "before": "1 hour",
       "after": "3 s",
       "story": "Tomás wants his hiking photos to drift gently on his blog, near rocks moving faster than far peaks. By hand that means cutting each photo into layers. Here the model paints a depth map in seconds, and a few lines of code slide the near pixels more than the far ones.",
-      "size": "About 25 to 100 MB model, loads once",
+      "size": "27 MB model (8-bit), loads once",
       "tech": "Depth Anything V2 Small, run by Transformers.js in the browser",
       "privacy": "The photo is processed inside your browser tab, so nothing leaves your device.",
       "steps": [
@@ -519,24 +519,24 @@
             "label": "Dog on a beach",
             "input": "photo:dog-beach",
             "output": {
-              "alt": "A dog runs along wet sand at the water's edge at sunset, ears flying, with the sea glowing orange behind it.",
-              "long": "A medium-sized dog with a light coat races along a sandy beach, all four paws off the ground mid-stride. The sun sits low over the sea, turning the sky and the shallow water orange and pink. A trail of paw prints runs back across the wet sand behind it."
+              "alt": "A black dog running across a wide sandy beach under a cloudy sky, with a city skyline of high-rise buildings in the distance.",
+              "long": "A short-haired black dog with its mouth open and tongue out gallops across the firm sand, leaving tyre-like tracks behind it. Its shadow falls beneath it, and it wears a light collar. In the background, a few people walk along the shoreline near the waves, and someone in red stands on the left, while kite surfers are visible over the water. Tall apartment towers and a few low buildings line the distant coast under a broad, cloudy sky."
             }
           },
           {
             "label": "Kitchen counter",
             "input": "photo:kitchen",
             "output": {
-              "alt": "A kitchen counter with a wooden chopping board, sliced carrots, a red pepper, an onion and a kettle behind.",
-              "long": "A home kitchen counter is laid out for cooking. A wooden chopping board in the front holds a knife and a pile of sliced carrots, next to a whole red pepper and a brown onion. An electric kettle and a tiled wall are in the background."
+              "alt": "A man in a black beanie and red plaid shirt slices red peppers on a wooden board in a rustic kitchen.",
+              "long": "A man wearing a black knit beanie and a red, orange and black plaid flannel shirt leans over a wooden table, carefully cutting red vegetables on a round wooden board. Nearby, a large enamel pot, a metal bowl of chopped red food and a bowl of tomato or pepper mixture sit on the table, with a hand-cranked meat grinder in the foreground. The setting is a rustic wooden room with white curtains tied back and a second person partly visible at the right edge."
             }
           },
           {
-            "label": "Street crossing",
+            "label": "Street with a bus",
             "input": "photo:street",
             "output": {
-              "alt": "A busy city crossing: people walk over a zebra crossing, two cyclists wait at the line and a bus passes behind.",
-              "long": "A wide city street seen from the pavement at a pedestrian crossing. Several people in coats walk across the striped crossing while two cyclists wait at the stop line beside them. A red double-decker bus moves through the junction behind, with shopfronts lining both sides of the street."
+              "alt": "Red double-decker bus on route 267 beside a red brick station building, with pedestrians and a cyclist in the foreground.",
+              "long": "A red double-decker bus with route number 267 on its rear display is parked beside a two-storey red brick building with a slate roof, where a partly visible sign reads \"...on Court\" and a railway-style logo appears above the entrance. In the foreground, a man in a red-and-white checked shirt rides a bicycle towards the camera, while a man in black, a woman in a black top and light jeans, and two women on the right walk across the road. A \"Car Park\" sign, a parked black car and green trees under a partly cloudy sky complete the scene."
             }
           }
         ]
@@ -969,7 +969,7 @@
       "before": "15 min a day",
       "after": "seconds",
       "story": "Joanna's inbox mixes school notices, bills, trip bookings and newsletters. Mail rules kept breaking whenever a sender changed address. Now each folder has a one-line description, and new emails go to the closest one. The odd few that match nothing well land in 'Not sure' for her to check.",
-      "size": "About 23 MB model (8-bit), loads once",
+      "size": "27 MB model (8-bit), loads once",
       "tech": "all-MiniLM-L6-v2 embeddings compared with folder descriptions, Transformers.js",
       "privacy": "The emails are processed inside your browser tab, so nothing leaves your device.",
       "steps": [

@@ -5,7 +5,8 @@
 Reads   content/_skeleton.json (halls, order), content/<hall files>.json (exhibits, written to content/BRIEF.md and
         checked by tools/content_check.py), content/_tours.json, content/_samples.json (pre-computed sample runs),
         content/_asks.json (the everyday question each exhibit answers), content/_labdata.json (real model numbers for
-        the Lab, made by tools/samples/lab_data.py)
+        the Lab, made by tools/samples/lab_data.py), content/_more.json (per exhibit: what it gets wrong, the time
+        estimate, cost and hardware; departments with their process maps; prices with their date)
 Writes  theme/assets/ml-catalog.js   window.MLC = {halls, exhibits, tours, samples, version}  (the browser's copy)
         server_code/catalog_index.py IDS, TITLES, TAGLINES, HALLS (the server only needs ids and titles)
 Then run `python tools/assets.py` so the ?v= hash in anvil.yaml changes.
@@ -55,6 +56,10 @@ def main():
     missing = [s["id"] for s in skel["exhibits"] if not asks.get(s["id"])]
     if missing:
         raise SystemExit("content/_asks.json has no question for: " + ", ".join(missing))
+    more = load("_more.json")
+    missing = [s["id"] for s in skel["exhibits"] if any(not more[k].get(s["id"]) for k in ("fail", "est", "cost"))]
+    if missing:
+        raise SystemExit("content/_more.json needs fail, est and cost for: " + ", ".join(missing))
     exhibits = []
     for n, s in enumerate(skel["exhibits"], 1):
         e = dict(written.get(s["id"]) or {})
@@ -68,9 +73,12 @@ def main():
         e.setdefault("title", s["title"])
         e["no"] = n
         e["ask"] = asks[s["id"]]
+        for k in ("fail", "est", "cost"):
+            e[k] = more[k][s["id"]]
         exhibits.append(e)
     data = {"halls": skel["halls"], "exhibits": exhibits, "tours": load("_tours.json", {"tours": []})["tours"],
-            "samples": load("_samples.json", {}), "lab": load("_labdata.json", {})}
+            "samples": load("_samples.json", {}), "lab": load("_labdata.json", {}),
+            "more": {k: more[k] for k in ("nofile", "depts", "prices", "checked", "clips")}}
     body = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     version = hashlib.sha1(body.encode("utf-8")).hexdigest()[:10]
     js = ("/* ml-catalog.js: made by tools/build_catalog.py from content/*.json. Don't edit by hand. */\n"

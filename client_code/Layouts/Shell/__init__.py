@@ -34,7 +34,7 @@ class Shell(ShellTemplate):
         self.tab_profile.visible = bool(me)
         self.menu.visible = False
         state.set_attr(self.brand, "href", "#landing")
-        links = [{"page": p, "label": label, "icon": icon, "on": p == page or (p == "collection" and page == "exhibit")}
+        links = [{"page": p, "label": label, "icon": icon, "on": p == page or (p == "collection" and page in ("exhibit", "work", "brief", "compare"))}
                  for p, label, icon in router.NAV]
         self.nav_panel.items = links
         self.tab_panel.items = links

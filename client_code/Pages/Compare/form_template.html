@@ -1,0 +1,18 @@
+<anvil-form layout="ML_Showcase.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap page-compare">
+      <div class="mx-pagehead">
+        <div>
+          <anvil-component type="Label" name="heading" prop:role='["mx-h1"]' prop:text="Three demos side by side"></anvil-component>
+          <p class="mx-lead">Costs, needs and weak spots on one page, for the people who decide with you.</p>
+        </div>
+        <div class="ui-row mo-noprint">
+          <anvil-component type="Button" name="copy_button" prop:text="Copy the link" prop:role='["btn", "ic-link"]'></anvil-component>
+          <anvil-component type="Button" name="print_button" prop:text="Print" prop:role='["btn", "ic-print"]'></anvil-component>
+        </div>
+      </div>
+      <div class="mo-cols"><anvil-component type="RepeatingPanel" name="cols" prop:item_template="ML_Showcase.Items.CompareCol" prop:role='["contents"]'></anvil-component></div>
+      <anvil-component type="Label" name="foot" prop:role='["mo-small"]'></anvil-component>
+    </div>
+  </anvil-block>
+</anvil-form>

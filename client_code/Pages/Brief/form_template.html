@@ -1,0 +1,26 @@
+<anvil-form layout="ML_Showcase.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap page-brief">
+      <a href="#collection" class="mx-back mo-noprint" anvil:name="back_link"><i class="ic ic-back"></i><anvil-component type="Label" name="back_text"></anvil-component></a>
+      <anvil-component type="Label" name="heading" prop:role='["mx-h1"]' prop:text="Build this for my company"></anvil-component>
+      <div class="mo-brief">
+        <section class="mo-noprint">
+          <p class="mx-lead">A one-page brief about this demo, ready to send to whoever builds it: your own team, or us.</p>
+          <div class="mo-field"><anvil-component type="Label" name="who_label" prop:text="Company or team (optional)" prop:role='["mo-q"]'></anvil-component><anvil-component type="TextBox" name="who_box"></anvil-component></div>
+          <div class="mo-field"><anvil-component type="Label" name="job_label" prop:text="The job as it is done today" prop:role='["mo-q"]'></anvil-component><anvil-component type="TextArea" name="job_box" prop:height="84"></anvil-component></div>
+          <div class="mo-field"><anvil-component type="Label" name="care_label" prop:text="What must never go wrong" prop:role='["mo-q"]'></anvil-component><anvil-component type="TextArea" name="care_box" prop:height="84"></anvil-component></div>
+          <div class="ui-row mo-actions">
+            <anvil-component type="Button" name="copy_button" prop:text="Copy the brief" prop:role='["btn", "btn-primary", "ic-copy"]'></anvil-component>
+            <a class="ui-btn" href="#" anvil:name="mail_link"><i class="ic ic-mail"></i>Open it in my mail program</a>
+            <anvil-component type="Button" name="print_button" prop:text="Print" prop:role='["btn", "ic-print"]'></anvil-component>
+          </div>
+          <p class="muted">Nothing is sent from this page and nothing you type is kept. The mail button opens your own program with the brief filled in, addressed to support@addanapp.com. You press send, or not.</p>
+          <p class="muted">Addanapp made this museum and builds tools like these in Montréal. Every engagement starts with a free call and a prototype. <a href="https://addanapp.com/#home/contact" target="_blank" rel="noopener">Book a free call</a></p>
+        </section>
+        <section class="mo-sheet" aria-label="The brief">
+          <anvil-component type="Label" name="sheet" prop:role='["mo-sheet-text"]'></anvil-component>
+        </section>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

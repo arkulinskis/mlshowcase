@@ -1,7 +1,7 @@
 from anvil import *
 
 from ._anvil_designer import BenchTemplate
-from ... import mlx, state
+from ... import mlx, router, state
 
 SUGGEST = ["face-mesh", "remove-background", "receipt-reader", "voice-casting", "meaning-search", "hum-to-notes",
            "live-captions", "will-it-fit", "trip-agent", "rag-citations"]
@@ -45,6 +45,8 @@ class Bench(BenchTemplate):
         cards = mlx.cards(ids=saved)
         self.saved_panel.items = cards
         self.saved_empty.visible = not cards
+        self.compare_link.visible = len(cards) > 1
+        state.set_attr(self.compare_link, "href", router.href("compare", *[c["id"] for c in cards[:3]]))
         rows = []
         for t in tried[:24]:
             c = mlx.card(t["id"])

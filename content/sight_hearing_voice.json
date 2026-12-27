@@ -785,7 +785,7 @@
       "before": "4 h per hour",
       "after": "15 min",
       "story": "Inès recorded a 40-minute interview with a nurse for her dissertation. She cannot upload it to a cloud service under her ethics approval. Whisper runs in her browser tab, writes a timed transcript while she makes tea, and she spends her time correcting names instead of typing every word.",
-      "size": "about 80 MB (whisper-base.en, 8-bit), downloads once",
+      "size": "about 41 MB (whisper-tiny.en, 8-bit), downloads once",
       "tech": "OpenAI Whisper base.en as ONNX, run by Transformers.js (Hugging Face) in the browser",
       "privacy": "Nothing leaves the device: the model downloads once, then your audio is transcribed inside the tab.",
       "steps": [

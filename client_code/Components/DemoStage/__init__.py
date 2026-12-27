@@ -37,6 +37,12 @@ class DemoStage(DemoStageTemplate):
             self._inst.destroy()
             self._inst = None
 
+    def run_fail(self):
+        """Run the exhibit's own engine with the input it gets wrong (content/_more.json) and bring it into view."""
+        if self._inst is not None and self._inst.fail():
+            calm = window.MLX.reduced()
+            anvil.js.get_dom_node(self).scrollIntoView({"block": "start", "behavior": "auto" if calm else "smooth"})
+
     def _ran(self, mode):
         self.raise_event("ran", mode=str(mode or "sample"))
 

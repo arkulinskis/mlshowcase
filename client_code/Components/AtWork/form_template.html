@@ -1,0 +1,42 @@
+---
+custom_component: true
+properties: []
+toolbox_item:
+  group: ML Showcase
+  title: At work (time, cost, clip)
+---
+<div class="mo-work">
+  <section class="mo-est" aria-label="Time saved, roughly">
+    <h3>Time saved, roughly</h3>
+    <div class="mo-ask">
+      <div><anvil-component type="Label" name="n_label" prop:role='["mo-q"]'></anvil-component><anvil-component type="TextBox" name="n_box" prop:type="number"></anvil-component></div>
+      <div><anvil-component type="Label" name="hand_label" prop:text="Minutes each by hand" prop:role='["mo-q"]'></anvil-component><anvil-component type="TextBox" name="hand_box" prop:type="number"></anvil-component></div>
+      <div><anvil-component type="Label" name="ai_label" prop:text="Minutes each to check what the demo did" prop:role='["mo-q"]'></anvil-component><anvil-component type="TextBox" name="ai_box" prop:type="number"></anvil-component></div>
+    </div>
+    <anvil-component type="Label" name="answer" prop:role='["mo-answer"]'></anvil-component>
+    <anvil-component type="Label" name="maths" prop:role='["mo-maths"]'></anvil-component>
+    <anvil-component type="Label" name="warn" prop:role='["mo-small"]'></anvil-component>
+  </section>
+  <section class="mo-cost" aria-label="What it costs to run">
+    <h3>What it costs to run</h3>
+    <anvil-component type="Label" name="cost_line" prop:role='["strong"]'></anvil-component>
+    <anvil-component type="Label" name="hardware" prop:role='["mx-prose"]'></anvil-component>
+    <anvil-component type="Label" name="cost_maths" prop:role='["mo-maths"]'></anvil-component>
+    <anvil-component type="Label" name="cost_note" prop:role='["mo-small"]'></anvil-component>
+    <p class="mo-src" anvil:name="cost_src_box"><a href="#" target="_blank" rel="noopener" anvil:name="cost_link"><anvil-component type="Label" name="cost_src"></anvil-component><i class="ic ic-external"></i></a></p>
+  </section>
+  <section class="mo-clip" aria-label="A short clip to show someone">
+    <h3>Show it to someone</h3>
+    <div anvil:name="clip_box">
+      <video controls muted playsinline loop preload="none" anvil:name="clip" aria-label="A 20 second silent recording of this demo"></video>
+      <anvil-component type="Label" name="clip_caption" prop:role='["mx-prose"]'></anvil-component>
+    </div>
+    <p class="muted" anvil:name="no_clip">There is no ready clip of this one. You can record 20 seconds of this tab yourself: the file stays on your device.</p>
+    <div class="ui-row">
+      <a class="ui-btn" href="#" download anvil:name="clip_link"><i class="ic ic-download"></i>Download the clip</a>
+      <anvil-component type="Button" name="record_button" prop:text="Record this demo" prop:role='["btn", "ic-film"]'></anvil-component>
+      <anvil-component type="Button" name="copy_button" prop:text="Copy caption and link" prop:role='["btn", "ic-copy"]'></anvil-component>
+    </div>
+    <anvil-component type="Label" name="record_status" prop:role='["mo-small"]'></anvil-component>
+  </section>
+</div>
