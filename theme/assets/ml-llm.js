@@ -169,9 +169,7 @@
     var resetB = MLX.btn('Show the saved answer', 'refresh', '', function () { load(cur); });
     var mineB = v === 'alttext' ? h('span', { class: 'dm-pick' }) : null;
     if (mineB) {
-      var fi = h('input', { type: 'file', accept: 'image/*', class: 'dm-file', 'aria-label': 'Choose a photo' });
-      fi.addEventListener('change', function () { if (fi.files[0]) { mine = URL.createObjectURL(fi.files[0]); setPhoto(mine, 'Your photo'); out.textContent = ''; st.status.set('Your photo is ready. Run it with your key.', ''); } fi.value = ''; });
-      mineB.appendChild(MLX.btn('Use my photo', 'image', '', function () { fi.click(); })); mineB.appendChild(fi);
+      mineB.appendChild(MLX.fileButton('photo', 'Use my photo', 'image', own, function (m) { st.status.set(m, 'err'); }));
     }
     var keyBox = h('div', { class: 'dm-keybox' });
     var out = h('div', { class: 'dm-out dm-answer' });
@@ -181,6 +179,8 @@
       h('div', { class: 'dm-col' }, [h('div', { class: 'dm-anshead' }, [h('h4', { class: 'dm-h', text: 'Answer' }), resetB]), badge, out])]);
     st.body.appendChild(grid);
     st.body.appendChild(disclose(ex));
+    function own(c) { mine = c.src; setPhoto(mine, 'Your photo'); out.textContent = ''; badge.textContent = ''; st.status.set('Your photo is open in this tab. It leaves only when you press Run, and then only to Anthropic.', 'ok'); }
+    var ASK = 'It is opened in this browser and not kept. It leaves only if you press Run with your own key, and then it goes to Anthropic.';
     function keyState() {
       keyBox.textContent = '';
       runB.querySelector('span').textContent = MLX.key.has() ? 'Run with my Claude key' : 'Add a key to run it live';
@@ -225,7 +225,14 @@
       }).catch(function (e) { st.status.set('Chrome\'s built-in AI did not run: ' + MLX.err(e), 'err'); }).then(function () { MLX.busy(chromeB, false); });
     }
     load(0);
-    return { destroy: function () { var i = MLX.onKeyChange.indexOf(keyState); if (i >= 0) MLX.onKeyChange.splice(i, 1); } };
+    return { destroy: function () { var i = MLX.onKeyChange.indexOf(keyState); if (i >= 0) MLX.onKeyChange.splice(i, 1); },
+      file: v === 'alttext' ? { kind: 'photo', note: ASK, use: own } : { kind: 'text', note: ASK, use: function (t) { ta.value = t.slice(0, 20000); out.textContent = ''; badge.textContent = ''; st.status.set('Your text is in the box. It leaves only when you press Run, and then only to Anthropic.', 'ok'); } },
+      /* the recorded failure: the real input and the real answer, or the same input again with the visitor's key */
+      fail: function (set) {
+        if (v === 'alttext') MLX.img(MLX.asset(photoFor(set.photo, S).file)).then(function (i) { return MLX.blobUrl(MLX.tweak(i, set.how)); }).then(function (u) { setPhoto(u, 'The photo used for this test'); });
+        else ta.value = set.input;
+        show(out, set.output); badge.textContent = set.badge; badge.className = 'dm-badge'; st.status.set(MLX.key.has() ? 'Press Run to try it again with your key. The answer can differ each time.' : 'With your own Claude key you can run it again. The answer can differ each time.', ''); ctx.ran('sample');
+      } };
   };
 
   /* ------------------------------------------------------------------ an agent with tools (the tools are fake and local) */
@@ -250,9 +257,9 @@
     'Before each tool call, say in one short sentence why. End with a short, practical answer.';
   function runTool(name, a) {
     var k = hash(JSON.stringify(a));
-    if (name === 'search_trains') return { options: [0, 1, 2, 3].map(function (i) { var dep = 6 + i * 3 + (k >> i) % 2; var dur = 2 + (k >> (i + 2)) % 4; return { train: 'FX ' + (100 + (k + i * 37) % 900), depart: dep + ':' + ((k >> i) % 2 ? '15' : '45'), arrive: (dep + dur) + ':' + ((k >> i) % 2 ? '05' : '30'), price_eur: 29 + (k >> (i * 2)) % 70, changes: (k >> i) % 3 === 0 ? 1 : 0 }; }) };
-    if (name === 'search_hotels') return { options: ['Hotel Lumen', 'Canal House', 'The Quiet Fox', 'Station Inn'].map(function (n, i) { var p = Math.max(45, (a.max_price || 120) - 10 - ((k >> i) % 50)); return { name: n, price_per_night_eur: p, rating: (3.9 + ((k >> (i + 1)) % 10) / 10).toFixed(1), minutes_from_station: 3 + (k >> i) % 18, free_cancellation: (k >> i) % 2 === 0 }; }) };
-    if (name === 'find_restaurants') return { options: ['Green Fork', 'Lantern Kitchen', 'Little Lisbon', 'The Allotment'].map(function (n, i) { return { name: n, cuisine: i % 2 ? (a.cuisine || 'vegetarian') : 'mixed, vegetarian options', walk_minutes: 3 + (k >> i) % 12, price: ['£', '££', '££', '£££'][i], free_tables: (k >> i) % 3 ? ['19:00', '20:30'] : ['21:15'] }; }) };
+    if (name === 'search_trains') return { options: [0, 1, 2, 3].map(function (i) { var dep = 6 + i * 3 + (k >>> i) % 2; var dur = 2 + (k >>> (i + 2)) % 4; return { train: 'FX ' + (100 + (k + i * 37) % 900), depart: dep + ':' + ((k >>> i) % 2 ? '15' : '45'), arrive: (dep + dur) + ':' + ((k >>> i) % 2 ? '05' : '30'), price_eur: 29 + (k >>> (i * 2)) % 70, changes: (k >>> i) % 3 === 0 ? 1 : 0 }; }) };
+    if (name === 'search_hotels') return { options: ['Hotel Lumen', 'Canal House', 'The Quiet Fox', 'Station Inn'].map(function (n, i) { var p = Math.max(45, (a.max_price || 120) - 10 - ((k >>> i) % 50)); return { name: n, price_per_night_eur: p, rating: (3.9 + ((k >>> (i + 1)) % 10) / 10).toFixed(1), minutes_from_station: 3 + (k >>> i) % 18, free_cancellation: (k >>> i) % 2 === 0 }; }) };
+    if (name === 'find_restaurants') return { options: ['Green Fork', 'Lantern Kitchen', 'Little Lisbon', 'The Allotment'].map(function (n, i) { return { name: n, cuisine: i % 2 ? (a.cuisine || 'vegetarian') : 'mixed, vegetarian options', walk_minutes: 3 + (k >>> i) % 12, price: ['£', '££', '££', '£££'][i], free_tables: (k >>> i) % 3 ? ['19:00', '20:30'] : ['21:15'] }; }) };
     if (name === 'add_event') return { added: true, title: a.title, date: a.date, time: a.time, note: 'Demo calendar only: nothing real was booked.' };
     if (name === 'get_weather') return { place: a.place, date: a.date, hours: a.hours || 'all day', summary: ['sunny spells', 'light rain', 'cloudy', 'clear and cold'][k % 4], high_c: 8 + k % 14, low_c: 1 + k % 7, rain_chance: (k % 9) * 10 + '%' };
     if (name === 'check_calendar') return { date: a.date, busy: k % 3 === 0 ? [{ from: '09:00', to: '11:00', what: 'Team call' }] : [], note: 'Fictional calendar for the demo.' };
@@ -316,7 +323,9 @@
       }).catch(function (e) { st.status.set(MLX.err(e), 'err'); }).then(function () { MLX.busy(runB, false); });
     }
     load(0);
-    return { destroy: function () { alive = false; } };
+    return { destroy: function () { alive = false; }, fail: function (set) {
+      cur = -1; ta.value = set.input; list.textContent = ''; set.output.steps.forEach(function (x) { stepView(list, x); });
+      badge.textContent = set.badge; badge.className = 'dm-badge'; ctx.ran('sample'); } };
   }
 
   /* ------------------------------------------------------------------ RAG: answer from a small library, with citations */
@@ -373,7 +382,7 @@
       }).catch(function (e) { st.status.set(MLX.err(e), 'err'); }).then(function () { MLX.busy(runB, false); });
     }
     load(0);
-    return {};
+    return { fail: function (set) { q.value = set.input; show(out, set.output); light(cited(set.output)); badge.textContent = set.badge; badge.className = 'dm-badge'; ctx.ran('sample'); } };
   }
   MLX.bm25 = bm25;
 })();

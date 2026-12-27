@@ -64,6 +64,7 @@
     names.forEach(function (n) { ['input', 'change'].forEach(function (ev) { dials[n].el.addEventListener(ev, function () { setTimeout(draw, 0); }); }); });
     String(ctx.settings || '').split('_').forEach(function (x) { var i = x.indexOf('-'), n = x.slice(0, i); if (i > 0 && dials[n]) put(n, x.slice(i + 1)); });
     if (ctx.settings) calc();
+    return function (set) { names.forEach(function (n) { put(n, first[n]); }); Object.keys(set).forEach(function (n) { put(n, set[n]); }); kept = null; why.textContent = ''; calc(); draw(); };
   }
 
   /* ================================================================== langid: character trigrams */
@@ -96,6 +97,8 @@
     return { list: out, weak: n > 0 && out[0].score / n < 18, clues: top.slice(0, 4) };
   }
   MLX.detectLanguage = detect;
+  /* a workbench exhibit that works on typed text also takes a text file, and its failure is a text too */
+  function text(ta, go) { return { file: { kind: 'text', use: function (t) { ta.value = t.slice(0, 20000); go(); } }, fail: function (set) { ta.value = set.text; go(); } }; }
   LAB.langid = function (el, ex, ctx) {
     var st = MLX.stage(el, { note: 'The trigram detector knows 13 languages from letter counts of real sentences (Tatoeba, CC BY 2.0), about 20 KB in this page. On ' + window.MLC.lab.langs.tested.toLocaleString('en') + ' sentences it had never seen it was right ' + Math.floor(100 * window.MLC.lab.langs.right / window.MLC.lab.langs.tested) + '% of the time. Chrome\'s own language detector (where available) is a small on-device model.' });
     var ta = h('textarea', { class: 'dm-input', rows: '3', 'aria-label': 'Text in any language' });
@@ -130,6 +133,7 @@
       }).catch(function (e) { if (wait.isConnected) wait.textContent = 'Did not run: ' + MLX.err(e); });
     }
     ta.value = 'Labdien! Vai jums ir brīvs galdiņš diviem?'; go();
+    return text(ta, go);
   };
 
   /* ================================================================== hybrid search: keyword + meaning, fused with RRF */
@@ -205,7 +209,8 @@
       return [['Keyword search', 0], ['Meaning search', 1], ['Fused', 2]].map(function (c) { return [c[0] + ' puts the right note', words[place(now[c[1]], i)] || 'below 5th']; })
         .concat([['Keyword', 0], ['Meaning', 1], ['Fused', 2]].map(function (c) { return [c[0] + ': right note in the top 3', hits[c[1]] + ' of ' + QS.length + ' questions']; }));
     }
-    knobs(st, ex, ctx, { ask: { el: ask, label: 'Question' }, little: { el: little, label: 'Little words' }, k: { el: k, label: 'k' } }, pick, tell, HYBREAK);
+    var turn = knobs(st, ex, ctx, { ask: { el: ask, label: 'Question' }, little: { el: little, label: 'Little words' }, k: { el: k, label: 'k' } }, pick, tell, HYBREAK);
+    return { fail: turn };
   };
 
   /* ================================================================== chunking */
@@ -254,7 +259,8 @@
     }
     [how, size, overlap, ta, q].forEach(function (x) { x.addEventListener('input', draw); });
     draw();
-    knobs(st, ex, ctx, { how: { el: how, label: 'Split by' }, size: { el: size, label: 'Size' }, overlap: { el: overlap, label: 'Overlap' } }, draw, function () { return got; }, CHBREAK);
+    var turn = knobs(st, ex, ctx, { how: { el: how, label: 'Split by' }, size: { el: size, label: 'Size' }, overlap: { el: overlap, label: 'Overlap' } }, draw, function () { return got; }, CHBREAK);
+    return { file: text(ta, draw).file, fail: function (set) { q.value = set.q; turn(set.dials || {}); } };
   };
 
   /* ================================================================== token costs */
@@ -291,6 +297,7 @@
     calc();
     knobs(st, ex, ctx, { sys: { el: sys, label: 'Instructions' }, out: { el: outTok, label: 'Answer' }, day: { el: perDay, label: 'Requests a day' }, cache: { el: cache, label: 'Cache hits %' }, batch: { el: batch, label: 'Batch' } }, calc,
       function () { return [['Opus, a month', money(bill.opus)], ['Sonnet, a month', money(bill.sonnet)], ['Haiku, a month', money(bill.haiku)], ['Share of the Haiku bill spent on answers', Math.round(100 * share) + '%']]; }, COBREAK);
+    return text(ta, calc);
   };
 
   /* ================================================================== judge calibration: does the AI grader agree with people? */
@@ -342,6 +349,7 @@
     }
     draw();
     knobs(st, ex, ctx, { who: { el: who, label: 'Judge' } }, draw, function () { return got; }, JUBREAK);
+    return { fail: function () { who.value = 'ai'; draw(); var bad = list.querySelector('.disagree'); if (bad) bad.scrollIntoView({ block: 'center' }); } };
   };
 
   /* ================================================================== prompt injection */
@@ -385,6 +393,7 @@
         .then(function (r) { var txt = (r.content || []).filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join(''), v; try { v = JSON.parse(txt); } catch (e) { v = txt; } MLX.render(liveOut, v); st.status.set(MLX.claudeCost(r) + '.', 'ok'); ctx.ran('live'); })
         .catch(function (e) { st.status.set(MLX.err(e), 'err'); }).then(function () { MLX.busy(runB, false); });
     }
+    return text(ta, check);
   };
 
   /* ================================================================== video as code: a timeline in JSON, drawn on a canvas, recorded */
@@ -445,7 +454,8 @@
     scrub.addEventListener('input', function () { cancelAnimationFrame(raf); if (parse()) frame(total() * +scrub.value / 1000); });
     ta.addEventListener('input', function () { clearTimeout(ta._t); ta._t = setTimeout(function () { if (parse()) frame(total() * +scrub.value / 1000); }, 300); });
     parse(); frame(0.9); ctx.ran('sample');
-    return { destroy: function () { cancelAnimationFrame(raf); if (rec && rec.state !== 'inactive') { rec.onstop = null; rec.stop(); } } };
+    return { destroy: function () { cancelAnimationFrame(raf); if (rec && rec.state !== 'inactive') { rec.onstop = null; rec.stop(); } },
+      fail: function (set) { ta.value = JSON.stringify(set.project, null, 1); cancelAnimationFrame(raf); if (parse()) frame(1.2); } };
   };
 
   /* ================================================================== browser check */
@@ -502,6 +512,7 @@
       });
     }
     run();
+    return { fail: run };
   };
 
   /* ================================================================== will it fit on my graphics card? */
@@ -538,7 +549,8 @@
     }
     [model, q, ctxL].forEach(function (x) { x.addEventListener('input', calc); x.addEventListener('change', calc); });
     calc();
-    knobs(st, ex, ctx, { model: { el: model, label: 'Model' }, bits: { el: q, label: 'Precision' }, ctx: { el: ctxL, label: 'Context k' } }, calc, function () { return got; }, FIBREAK);
+    var turn = knobs(st, ex, ctx, { model: { el: model, label: 'Model' }, bits: { el: q, label: 'Precision' }, ctx: { el: ctxL, label: 'Context k' } }, calc, function () { return got; }, FIBREAK);
+    return { fail: turn };
   };
 
   /* ================================================================== OCR: read a receipt with Tesseract.js */
@@ -608,16 +620,20 @@
         var b = MLX.btn('Read the receipt', 'type', 'primary', function () { ocr(c, view, b); });
         box.appendChild(h('div', { class: 'dm-two' }, [c, h('div', { class: 'dm-stack' }, [b, view])]));
       } else {
-        var inp = h('input', { type: 'file', accept: 'image/*', class: 'dm-file', 'aria-label': 'Choose a receipt photo' });
-        var pick = MLX.btn('Choose a receipt photo', 'image', 'primary', function () { inp.click(); });
-        var prev = h('div', {});
-        inp.addEventListener('change', function () { if (!inp.files[0]) return; var u = URL.createObjectURL(inp.files[0]); prev.textContent = ''; prev.appendChild(h('img', { src: u, alt: 'Your receipt', class: 'dm-img' })); ocr(u, view, pick); inp.value = ''; });
+        var pick = MLX.fileButton('photo', 'Choose a receipt photo', 'image', own, function (m) { st.status.set(m, 'err'); });
         box.appendChild(h('p', { class: 'dm-lead', text: 'Flat, well lit and straight works best. The photo is read here and never uploaded.' }));
-        box.appendChild(h('div', { class: 'dm-row' }, [pick, inp])); box.appendChild(h('div', { class: 'dm-two' }, [prev, view]));
+        box.appendChild(h('div', { class: 'dm-row' }, [pick]));
       }
     }
+    function photo(c, alt, mode) {
+      st.setMode(mode); box.textContent = ''; var view = h('div', { class: 'dm-out' }), b = MLX.btn('Read it again', 'type', '', function () { ocr(c, view, b); });
+      c.className = 'dm-canvas dm-receipt'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', alt);
+      box.appendChild(h('div', { class: 'dm-two' }, [c, h('div', { class: 'dm-stack' }, [b, view])])); ocr(c, view, b);
+    }
+    function own(c) { photo(c, 'Your receipt', 'mine'); }
     show('sample');
-    return { destroy: function () { alive = false; if (worker) worker.terminate(); } };
+    return { destroy: function () { alive = false; if (worker) worker.terminate(); }, file: { kind: 'photo', use: own },
+      fail: function (set) { photo(MLX.tweak(drawReceipt(), set.how), 'The sample receipt, made harder to read', 'sample'); } };
   };
 
   /* ================================================================== glass cases: a step-through of a PC pipeline */

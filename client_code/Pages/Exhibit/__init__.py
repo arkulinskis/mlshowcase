@@ -158,9 +158,8 @@ class Exhibit(ExhibitTemplate):
 
     @handle("copy_script", "click")
     def copy_script_click(self, **event_args):
-        def done(ok):
-            state.toast("Copied the script" if ok else "Copy did not work here: select the text instead.", "ok" if ok else "error")
-        mlx.copy(self.script_code.text or "").then(done)
+        ok = mlx.copy(self.script_code.text or "")
+        state.toast("Copied the script" if ok else "Copy did not work here: select the text instead.", "ok" if ok else "error")
 
     @handle("download_script", "click")
     def download_script_click(self, **event_args):

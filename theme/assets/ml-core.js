@@ -303,7 +303,10 @@
         el.appendChild(h('p', { class: 'dm-status err', text: 'The demo could not start: ' + MLX.err(err) }));
       }
     }
-    return { destroy: function () { try { if (inst && inst.destroy) inst.destroy(); } catch (err) { console.error(err); } el.textContent = ''; } };
+    var more = cat().more || {}, own = inst && inst.file;
+    MLX.ownFile(el.querySelector('.dm') || el, own, own ? '' : (more.nofile || {})[e.id]);
+    return { fail: function () { if (inst && inst.fail && e.fail && e.fail.set) { inst.fail(JSON.parse(JSON.stringify(e.fail.set))); return true; } return false; }, inst: inst,
+      destroy: function () { MLX.closeFiles(); try { if (inst && inst.destroy) inst.destroy(); } catch (err) { console.error(err); } el.textContent = ''; } };
   };
 
   /* copy text with a fallback for browsers without the async clipboard */

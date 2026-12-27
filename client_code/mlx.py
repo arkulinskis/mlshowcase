@@ -131,8 +131,8 @@ def key_model():
 
 
 def copy(text):
-    """Returns a JS promise; callers that need to know the result use .then()."""
-    return _mlx().copy(text)
+    """Copies text; True when it worked. Anvil waits for the browser's answer, so this is a plain yes or no."""
+    return bool(_mlx().copy(text))
 
 
 def download(name, text):

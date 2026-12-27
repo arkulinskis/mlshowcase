@@ -46,18 +46,8 @@
   };
   function abs(url) { return new URL(url, location.href).href; }
   function savedNote(model) { return 'Sample run: ' + (model || 'the same model') + ' on our PC, saved ahead of time. Nothing downloaded.'; }
-  function fileInput(accept, onFile) {
-    var inp = h('input', { type: 'file', accept: accept, class: 'dm-file', 'aria-label': 'Choose a file' });
-    inp.addEventListener('change', function () { if (inp.files && inp.files[0]) onFile(inp.files[0]); inp.value = ''; });
-    return inp;
-  }
-  function pickButton(label, icon, accept, onFile) {
-    var inp = fileInput(accept, onFile);
-    var b = MLX.btn(label, icon, '', function () { inp.click(); });
-    var wrap = h('span', { class: 'dm-pick' }, [b, inp]);
-    wrap.button = b;
-    return wrap;
-  }
+  /* the visitor's own photo or sound: checked by MLX.readFile (type, size, length), errors in the stage's status line */
+  function pickButton(label, icon, kind, st, onFile) { return MLX.fileButton(kind, label, icon, onFile, function (m) { st.status.set(m, 'err'); }); }
 
   /* before / after slider over two images or canvases */
   function compare(beforeEl, afterEl, labels) {
@@ -79,7 +69,7 @@
     var make = VARIANTS[v];
     if (!make) { el.appendChild(h('p', { class: 'dm-note', text: 'This demo is not ready yet.' })); return {}; }
     var inst = make(el, ex, ctx, S, function () { return alive; }) || {};
-    return { destroy: function () { alive = false; if (inst.destroy) inst.destroy(); } };
+    return { destroy: function () { alive = false; if (inst.destroy) inst.destroy(); }, file: inst.file, fail: inst.fail };
   };
 
   var VARIANTS = {};
@@ -126,15 +116,7 @@
       }).catch(function (e) { st.status.set('Whisper did not run: ' + MLX.err(e), 'err'); })
         .then(function () { MLX.busy(btn, false); });
     }
-    function decode(buf) {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      var ac = new AC({ sampleRate: 16000 });
-      return ac.decodeAudioData(buf).then(function (ab) {
-        var d = ab.getChannelData(0);
-        if (ab.numberOfChannels > 1) { var d2 = ab.getChannelData(1), m = new Float32Array(d.length); for (var i = 0; i < d.length; i++) m[i] = (d[i] + d2[i]) / 2; d = m; }
-        ac.close(); return d;
-      });
-    }
+    function decode(buf) { return MLX.decode(buf).then(MLX.mono); }
     function show(mode) {
       stopRec(); box.textContent = ''; st.status.set('');
       if (mode === 'sample') {
@@ -155,8 +137,8 @@
         var out2 = h('div', { class: 'dm-out' });
         var meter = h('div', { class: 'dm-meter' }, [h('i', {})]);
         var go = MLX.btn('Record (up to 20 s)', 'mic', 'primary', function () { rec ? finish() : start(); });
-        var file2 = pickButton('Or choose an audio file', 'download', 'audio/*', function (f) {
-          runLive(function () { return f.arrayBuffer().then(decode); }, out2, file2.button);
+        var file2 = pickButton('Or choose an audio file', 'download', 'audio', st, function (ab) {
+          runLive(function () { return Promise.resolve(MLX.mono(ab)); }, out2, file2.button);
         });
         box.appendChild(h('p', { class: 'dm-lead', text: 'Say a shopping list, a reminder or a tongue twister. Whisper writes it down with timings.' }));
         box.appendChild(h('div', { class: 'dm-row' }, [go, file2])); box.appendChild(meter); box.appendChild(out2);
@@ -188,7 +170,14 @@
     }
     function stopRec() { if (rec) { clearTimeout(rec.timer); rec.raf(); try { rec.mr.onstop = null; rec.mr.stop(); } catch (e) { /* already stopped */ } MLX.stopStream(rec.stream); rec.ac.close(); rec = null; } }
     show('sample');
-    return { destroy: stopRec };
+    function other(ab, text) {
+      stopRec(); box.textContent = ''; st.setMode('voice');
+      var out = h('div', { class: 'dm-out' }), b = MLX.btn('Transcribe it again', 'cpu', '', go), src = MLX.wavUrl(ab);
+      function go() { runLive(function () { return Promise.resolve(MLX.mono(ab)); }, out, b); }
+      box.appendChild(h('p', { class: 'dm-lead', text: text })); box.appendChild(h('audio', { controls: true, src: src, class: 'dm-audio' })); box.appendChild(h('div', { class: 'dm-row' }, [b])); box.appendChild(out); go();
+    }
+    return { destroy: stopRec, file: { kind: 'audio', use: function (ab, f) { other(ab, f.name); } },
+      fail: function (set) { MLX.clip(set.clip).then(function (ab) { other(ab, set.say); }).catch(function (e) { st.status.set(MLX.err(e), 'err'); }); } };
   };
 
   /* ------------------------------------------------------------------ image helpers for rmbg / depth */
@@ -251,12 +240,16 @@
         box.appendChild(h('div', { class: 'dm-row' }, [b1, b2])); box.appendChild(out);
         b1.click();
       } else {
-        var pick = pickButton('Choose a photo', 'image', 'image/*', function (f) { cut(URL.createObjectURL(f), out, pick.button); });
+        var pick = pickButton('Choose a photo', 'image', 'photo', st, function (c) { cut(c.src, out, pick.button); });
         box.appendChild(h('p', { class: 'dm-lead', text: 'A product shot, a pet or a portrait works best. The photo is read here and never uploaded.' }));
         box.appendChild(h('div', { class: 'dm-row' }, [pick])); box.appendChild(out);
       }
     }
+    /* a photo that is not the sample: the visitor's own, or the sample made harder */
+    function other(url) { box.textContent = ''; st.setMode('mine'); var out = h('div', { class: 'dm-out' }), b = MLX.btn('Run it again', 'cpu', '', function () { cut(url, out, b); }); box.appendChild(h('div', { class: 'dm-row' }, [b])); box.appendChild(out); cut(url, out, b); }
+    function hard(set) { MLX.img(MLX.asset(set.photo)).then(function (i) { return MLX.blobUrl(MLX.tweak(i, set.how)); }).then(other).catch(function (e) { st.status.set(MLX.err(e), 'err'); }); }
     show('sample');
+    return { file: { kind: 'photo', use: function (c) { other(c.src); } }, fail: hard };
   };
 
   /* ------------------------------------------------------------------ depth: a depth map from one photo */
@@ -354,13 +347,16 @@
         box.appendChild(h('div', { class: 'dm-row' }, [b1, b2])); box.appendChild(out);
         b1.click();
       } else {
-        var pick = pickButton('Choose a photo', 'image', 'image/*', function (f) { liveDepth(URL.createObjectURL(f), out, pick.button); });
+        var pick = pickButton('Choose a photo', 'image', 'photo', st, function (c) { liveDepth(c.src, out, pick.button); });
         box.appendChild(h('p', { class: 'dm-lead', text: 'Rooms, streets and portraits with a clear foreground work best.' }));
         box.appendChild(h('div', { class: 'dm-row' }, [pick])); box.appendChild(out);
       }
     }
+    /* a photo that is not the sample: the visitor's own, or the sample made harder */
+    function other(url) { if (stopTilt) { stopTilt(); stopTilt = null; } box.textContent = ''; st.setMode('mine'); var out = h('div', { class: 'dm-out' }), b = MLX.btn('Run it again', 'cpu', '', function () { liveDepth(url, out, b); }); box.appendChild(h('div', { class: 'dm-row' }, [b])); box.appendChild(out); liveDepth(url, out, b); }
+    function hard(set) { MLX.img(MLX.asset(set.photo)).then(function (i) { return MLX.blobUrl(MLX.tweak(i, set.how)); }).then(other).catch(function (e) { st.status.set(MLX.err(e), 'err'); }); }
     show('sample');
-    return { destroy: function () { if (stopTilt) stopTilt(); } };
+    return { destroy: function () { if (stopTilt) stopTilt(); }, file: { kind: 'photo', use: function (c) { other(c.src); } }, fail: hard };
   };
 
   /* ------------------------------------------------------------------ clip: sort photos by words you choose */
@@ -369,8 +365,8 @@
     var st = MLX.stage(el, { note: 'Saved scores come from ' + (C.model || 'CLIP') + ' on our PC. Live runs use ' + MODEL.clip[1] + ' (' + MODEL.clip[2] + ', downloaded once). Photos stay on this device.' });
     var labels = h('input', { type: 'text', class: 'dm-input', value: (C.labels || []).join(', '), 'aria-label': 'Folders, separated by commas' });
     var runB = MLX.btn('Sort with my folders', 'cpu', 'primary', live);
-    var addB = pickButton('Add my photo', 'image', 'image/*', function (f) { extra.push({ file: URL.createObjectURL(f), mine: true }); live(); });
-    var extra = [];
+    var addB = pickButton('Add my photo', 'image', 'photo', st, function (c) { extra.push({ file: c.src, mine: true }); live(); });
+    var extra = [], only = false;
     st.body.appendChild(h('label', { class: 'dm-label', text: 'Folders (any words, comma separated)' }));
     st.body.appendChild(h('div', { class: 'dm-row' }, [labels, runB, addB]));
     var grid = h('div', { class: 'dm-photogrid' }); st.body.appendChild(grid);
@@ -390,7 +386,7 @@
       var labs = labels.value.split(',').map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 8);
       if (labs.length < 2) { st.status.set('Give at least two folders, separated by commas.', 'err'); return; }
       MLX.busy(runB, true); st.status.set('Loading CLIP...', 'busy');
-      var list = (C.photos || []).map(function (p) { return { file: p.file } }).concat(extra);
+      var list = only ? extra : (C.photos || []).map(function (p) { return { file: p.file }; }).concat(extra);
       var t0;
       pipe('clip', function (m) { st.status.set(m, 'busy'); }).then(function (p) {
         t0 = performance.now(); grid.textContent = '';
@@ -411,6 +407,8 @@
       }).catch(function (e) { st.status.set('CLIP did not run: ' + MLX.err(e), 'err'); }).then(function () { MLX.busy(runB, false); });
     }
     sample(); ctx.ran('sample');
+    return { file: { kind: 'photo', use: function (c) { only = false; extra.push({ file: c.src, mine: true }); live(); } },
+      fail: function (set) { labels.value = set.labels; only = true; Promise.all(set.photos.map(function (p) { return MLX.img(MLX.asset(p)).then(function (i) { return MLX.blobUrl(MLX.tweak(i, set.how)); }); })).then(function (u) { extra = u.map(function (x) { return { file: x, mine: true }; }); live(); }).catch(function (e) { st.status.set(MLX.err(e), 'err'); }); } };
   };
 
   /* ------------------------------------------------------------------ embed: search notes by meaning */
@@ -469,6 +467,12 @@
       }).catch(function (e) { st.status.set('The model did not run: ' + MLX.err(e), 'err'); }).then(function () { MLX.busy(go, false); });
     }
     if (N.queries && N.queries[0]) { q.value = N.queries[0].q; saved(N.queries[0]); }
+    return { file: { kind: 'text', say: 'A text file with one note per line, up to 200 KB and 300 lines.', use: function (t) {
+        var lines = t.split('\n').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 300);
+        if (lines.length < 2) { st.status.set('Put one note on each line: this file has only one.', 'err'); return; }
+        N = { model: N.model, queries: [], items: lines.map(function (x, i) { return { id: 'f' + i, text: x.slice(0, 1000) }; }) }; vecs = null; chips.textContent = '';
+        if (chips.previousSibling) chips.previousSibling.textContent = ''; st.status.set(lines.length + ' of your notes are open. Now ask something.', 'ok'); q.value = ''; kw.textContent = ''; mn.textContent = ''; q.focus(); } },
+      fail: function (set) { q.value = set.q; live(set.q); } };
   };
 
   /* ------------------------------------------------------------------ sentiment: triage reviews */
@@ -505,6 +509,16 @@
         ctx.ran('live');
       }).catch(function (e) { st.status.set('The model did not run: ' + MLX.err(e), 'err'); }).then(function () { MLX.busy(go, false); });
     }
+    return { file: { kind: 'text', say: 'A text file with one review per line, up to 200 KB. The first 40 lines are read.', use: function (t) {
+        var lines = t.split('\n').map(function (x) { return x.trim().slice(0, 800); }).filter(Boolean).slice(0, 40); mine.textContent = '';
+        MLX.busy(go, true); st.status.set('Loading the model...', 'busy');
+        pipe('sentiment', function (m) { st.status.set(m, 'busy'); }).then(function (p) { return p.run(lines); }).then(function (res) {
+          if (!alive()) return;
+          res.map(function (r, i) { return [lines[i], [].concat(r)[0]]; }).sort(function (a, b) { return (/neg/i.test(b[1].label) ? b[1].score : -b[1].score) - (/neg/i.test(a[1].label) ? a[1].score : -a[1].score); })
+            .forEach(function (r) { mine.appendChild(row(r[0], r[1].label, r[1].score)); });
+          st.status.set(lines.length + ' reviews read in this browser, the angry ones first.', 'ok'); ctx.ran('live');
+        }).catch(function (e) { st.status.set('The model did not run: ' + MLX.err(e), 'err'); }).then(function () { MLX.busy(go, false); }); } },
+      fail: function (set) { ta.value = set.text; live(set.text); } };
   };
 
   /* ------------------------------------------------------------------ zeroshot: sort an inbox into folders you name */
@@ -542,5 +556,7 @@
         ctx.ran('live');
       }).catch(function (e) { st.status.set('The model did not run: ' + MLX.err(e), 'err'); }).then(function () { MLX.busy(go, false); });
     }
+    return { file: { kind: 'text', say: 'One email saved as TXT or EML, up to 200 KB.', use: function (t) { ta.value = t.slice(0, 4000); live(); } },
+      fail: function (set) { ta.value = set.text; if (set.folders) fIn.value = set.folders; live(); } };
   };
 })();

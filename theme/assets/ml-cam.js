@@ -94,7 +94,7 @@
       ink: [], drawing: false, rot: 0, mirror: false, src: null, flip: null, stroke: null };
     var tools = h('div', { class: 'dm-tools' });
     var st = MLX.stage(el, { modes: [['photo', 'Sample photo', 'image'], ['camera', 'My camera', 'camera']], tools: tools,
-      onMode: function (m) { stop(); state.mode = m; m === 'camera' ? cam() : photo(); },
+      onMode: function (m) { stop(); state.mode = m; state.own = null; m === 'camera' ? cam() : photo(); },
       note: 'Model: ' + (ex.tech || 'MediaPipe') + ' (' + SIZE[kind] + ', downloaded once from Google, then cached). ' +
         'Frames are processed on this device and never uploaded.' });
     if (!photos.length) { st.setMode('camera'); state.mode = 'camera'; }
@@ -111,7 +111,7 @@
     st.body.appendChild(grid);
     var cx = canvas.getContext('2d');
 
-    var photoPick = photos.length > 1 ? MLX.seg(photos.map(function (k) { return [k, PHOTO_LABEL[k] || k]; }), state.photo, function (k) { state.photo = k; if (state.mode === 'photo') photo(); }, 'Sample photo') : null;
+    var photoPick = photos.length > 1 ? MLX.seg(photos.map(function (k) { return [k, PHOTO_LABEL[k] || k]; }), state.photo, function (k) { state.photo = k; state.own = null; if (state.mode === 'photo') photo(); }, 'Sample photo') : null;
     var go = MLX.btn('Start', 'play', 'primary', function () { state.mode === 'camera' ? cam() : photo(); });
     var extra = null;
     if (v === 'airdraw') extra = MLX.btn('Clear drawing', 'trash', '', function () { state.ink = []; });
@@ -126,22 +126,22 @@
 
     function photo() {
       stop();
-      if (!state.photo) return cam();
-      var p = ctx.samples.photos[state.photo];
-      MLX.busy(go, true); st.status.set('Loading the model (' + SIZE[kind] + ') and the sample photo...', 'busy');
-      Promise.all([makeTask(kind, 'IMAGE'), MLX.img(MLX.asset(p.file))]).then(function (r) {
+      if (!state.photo && !state.own) return cam();
+      var own = state.own, p = own || ctx.samples.photos[state.photo];
+      MLX.busy(go, true); st.status.set('Loading the model (' + SIZE[kind] + ') and the photo...', 'busy');
+      Promise.all([makeTask(kind, 'IMAGE'), own ? own.canvas : MLX.img(MLX.asset(p.file))]).then(function (r) {
         if (!state.alive) return;
         var t = r[0], img = r[1];
         empty.hidden = true;
-        var scale = Math.min(1, 960 / img.naturalWidth);
-        fit(Math.round(img.naturalWidth * scale), Math.round(img.naturalHeight * scale));
+        var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, scale = Math.min(1, 960 / iw);
+        fit(Math.round(iw * scale), Math.round(ih * scale)); state.ink = []; state.rot = 0;
         state.mirror = false;
         var t0 = performance.now();
         var res = detect(kind, t.task, img);
         var ms = Math.round(performance.now() - t0);
         draw(t, img, res, true);
-        st.status.set('Done in ' + ms + ' ms on this device. Photo: ' + (p.credit || 'sample') + '.', 'ok');
-        ctx.ran('sample');
+        st.status.set('Done in ' + ms + ' ms on this device. ' + (own && own.mine ? 'Your photo stayed in this browser.' : 'Photo: ' + (p.credit || 'sample') + '.'), 'ok');
+        ctx.ran(own && own.mine ? 'live' : 'sample');
       }).catch(function (e) { st.status.set('The model did not load: ' + MLX.err(e) + '. Check the connection and try again.', 'err'); })
         .then(function () { MLX.busy(go, false); });
     }
@@ -399,6 +399,14 @@
       if (!MLX.reduced()) requestAnimationFrame(spin); else state.spin = false;
     }
 
-    return { destroy: function () { state.alive = false; stop(); } };
+    function still(own) { stop(); state.mode = 'photo'; st.setMode('photo'); state.own = own; state.w3 = null; photo(); }
+    return { destroy: function () { state.alive = false; stop(); },
+      file: { kind: 'photo', use: function (c) { still({ canvas: c, mine: true }); } },
+      /* "What it gets wrong": the same sample photo, made harder */
+      fail: function (set) {
+        if (set.bg) state.bg = set.bg;
+        var p = ctx.samples.photos[set.photo];
+        MLX.img(MLX.asset(p.file)).then(function (img) { still({ canvas: MLX.tweak(img, set.how), credit: p.credit }); }).catch(function (e) { st.status.set(MLX.err(e), 'err'); });
+      } };
   };
 })();

@@ -33,6 +33,15 @@
     audio.addEventListener('play', tick); audio.addEventListener('seeked', tick);
     return function () { cancelAnimationFrame(raf); };
   }
+  /* sound as a WAV address that only works in this tab, so an opened file can be played back */
+  MLX.wavUrl = function (ab) {
+    var d = MLX.mono(ab), n = d.length, v = new DataView(new ArrayBuffer(44 + n * 2)), i;
+    function w(o, t) { for (var k = 0; k < t.length; k++) v.setUint8(o + k, t.charCodeAt(k)); }
+    w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, ab.sampleRate, true); v.setUint32(28, ab.sampleRate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+    for (i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i])) * 32767, true);
+    return URL.createObjectURL(new Blob([v], { type: 'audio/wav' }));
+  };
   function player(file, label) { return h('audio', { controls: true, preload: 'none', src: MLX.asset(file), class: 'dm-audio', 'aria-label': label || 'Sample audio' }); }
 
   /* ================================================================== speech */
@@ -134,7 +143,7 @@
       synth.speak(u); st.status.set('Reading with ' + (u.voice ? u.voice.name : 'the default voice') + '.', 'busy');
       ctx.ran('live');
     }
-    return { destroy: function () { stopFollow(); if (synth) synth.cancel(); } };
+    return { destroy: function () { stopFollow(); if (synth) synth.cancel(); }, file: { kind: 'text', use: function (t) { ta.value = t.slice(0, 20000); st.status.set('Ready. Press Read it aloud.', 'ok'); } }, fail: function (set) { ta.value = set.text; speak(); } };
   };
 
   /* lip sync: loudness opens the jaw, the brightness of the sound picks a wide (ee) or round (oo) mouth */
@@ -158,7 +167,7 @@
     }
     function startClip() {
       stop();
-      audio = new Audio(MLX.asset(cur.file)); audio.crossOrigin = 'anonymous';
+      audio = new Audio(cur.url || MLX.asset(cur.file)); audio.crossOrigin = 'anonymous';
       var c = actx(); src = c.createMediaElementSource(audio); connect(src); an.connect(c.destination);
       audio.addEventListener('ended', function () { go.querySelector('span').textContent = 'Play'; });
       audio.play().then(function () { go.querySelector('span').textContent = 'Stop'; st.status.set('Playing ' + cur.label + '.', 'ok'); ctx.ran('sample'); loop(); })
@@ -203,7 +212,8 @@
       if (sm.open > 0.15) { g.fillStyle = '#fff'; g.fillRect(W / 2 - mw * 0.6, my - mo, mw * 1.2, Math.min(9, mo * 0.35)); }
     }
     draw();
-    return { destroy: stop };
+    return { destroy: stop, file: { kind: 'audio', use: function (ab, f) { cur = { label: f.name, url: MLX.wavUrl(ab) }; startClip(); } },
+      fail: function (set) { cur = { label: set.label, file: set.clip }; startClip(); } };
   };
 
   /* ================================================================== audio */
@@ -242,6 +252,20 @@
       out.appendChild(h('div', { class: 'dm-big' + (alert ? ' alert' : '') }, [h('b', { text: alert || (cats[0] ? cats[0].categoryName : 'Quiet') }), h('span', { text: alert ? 'alert sent to your phone (in a real app)' : 'no alert' })]));
       var b = h('div', {}); MLX.bars(b, cats.slice(0, 5).map(function (c, i) { return { label: c.categoryName, value: c.score, hot: i === 0 }; })); out.appendChild(b);
     }
+    function hear(ab, out, b) {
+      MLX.busy(b, true); st.status.set('Loading YAMNet...', 'busy');
+      return yamnet().then(function (y) {
+        var s = actx().createBufferSource(); s.buffer = ab; s.connect(actx().destination); s.start();
+        var res = y.classify(MLX.mono(ab), ab.sampleRate), tally = {};
+        res.forEach(function (x) { (x.classifications[0].categories || []).forEach(function (k) { tally[k.categoryName] = Math.max(tally[k.categoryName] || 0, k.score); }); });
+        result(out, Object.keys(tally).map(function (k) { return { categoryName: k, score: tally[k] }; }).sort(function (a, b2) { return b2.score - a.score; }));
+        st.status.set('Heard ' + ab.duration.toFixed(1) + ' s in ' + res.length + ' slices of about a second.', 'ok');
+      }).catch(function (e) { st.status.set('The sound model did not load: ' + MLX.err(e), 'err'); }).then(function () { MLX.busy(b, false); });
+    }
+    function other(ab, label, mode) {
+      stopMic(); box.textContent = ''; var out = h('div', { class: 'dm-out' }), b = MLX.btn('Listen again', 'ear', 'primary', function () { hear(ab, out, b); });
+      box.appendChild(h('div', { class: 'dm-soundrow' }, [h('div', {}, [h('b', { text: label })]), b, out])); hear(ab, out, b).then(function () { ctx.ran(mode); });
+    }
     function decode(file) {
       return fetch(MLX.asset(file)).then(function (r) { if (!r.ok) throw new Error('Clip did not load'); return r.arrayBuffer(); })
         .then(function (b) { return actx().decodeAudioData(b); });
@@ -252,17 +276,7 @@
         clips.forEach(function (c) {
           var out = h('div', { class: 'dm-out' });
           var b = MLX.btn('Play and listen', 'ear', 'primary', function () {
-            MLX.busy(b, true); st.status.set('Loading YAMNet...', 'busy');
-            Promise.all([yamnet(), decode(c.file)]).then(function (r) {
-              var ab = r[1], s = actx().createBufferSource(); s.buffer = ab; s.connect(actx().destination); s.start();
-              var res = r[0].classify(ab.getChannelData(0), ab.sampleRate);
-              var tally = {};
-              res.forEach(function (x) { (x.classifications[0].categories || []).forEach(function (k) { tally[k.categoryName] = Math.max(tally[k.categoryName] || 0, k.score); }); });
-              var cats = Object.keys(tally).map(function (k) { return { categoryName: k, score: tally[k] }; }).sort(function (a, b2) { return b2.score - a.score; });
-              result(out, cats);
-              st.status.set('Heard ' + ab.duration.toFixed(1) + ' s in ' + res.length + ' slices of about a second.', 'ok');
-              ctx.ran('sample');
-            }).catch(function (e) { st.status.set('The sound model did not load: ' + MLX.err(e), 'err'); }).then(function () { MLX.busy(b, false); });
+            decode(c.file).then(function (ab) { return hear(ab, out, b); }).then(function () { ctx.ran('sample'); }).catch(function (e) { st.status.set(MLX.err(e), 'err'); });
           });
           box.appendChild(h('div', { class: 'dm-soundrow' }, [h('div', {}, [h('b', { text: c.label }), c.credit ? h('span', { class: 'dm-faint', text: ' · ' + c.credit }) : null]), b, out]));
         });
@@ -301,7 +315,9 @@
       var b = box.querySelector('.dm-btn.primary span'); if (b && b.textContent === 'Stop listening') b.textContent = 'Start listening';
     }
     show('sample');
-    return { destroy: stopMic };
+    return { destroy: stopMic, file: { kind: 'audio', use: function (ab, f) { other(ab, f.name, 'live'); } },
+      fail: function (set) { MLX.clip(set.clip).then(function (ab) { other(set.secs ? cutTo(ab, set.secs) : ab, set.label, 'sample'); }).catch(function (e) { st.status.set(MLX.err(e), 'err'); }); } };
+    function cutTo(ab, secs) { var n = Math.round(secs * ab.sampleRate), o = actx().createBuffer(1, n, ab.sampleRate); o.copyToChannel(MLX.mono(ab).subarray(0, n), 0); return o; }
   };
 
   /* ---- pitch: YIN on 2048-sample windows */
@@ -404,7 +420,18 @@
       g.stroke();
     }
     drawRoll();
-    return { destroy: stop };
+    function other(ab) {
+      stop(); var c = actx(), s = c.createBufferSource(); s.buffer = ab; s.connect(c.destination); osc = [s]; s.start(); s.onended = function () { setTimeout(stop, 200); };
+      begin(s, 'live');
+    }
+    /* several notes at once: this pitch tracker can only answer with one */
+    function chord(set) {
+      stop(); var c = actx(), gain = c.createGain(), t = c.currentTime + 0.05; gain.gain.value = 0.12; gain.connect(c.destination);
+      osc = set.notes.map(function (n) { var o = c.createOscillator(); o.type = 'triangle'; o.frequency.value = 440 * Math.pow(2, (n - 69) / 12); o.connect(gain); o.start(t); o.stop(t + 3); return o; });
+      osc[0].onended = function () { setTimeout(stop, 200); };
+      begin(gain, 'sample'); st.status.set('Playing ' + set.notes.map(noteName).join(', ') + ' together.', 'ok');
+    }
+    return { destroy: stop, file: { kind: 'audio', use: function (ab, f) { other(ab); st.status.set('Playing ' + f.name + '. One melody line works best.', 'ok'); } }, fail: chord };
   };
 
   /* ================================================================== samples (made ahead of time on a PC) */

@@ -14,6 +14,5 @@ class InstallStep(InstallStepTemplate):
 
     @handle("copy_button", "click")
     def copy_button_click(self, **event_args):
-        def done(ok):
-            state.toast("Copied" if ok else "Copy did not work here: select the text instead.", "ok" if ok else "error")
-        mlx.copy(self.item.get("code") or "").then(done)
+        ok = mlx.copy(self.item.get("code") or "")
+        state.toast("Copied" if ok else "Copy did not work here: select the text instead.", "ok" if ok else "error")
